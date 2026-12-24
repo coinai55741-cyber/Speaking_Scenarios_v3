@@ -1011,7 +1011,7 @@ function buildGroundLayer(){
     g.beginPath();g.ellipse(gx,gy,170+(i%4)*54,58+(i%3)*22,i*.7,0,7);
     g.fillStyle=i%2?"rgba(255,238,170,.13)":"rgba(90,170,60,.12)";g.fill();
   }
-  g.save();g.filter="blur(15px)";roadPath(g);
+  g.save();g.filter="blur(26px)";roadPath(g);
   g.strokeStyle="rgba(150,108,58,.3)";g.lineWidth=168;g.stroke();g.restore();
   /* 石磚材質平鋪後，用道路形狀遮罩裁切（多層描邊做羽化） */
   const road=document.createElement("canvas");road.width=W;road.height=H;
@@ -1021,7 +1021,7 @@ function buildGroundLayer(){
   rc.fillStyle="rgba(255,245,232,.54)";rc.fillRect(-GROUND_M,-GROUND_M,W,H);
   const roadMask=document.createElement("canvas");roadMask.width=W;roadMask.height=H;
   const rm=roadMask.getContext("2d");rm.translate(GROUND_M,GROUND_M);
-  rm.filter="blur(10px)";roadPath(rm);rm.strokeStyle="#000";rm.lineWidth=152;rm.stroke();
+  rm.filter="blur(22px)";roadPath(rm);rm.strokeStyle="#000";rm.lineWidth=152;rm.stroke();
   rc.setTransform(1,0,0,1,0,0);rc.globalCompositeOperation="destination-in";rc.drawImage(roadMask,0,0);
   g.drawImage(road,-GROUND_M,-GROUND_M);
   groundLayer=layer;
