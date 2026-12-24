@@ -1,0 +1,2166 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>來上客客庄｜樣板預覽</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --ink:#141414;--yellow:#ffd900;--yellow2:#ffb800;--red:#e60012;--paper:#fffdf4;
+  --cream:#fff6df;--mut:#5c5648;--line:#e3d5b3;--leaf:#2e9e4f;--sky:#79c7e3;
+  --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --safe-b:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+html,body{height:100%}
+body{margin:0;font-family:var(--font);color:var(--ink);background:#a3d65c;height:100dvh;overflow:hidden;user-select:none}
+button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;padding:0}
+.icon{width:22px;height:22px;flex:none}
+.hidden{display:none!important}
+#game{position:fixed;inset:0;height:100dvh;overflow:hidden}
+#stage{position:absolute;inset:0;touch-action:none;cursor:pointer}
+#world-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* ===== P4 斜切語言 ===== */
+.slant{clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.slant-sm{clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+.halftone{background-image:radial-gradient(rgba(20,20,20,.16) 1.6px,transparent 1.7px);background-size:11px 11px}
+.key-cap{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 8px;background:var(--ink);
+  color:var(--yellow);font-weight:900;font-size:16px;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+
+/* ===== HUD ===== */
+#hud-profile{position:absolute;left:14px;top:14px;z-index:50;background:var(--yellow);
+  padding:10px 30px 11px 18px;min-width:238px;box-shadow:6px 6px 0 rgba(20,20,20,.85)}
+#hud-profile .p-name{font-weight:900;font-size:19px;display:flex;align-items:center;gap:9px;line-height:1.25}
+.lv-chip{background:var(--ink);color:var(--yellow);font-size:13px;font-weight:900;padding:1px 10px}
+.xp-track{height:12px;background:rgba(20,20,20,.22);margin-top:6px;overflow:hidden}
+.xp-fill{height:100%;width:0;background:var(--ink);transition:width .6s ease}
+.xp-note{font-size:12.5px;font-weight:900;margin-top:3px}
+.hud-coins{display:flex;gap:7px;margin-top:7px;flex-wrap:wrap}
+.coin-chip{display:inline-flex;align-items:center;gap:6px;background:var(--paper);border:2.5px solid var(--ink);
+  padding:1px 12px 1px 7px;font-weight:900;font-size:14.5px;font-variant-numeric:tabular-nums}
+.coin-chip .icon{width:17px;height:17px;color:var(--red)}
+.coin-chip.bump{animation:bump .5s ease}
+@keyframes bump{30%{transform:scale(1.13) rotate(-2deg)}}
+
+#hud-right{position:absolute;right:14px;top:14px;z-index:50;display:flex;flex-direction:column;align-items:flex-end;gap:9px}
+#minimap{width:150px;height:196px;border:3.5px solid var(--ink);background:#a3d65c;display:block;
+  box-shadow:5px 5px 0 rgba(20,20,20,.8)}
+.hud-btns{display:flex;gap:8px}
+.hud-btn{min-height:46px;padding:0 16px;background:var(--paper);border:3px solid var(--ink);font-weight:900;
+  display:inline-flex;align-items:center;gap:7px;box-shadow:4px 4px 0 rgba(20,20,20,.85)}
+.hud-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 rgba(20,20,20,.85)}
+.hud-btn .icon{width:20px;height:20px}
+
+#tracker{position:absolute;right:14px;top:268px;z-index:49;width:252px;background:var(--paper);
+  border:3.5px solid var(--ink);box-shadow:6px 6px 0 rgba(20,20,20,.8);padding:0 0 12px;text-align:left}
+#tracker .tk-bar{background:var(--ink);color:var(--yellow);font-weight:900;font-size:14px;letter-spacing:.18em;
+  padding:5px 16px 5px 20px}
+#tracker h2{font-size:21px;font-weight:900;margin:9px 16px 1px;line-height:1.35}
+#tracker .tk-obj{margin:0 16px;color:var(--mut);font-weight:700;font-size:15px;line-height:1.55}
+#tracker .tk-obj b{color:var(--red)}
+#tracker .tk-go{margin:10px 16px 0;background:var(--yellow);border:3px solid var(--ink);font-weight:900;
+  padding:7px 20px 7px 24px;box-shadow:3px 3px 0 var(--ink)}
+#tracker .tk-go:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+
+/* ===== 底部工具列 ===== */
+#toolbar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--safe-b));z-index:52;
+  display:flex;gap:7px}
+.tool-btn{width:86px;min-height:66px;background:var(--paper);border:3.5px solid var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:900;font-size:15px;
+  box-shadow:4px 4px 0 rgba(20,20,20,.85);position:relative;transition:background .12s,transform .1s}
+.tool-btn .icon{width:26px;height:26px}
+.tool-btn:hover{background:var(--yellow)}
+.tool-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 rgba(20,20,20,.85)}
+.tool-btn .badge-dot{position:absolute;top:4px;left:8px;min-width:21px;height:21px;border-radius:99px;
+  background:var(--red);color:#fff;border:2px solid var(--ink);font-size:12px;font-weight:900;display:grid;place-items:center;padding:0 4px}
+.keys-hint{position:absolute;left:16px;bottom:calc(16px + var(--safe-b));z-index:48;color:#fff;font-weight:900;
+  font-size:14px;text-shadow:2px 2px 0 rgba(20,20,20,.8);pointer-events:none}
+@media(pointer:coarse){.keys-hint{display:none}}
+
+#interact-prompt{position:absolute;left:50%;bottom:calc(100px + var(--safe-b));transform:translateX(-50%);
+  z-index:51;display:none;align-items:center;gap:11px;background:var(--yellow);border:3.5px solid var(--ink);
+  padding:9px 30px 9px 14px;font-weight:900;font-size:18px;box-shadow:5px 5px 0 rgba(20,20,20,.85);white-space:nowrap}
+#interact-prompt.show{display:inline-flex;animation:promptPop .22s ease}
+@keyframes promptPop{from{transform:translateX(-50%) translateY(10px) scale(.94);opacity:0}}
+#joystick{position:absolute;left:18px;bottom:calc(102px + var(--safe-b));width:108px;height:108px;border-radius:50%;
+  z-index:51;background:rgba(255,253,244,.45);border:3px solid rgba(20,20,20,.65);display:none;touch-action:none}
+#joy-knob{position:absolute;left:50%;top:50%;width:48px;height:48px;border-radius:50%;background:var(--yellow);
+  border:3.5px solid var(--ink);transform:translate(-50%,-50%);pointer-events:none}
+#touch-act{position:absolute;right:18px;bottom:calc(108px + var(--safe-b));z-index:51;width:84px;height:84px;
+  border-radius:50%;background:var(--red);color:#fff;border:4px solid var(--ink);font-weight:900;font-size:19px;
+  display:none;place-items:center;box-shadow:4px 4px 0 rgba(20,20,20,.85)}
+#touch-act:active{transform:translate(2px,2px)}
+@media(pointer:coarse){#joystick{display:block}#touch-act{display:grid}}
+
+/* ===== 轉場 ===== */
+#fade{position:absolute;inset:0;background:#101010;z-index:70;opacity:0;pointer-events:none;transition:opacity .34s ease}
+#fade.on{opacity:1;pointer-events:auto}
+#nameplate{position:absolute;left:0;right:0;top:38%;z-index:71;display:flex;justify-content:center;pointer-events:none;
+  transform:translateX(-110%);transition:transform .45s cubic-bezier(.2,.9,.25,1)}
+#nameplate.show{transform:translateX(0)}
+#nameplate .plate{background:var(--yellow);padding:14px 64px 12px;text-align:center;box-shadow:8px 8px 0 rgba(0,0,0,.55)}
+#nameplate b{font-size:38px;font-weight:900;letter-spacing:.14em;display:block;line-height:1.25}
+#nameplate span{font-weight:900;letter-spacing:.34em;font-size:14px}
+
+/* ===== 對話框 P4 ===== */
+#dialogue{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(98px + var(--safe-b));z-index:56;
+  width:min(780px,calc(100vw - 24px));display:none}
+#dialogue.show{display:block;animation:dlgIn .25s ease}
+@keyframes dlgIn{from{transform:translateX(-50%) translateY(18px);opacity:0}}
+.dlg-box{background:var(--yellow);padding:20px 30px 18px 34px;box-shadow:7px 7px 0 rgba(20,20,20,.85);position:relative}
+.dlg-name{position:absolute;left:30px;top:12px;background:var(--ink);color:#fff;font-weight:900;font-size:17px;
+  padding:3px 24px 3px 18px}
+.dlg-text{font-size:20px;font-weight:700;line-height:1.6;margin:36px 0 14px;min-height:32px}
+/* 對話立繪：麵包超人繪本風人物組切圖，站在對話框左側 */
+.dlg-portrait{position:absolute;left:2px;bottom:-6px;height:228px;max-width:158px;object-fit:contain;
+  object-position:bottom;pointer-events:none;filter:drop-shadow(4px 4px 0 rgba(20,20,20,.35));display:none}
+#dialogue.has-portrait .dlg-portrait{display:block}
+#dialogue.has-portrait .dlg-box{padding-left:138px}
+#dialogue.has-portrait .dlg-name{left:138px}
+.dlg-choices{display:flex;gap:10px;flex-wrap:wrap}
+.dlg-choice{min-height:50px;padding:9px 26px 9px 30px;background:var(--paper);border:3px solid var(--ink);
+  font-weight:900;font-size:17px;box-shadow:3px 3px 0 var(--ink)}
+.dlg-choice:hover{background:var(--ink);color:var(--yellow)}
+.dlg-choice:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.dlg-choice.main{background:var(--red);color:#fff}
+.dlg-choice.main:hover{background:var(--ink);color:var(--yellow)}
+
+/* ===== 面板 ===== */
+#panel-overlay{position:absolute;inset:0;z-index:58;background:rgba(16,16,16,.52);display:none;
+  align-items:flex-end;justify-content:center}
+#panel-overlay.open{display:flex}
+#panel{background:var(--paper);border:4px solid var(--ink);border-bottom:0;width:min(880px,100%);
+  max-height:90dvh;display:flex;flex-direction:column;overflow:hidden;animation:panelIn .3s cubic-bezier(.25,1.3,.4,1)}
+@keyframes panelIn{from{transform:translateY(70px);opacity:0}}
+@media(min-width:760px){#panel-overlay{align-items:center;padding:20px}
+  #panel{border-bottom:4px solid var(--ink);box-shadow:9px 9px 0 rgba(20,20,20,.85);max-height:min(88dvh,860px)}}
+.panel-head{display:flex;align-items:center;gap:16px;background:var(--yellow);padding:16px 20px 15px 30px;flex:none;
+  border-bottom:4px solid var(--ink);position:relative;overflow:hidden}
+.panel-head::after{content:"";position:absolute;right:-30px;top:0;bottom:0;width:190px;
+  background-image:radial-gradient(rgba(20,20,20,.2) 1.7px,transparent 1.8px);background-size:11px 11px;pointer-events:none}
+.panel-head .ph-ic{width:52px;height:52px;background:var(--ink);color:var(--yellow);display:grid;place-items:center;flex:none}
+.panel-head .ph-ic .icon{width:27px;height:27px}
+.panel-head .ph-text{display:flex;flex-direction:column;gap:5px;min-width:0;position:relative;z-index:1}
+.panel-head h2{font-size:28px;font-weight:900;margin:0;line-height:1.15;letter-spacing:.06em}
+.panel-head p{margin:0;font-weight:700;font-size:14.5px;line-height:1.45}
+.panel-close{margin-left:auto;width:50px;height:50px;border-radius:99px;border:3.5px solid var(--ink);background:#fff;
+  display:grid;place-items:center;box-shadow:3px 3px 0 var(--ink);flex:none;z-index:1}
+.panel-close:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.panel-body{overflow-y:auto;min-height:0;padding:20px 24px calc(24px + var(--safe-b))}
+.panel-body h3.sec{font-size:18px;font-weight:900;letter-spacing:.1em;margin:22px 0 11px;display:flex;align-items:center;gap:9px}
+.panel-body h3.sec:first-child{margin-top:0}
+.panel-body h3.sec::before{content:"";width:12px;height:22px;background:var(--red);transform:skewX(-14deg);flex:none}
+.info-btn{width:30px;height:30px;border-radius:99px;border:3px solid var(--ink);background:#fff;font-weight:900;
+  font-size:17px;display:inline-grid;place-items:center;line-height:1;flex:none}
+.info-btn:hover{background:var(--yellow)}
+.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:11px 32px;
+  font-size:18px;font-weight:900;border:3.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:var(--paper)}
+.gbtn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.gbtn-red{background:var(--red);color:#fff}
+.gbtn-yellow{background:var(--yellow)}
+.gbtn[disabled]{background:#e8dfc6;color:#8a7f6e;cursor:not-allowed;box-shadow:2px 2px 0 #b7a888}
+
+/* 任務 */
+.quest-now{display:flex;gap:16px;background:#fff;border:3.5px solid var(--ink);padding:17px 19px;
+  box-shadow:5px 5px 0 var(--ink);align-items:center;flex-wrap:wrap}
+.quest-now .qn-main{flex:1;min-width:220px}
+.qn-tag{background:var(--red);color:#fff;font-weight:900;font-size:13.5px;padding:2px 16px 2px 12px;display:inline-block}
+.quest-now h4{font-size:26px;font-weight:900;margin:7px 0 2px}
+.quest-now p{margin:0;color:var(--mut);font-weight:700}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.stat-cell{background:#fff;border:3px solid var(--ink);padding:14px 10px;text-align:center;box-shadow:4px 4px 0 var(--ink)}
+.stat-cell b{display:block;font-size:27px;line-height:1.3;font-variant-numeric:tabular-nums}
+.stat-cell span{color:var(--mut);font-size:13.5px;font-weight:700}
+
+/* 收藏冊 */
+.collect-top{display:grid;grid-template-columns:250px 1fr;gap:18px;align-items:start}
+.char-card{border:4px solid var(--ink);background:linear-gradient(180deg,#aee3f5,#dff5c8);padding:16px 12px 12px;
+  text-align:center;box-shadow:5px 5px 0 var(--ink);position:relative;overflow:hidden}
+.char-card.bg-yard{background:linear-gradient(180deg,#ffe9a8,#f7cf7a)}
+.char-card.bg-night{background:linear-gradient(180deg,#232a52,#4a3a6b);color:#fff}
+.char-card.gold-frame{outline:6px solid var(--yellow2);outline-offset:-13px}
+.char-stage{position:relative;display:inline-block;line-height:0}
+.char-stage>img{height:196px;width:auto}
+.char-stage .ov{position:absolute;pointer-events:none}
+.char-stage .ov-cap{left:50%;top:-6px;width:82px;transform:translateX(-52%) rotate(-4deg)}
+.char-stage .ov-charm{right:-36px;bottom:16px;width:40px}
+.char-stage .ov-fest{right:-42px;top:2px;width:44px}
+.char-card b{display:block;font-size:19px;margin-top:4px}
+.char-card span{font-size:13.5px;font-weight:700;opacity:.75}
+.lantern-stats{display:flex;flex-direction:column;gap:11px}
+.lstat{display:flex;align-items:center;gap:13px;background:#fff;border:3px solid var(--ink);padding:12px 17px;box-shadow:4px 4px 0 var(--ink)}
+.lstat .icon{width:30px;height:30px;color:var(--red)}
+.lstat b{font-size:24px;font-variant-numeric:tabular-nums}
+.lstat span{color:var(--mut);font-weight:700;font-size:14px}
+.lstat .info-btn{margin-left:auto}
+.word-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.word-card{background:#fff;border:3.5px solid var(--ink);padding:15px 13px 12px;text-align:center;
+  box-shadow:4px 4px 0 var(--ink);position:relative;overflow:hidden;width:100%}
+.word-card::before{content:"";position:absolute;inset:0 0 auto;height:11px;background:var(--red)}
+.word-card .wc-art{height:62px;display:grid;place-items:center;margin-top:7px}
+.word-card .wc-art svg{height:60px;width:auto}
+.word-card b{font-size:25px;font-weight:900;display:block;margin-top:3px}
+.word-card span{color:var(--mut);font-size:13.5px;font-weight:700;display:block;line-height:1.5}
+.word-card.locked{opacity:.48;box-shadow:none;border-style:dashed}
+.word-card.locked::before{background:#cfc6ad}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.shop-item{background:#fff;border:3.5px solid var(--ink);padding:15px 16px 14px;box-shadow:4px 4px 0 var(--ink)}
+.shop-item .si-art{height:66px;display:grid;place-items:center}
+.shop-item .si-art svg{height:62px;width:auto}
+.shop-item b{font-size:18px;display:block;margin-top:5px}
+.shop-item p{margin:2px 0 11px;color:var(--mut);font-size:14px;font-weight:700;line-height:1.5}
+.shop-item .buy{width:100%;min-height:48px;font-weight:900;border:3px solid var(--ink);background:var(--yellow);
+  box-shadow:3px 3px 0 var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.shop-item .buy .icon{width:18px;height:18px;color:var(--red)}
+.shop-item .buy:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.shop-item .buy[disabled]{background:#e8dfc6;color:#8a7f6e;box-shadow:2px 2px 0 #b7a888;cursor:not-allowed}
+.shop-item .buy.owned{background:var(--ink);color:var(--yellow)}
+/* i 說明浮層：fixed 定位浮在按鈕上方，出現時不推擠版面 */
+#info-tip{position:fixed;z-index:90;width:min(340px,calc(100vw - 24px));background:var(--cream);
+  border:3px solid var(--ink);box-shadow:5px 5px 0 rgba(20,20,20,.85);padding:14px 18px;font-weight:700;
+  font-size:14.5px;line-height:1.7;display:none}
+#info-tip.show{display:block;animation:tipIn .18s ease}
+@keyframes tipIn{from{opacity:0;transform:translateY(6px)}}
+#info-tip b{color:var(--red)}
+
+/* 地圖 */
+/* 世界是直式 1500×2720，地圖依原始比例縮放，不拉伸變形 */
+#big-map{width:min(100%,calc(min(66dvh,640px)*1500/2720));height:auto;aspect-ratio:1500/2720;
+  margin:0 auto;border:3.5px solid var(--ink);display:block;background:#a3d65c;cursor:pointer}
+.map-note{color:var(--mut);font-weight:700;margin:11px 0 0;text-align:center}
+
+/* 課本 */
+.book-group{margin-bottom:20px}
+.book-group>h4{display:inline-block;background:var(--ink);color:var(--yellow);font-size:16.5px;font-weight:900;
+  letter-spacing:.12em;margin:0 0 11px;padding:4px 22px 4px 16px}
+.module-list{display:flex;flex-direction:column;gap:10px}
+.module-row{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid var(--ink);
+  padding:12px 16px;box-shadow:4px 4px 0 var(--ink);text-align:left;width:100%}
+.module-row .m-main{flex:1;min-width:0}
+.m-title{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.module-row .m-title b{font-size:20px;line-height:1.3}
+.module-row .m-meta{display:block;margin-top:4px;color:var(--mut);font-size:14px;font-weight:700;line-height:1.45}
+/* 年級 badge：名稱旁一眼看到，不埋小字 */
+.grade-badge{flex:none;display:inline-flex;align-items:center;background:var(--sky);color:var(--ink);
+  border:2.5px solid var(--ink);box-shadow:2.5px 2.5px 0 var(--ink);font-weight:900;font-size:15.5px;
+  line-height:1.25;padding:3px 16px 3px 13px;white-space:nowrap;letter-spacing:.02em}
+.module-row .m-tag{flex:none;background:var(--cream);border:2.5px solid var(--ink);font-weight:900;
+  font-size:13px;padding:2px 12px;white-space:nowrap}
+.module-row .m-go{flex:none;background:var(--red);color:#fff;font-weight:900;padding:9px 22px 9px 18px;font-size:16px}
+.module-row.locked{opacity:.55;box-shadow:none;border-style:dashed}
+.module-row.locked .m-go{background:#cfc6ad;color:#6e6450}
+.module-row.done-row .m-go{background:var(--leaf)}
+
+/* 課本觀看方式切換 */
+.book-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.book-tab{min-height:50px;padding:9px 30px 9px 34px;background:#fff;border:3px solid var(--ink);
+  font-weight:900;font-size:17px;box-shadow:3px 3px 0 var(--ink)}
+.book-tab:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.book-tab.active{background:var(--ink);color:var(--yellow)}
+.book-tab .bt-count{font-size:13px;opacity:.75;margin-left:5px}
+@media(max-width:760px){.book-tab{flex:1;padding:9px 8px;font-size:16px}
+  .module-row{flex-wrap:wrap;gap:9px 10px}
+  .module-row .m-main{flex:1 1 100%}
+  .module-row .m-go{margin-left:auto}}
+/* 設定 */
+.set-rows{display:flex;flex-direction:column;gap:11px}
+.set-row{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid var(--ink);padding:13px 17px;box-shadow:4px 4px 0 var(--ink)}
+.set-row b{display:block;font-size:17.5px;line-height:1.35}
+.set-row span{color:var(--mut);font-size:14px;font-weight:700}
+.set-row .spacer{flex:1}
+.switch{width:68px;height:38px;border:3px solid var(--ink);background:#e9dfc4;position:relative;flex:none}
+.switch i{position:absolute;left:3px;top:50%;transform:translateY(-50%) skewX(-10deg);width:28px;height:26px;
+  background:#fff;border:2.5px solid var(--ink);transition:left .16s}
+.switch[aria-checked="true"]{background:var(--yellow)}
+.switch[aria-checked="true"] i{left:32px;background:var(--ink)}
+.controls-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px}
+.controls-grid div{background:#fff;border:2.5px dashed #cbbd97;padding:11px 15px;font-weight:700}
+.controls-grid b{display:block;margin-bottom:3px}
+
+/* ===== 地點模組選單 ===== */
+#loc-menu{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(98px + var(--safe-b));z-index:57;
+  width:min(780px,calc(100vw - 24px));display:none}
+#loc-menu.show{display:block;animation:dlgIn .25s ease}
+.lm-box{background:var(--yellow);padding:20px 26px 18px 30px;box-shadow:7px 7px 0 rgba(20,20,20,.85);position:relative}
+.lm-name{position:absolute;left:26px;top:12px;background:var(--ink);color:#fff;font-weight:900;font-size:17px;padding:3px 24px 3px 18px}
+.lm-greet{font-size:18.5px;font-weight:700;line-height:1.55;margin:38px 0 13px}
+.lm-list{display:flex;flex-direction:column;gap:9px;max-height:46dvh;overflow-y:auto;padding-right:2px}
+.lm-row{display:flex;align-items:center;gap:13px;background:var(--paper);border:3px solid var(--ink);
+  padding:11px 16px 11px 20px;box-shadow:3px 3px 0 var(--ink);text-align:left;width:100%}
+.lm-row:hover{background:var(--ink);color:var(--yellow)}
+.lm-row:hover .lm-meta{color:var(--yellow)}
+.lm-row:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.lm-main{flex:1;min-width:0}
+.lm-main .m-title b{font-size:20px;line-height:1.3}
+.lm-meta{display:block;margin-top:4px;color:var(--mut);font-size:14px;font-weight:700;line-height:1.45}
+.lm-row:hover .grade-badge{background:var(--yellow);color:var(--ink)}
+.lm-tag{flex:none;font-weight:900;font-size:13px;padding:3px 13px;border:2.5px solid var(--ink);white-space:nowrap}
+.lm-tag.rec{background:var(--red);color:#fff}
+.lm-tag.done{background:var(--leaf);color:#fff}
+.lm-tag.todo{background:var(--cream)}
+.lm-portrait{position:absolute;left:2px;bottom:-6px;height:238px;max-width:162px;object-fit:contain;
+  object-position:bottom;pointer-events:none;filter:drop-shadow(4px 4px 0 rgba(20,20,20,.35))}
+.lm-box.has-portrait{padding-left:142px}
+.lm-box.has-portrait .lm-name{left:142px}
+.lm-close{margin-top:13px;min-height:48px;padding:8px 28px 8px 32px;background:var(--paper);border:3px solid var(--ink);
+  font-weight:900;font-size:16.5px;box-shadow:3px 3px 0 var(--ink)}
+.lm-close:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+/* 點選作答 */
+.choice-grid{display:none;grid-template-columns:1fr 1fr;gap:11px;margin-top:15px}
+.choice-grid.show{display:grid}
+.choice-btn{min-height:62px;padding:10px 18px;background:#fff;border:3.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);
+  font-weight:900;font-size:19px;text-align:center}
+.choice-btn:hover{background:var(--yellow)}
+.choice-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.choice-btn.correct{background:#bfe8c4}
+.choice-btn.wrong{background:#f6c4bb;animation:shake .35s ease}
+.choice-btn[disabled]{cursor:default;opacity:.92}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+/* 示意場景 */
+.scene-svg{width:100%;display:block;aspect-ratio:16/10.4}
+.scene-demo-tag{position:absolute;left:14px;top:14px;background:var(--ink);color:var(--yellow);font-weight:900;
+  font-size:13.5px;letter-spacing:.14em;padding:4px 16px 4px 12px}
+@media(max-width:760px){
+  #loc-menu{bottom:calc(84px + var(--safe-b))}
+  .lm-box{padding:18px 16px 15px 20px}
+  .lm-main b{font-size:18px}
+  .lm-row{flex-wrap:wrap;gap:8px 10px;padding:11px 13px 11px 16px}
+  .lm-main{flex:1 1 58%}
+  .lm-tag{font-size:12px;padding:2px 10px}
+  .choice-grid{grid-template-columns:1fr}
+  .choice-btn{min-height:56px;font-size:17.5px}
+}
+#toast{position:absolute;left:50%;bottom:calc(104px + var(--safe-b));transform:translate(-50%,16px);
+  background:var(--ink);color:var(--paper);padding:13px 28px;border:3px solid var(--yellow);
+  font-size:16.5px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+  z-index:75;max-width:calc(100vw - 36px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+<style>
+#module-screen { --mod-w: min(940px, 100%, calc(max(180px, 100dvh - 370px) * 2.2)); }
+#module-screen.mode-choice { --mod-w: min(940px, 100%, calc(max(165px, 100dvh - 405px) * 2.2)); }
+.mod-body { justify-content: flex-start; }
+@media(max-width: 760px) {
+  #module-screen, #module-screen.mode-choice { --mod-w: 100%; }
+  .scene-wrap { aspect-ratio: 1.15; min-width: 0; }
+}
+</style></head>
+<body>
+<div id="game">
+  <div id="stage"><canvas id="world-canvas"></canvas></div>
+
+  <div id="hud-profile" class="slant">
+    <div class="p-name">小客 <span class="lv-chip" id="lv-chip">Lv.1</span></div>
+    <div class="xp-track"><div class="xp-fill" id="xp-fill"></div></div>
+    <div class="xp-note" id="xp-note">經驗 0 / 60</div>
+    <div class="hud-coins">
+      <span class="coin-chip" id="chip-lit"></span>
+      <span class="coin-chip" id="chip-bank"></span>
+    </div>
+  </div>
+
+  <div id="hud-right">
+    <canvas id="minimap" width="300" height="392"></canvas>
+    <div class="hud-btns">
+      <button class="hud-btn slant-sm" id="daynight-btn"></button>
+    </div>
+  </div>
+
+  <div id="tracker">
+    <div class="tk-bar">主線任務</div>
+    <h2 id="tk-title">客語互動場景</h2>
+    <p class="tk-obj" id="tk-obj">去<b>家</b>找阿婆・秀英，按 <b>F</b> 打開選單，選「客語互動場景」吧。</p>
+    <button class="tk-go slant-sm" id="tk-go">帶我去家</button>
+  </div>
+
+  <div class="keys-hint">WASD／方向鍵移動　F 互動　點地面也可以走</div>
+  <div id="interact-prompt"><span class="key-cap">F</span><span id="prompt-text">進家吃早餐</span></div>
+  <div id="joystick"><div id="joy-knob"></div></div>
+  <button id="touch-act">互動</button>
+
+  <nav id="toolbar"></nav>
+
+  <div id="dialogue">
+    <img class="dlg-portrait" id="dlg-portrait" alt="">
+    <div class="dlg-box slant">
+      <div class="dlg-name slant-sm" id="dlg-name">阿婆・秀英</div>
+      <p class="dlg-text" id="dlg-text"></p>
+      <div class="dlg-choices" id="dlg-choices"></div>
+    </div>
+  </div>
+
+  <div id="loc-menu"></div>
+  <div id="panel-overlay"><div id="panel"></div></div>
+  <div id="module-root"></div>
+  <div id="fade"></div>
+  <div id="nameplate"><div class="plate slant"><span id="plate-sub">來上客客庄</span><b id="plate-title">家</b></div></div>
+  <div id="toast"></div>
+</div>
+<style>
+/* ===== 模組畫面 P4 外框 ===== */
+#module-screen{position:absolute;inset:0;z-index:60;background:#191919;display:none;flex-direction:column;
+  --mod-w:min(1400px,100%,calc(min(60dvh,calc(100dvh - 320px))*2.2))}
+#module-screen.mode-choice{--mod-w:min(1400px,100%,calc(min(58dvh,calc(100dvh - 395px))*2.2))}
+#module-screen.open{display:flex}
+.mod-head{background:var(--yellow);border-bottom:5px solid var(--ink);padding:9px 22px 8px 34px;
+  display:flex;align-items:center;gap:18px;position:relative;overflow:hidden;flex:none}
+.mod-head::after{content:"";position:absolute;right:-24px;top:0;bottom:0;width:230px;
+  background-image:radial-gradient(rgba(20,20,20,.2) 1.7px,transparent 1.8px);background-size:11px 11px}
+.mod-head h2{font-size:clamp(24px,3.4vw,34px);font-weight:900;margin:0;letter-spacing:.08em;line-height:1.15}
+.mod-head .mod-title{display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px}
+.mod-head .mod-sub{font-weight:900;font-size:13.5px;letter-spacing:.14em;line-height:1.45;margin-bottom:4px}
+.mod-qcount{margin-left:auto;background:var(--ink);color:var(--yellow);font-weight:900;font-size:18px;
+  padding:5px 22px 5px 17px;z-index:1;white-space:nowrap}
+.mod-leave{z-index:1;background:var(--paper);border:3px solid var(--ink);font-weight:900;padding:8px 18px;
+  box-shadow:3px 3px 0 var(--ink);white-space:nowrap}
+.mod-leave:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.mod-progress{display:flex;gap:6px;padding:8px 22px 0;flex:none}
+.mod-progress i{flex:1;height:10px;background:#3a3a3a;transform:skewX(-18deg)}
+.mod-progress i.done{background:var(--yellow)}
+.mod-progress i.now{background:var(--red)}
+.mod-body{flex:1;overflow-y:auto;padding:12px 16px calc(14px + var(--safe-b));display:flex;flex-direction:column;align-items:center;justify-content:center}
+/* 場景佔畫面主體：寬幅裁切，寬接近滿版、高約 55–60%，一屏看完不捲動 */
+.scene-wrap{position:relative;width:var(--mod-w);min-width:min(100%,320px);aspect-ratio:2.2;border:5px solid var(--ink);box-shadow:8px 8px 0 rgba(0,0,0,.6);
+  background:#f7ecd2;flex:none;container-type:inline-size;overflow:hidden}
+.scene-wrap>img.scene-base{width:100%;height:100%;display:block;object-fit:cover;object-position:50% 35%}
+.scene-wrap>.scene-svg{width:100%;height:100%;display:block;aspect-ratio:auto}
+.scene-art{position:absolute;inset:0;overflow:hidden}
+.scene-art .sa-ground{position:absolute;left:-6%;right:-6%;bottom:-16%;height:44%;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 30%,#b9e07a,#93cc52 72%)}
+.scene-art img{position:absolute;pointer-events:none;filter:drop-shadow(0 8px 7px rgba(96,58,24,.25))}
+.scene-art .sa-main{left:50%;bottom:2.5%;height:90%;max-width:84%;object-fit:contain;transform:translateX(-50%)}
+.scene-art .sa-tree{left:1.5%;bottom:2%;height:56%}
+.scene-art .sa-lantern{right:2.5%;bottom:2%;height:60%}
+.scene-art .sa-where{position:absolute;right:16px;top:14px;background:#fff8e6;color:#5b3a1a;
+  border:3px solid #8a5a2b;border-radius:99px;padding:3px 20px;font-weight:900;font-size:19px}
+.bubble{position:absolute;left:10.5%;top:13%;width:30%;min-height:17%;display:grid;place-items:center;text-align:center;
+  font-weight:900;font-size:clamp(17px,3.2vw,33px);color:#1d3a5f;letter-spacing:.04em;padding:4px 10px;text-shadow:0 0 8px #fff6df,0 0 8px #fff6df,2px 2px 0 #fff6df}
+/* 早餐關：柔和少年漫畫底圖（桌上無食物）＋食物獨立圖層，換題只換食物層 */
+.bubble.food-bubble{left:10.5%;top:6.5%;width:22.5%;height:35%;min-height:0;
+  font-size:clamp(15px,3.4cqw,42px);letter-spacing:0;white-space:nowrap;padding:2px 2px 12px}
+.food-layer{position:absolute;left:50%;bottom:3.5%;width:16.5%;transform:translateX(-50%);
+  pointer-events:none;filter:drop-shadow(0 10px 9px rgba(122,82,0,.28))}
+.food-layer[data-food="蛋"],.food-layer[data-food="麵包"]{width:18.5%}
+.food-layer[data-food="牛奶"]{width:9.5%}
+.food-layer.pop{animation:foodIn .38s cubic-bezier(.25,1.4,.4,1)}
+@keyframes foodIn{from{transform:translateX(-50%) translateY(14px) scale(.92);opacity:0}}
+.mod-controls{width:var(--mod-w);min-width:min(100%,320px);margin-top:12px;background:var(--paper);border:4px solid var(--ink);
+  box-shadow:7px 7px 0 rgba(0,0,0,.6);padding:13px 18px 15px;flex:none}
+.mod-ask{display:flex;align-items:center;gap:14px;flex-wrap:nowrap}
+.mod-ask .ask-main{flex:1;min-width:0;display:flex;align-items:baseline;gap:14px;flex-wrap:nowrap}
+.mod-ask b{font-size:20px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+.mod-ask span{color:var(--mut);font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.wave{display:flex;align-items:center;gap:3.5px;height:30px;width:118px;overflow:hidden;flex:none;justify-content:flex-end}
+.wave i{width:5px;background:#d8cba6;height:9px;flex:none}
+.wave.playing i{background:var(--ink);animation:pulse .6s ease-in-out infinite alternate}
+.wave.recording i{background:var(--red);animation:pulse .45s ease-in-out infinite alternate}
+@keyframes pulse{from{height:7px}to{height:32px}}
+.mod-btns{display:flex;gap:10px;margin-top:12px;flex-wrap:nowrap;align-items:stretch}
+.choice-grid{grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.choice-btn{min-height:52px;padding:8px 10px;font-size:18px}
+#module-screen.mode-choice .mod-btn{flex:1;justify-content:center}
+.hold-btn{flex:1.6;min-width:0;min-height:58px;background:var(--red);color:#fff;border:4px solid var(--ink);
+  box-shadow:5px 5px 0 var(--ink);font-size:22px;font-weight:900;display:inline-flex;align-items:center;
+  justify-content:center;gap:11px;touch-action:none}
+.hold-btn .icon{width:28px;height:28px}
+.hold-btn.recording{background:#b3000e;transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.hold-btn[disabled]{background:#cfc6ad;color:#6e6450;cursor:not-allowed;box-shadow:2px 2px 0 #8a7f6e}
+.mod-btn{min-height:58px;padding:8px 22px;white-space:nowrap;background:var(--paper);border:3.5px solid var(--ink);
+  box-shadow:4px 4px 0 var(--ink);font-weight:900;font-size:18px;display:inline-flex;align-items:center;gap:8px}
+.mod-btn:hover{background:var(--yellow)}
+.mod-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.mod-btn[disabled]{opacity:.45;cursor:not-allowed}
+.mod-btn.next{background:var(--yellow)}
+.mod-feedback{display:none;margin-top:12px;padding:10px 16px;border:3.5px solid var(--ink);font-size:17px;font-weight:700;line-height:1.5}
+.mod-feedback.show{display:block;animation:dlgIn2 .3s ease}
+@keyframes dlgIn2{from{opacity:0;transform:translateY(10px)}}
+.mod-feedback.good{background:#dff2e0}
+.mod-feedback.bad{background:#fde3dc}
+.mod-feedback b{font-size:20px}
+.mod-feedback .score{float:right;background:var(--ink);color:var(--yellow);font-weight:900;padding:2px 16px;font-size:17px}
+
+/* 結算 */
+#settle{position:absolute;inset:0;z-index:64;display:none;align-items:center;justify-content:center;padding:18px;
+  background:rgba(10,12,30,.34)}
+#settle.open{display:flex}
+.settle-card{background:var(--paper);border:5px solid var(--ink);box-shadow:10px 10px 0 rgba(0,0,0,.65);
+  width:min(640px,100%);max-height:92dvh;overflow-y:auto;animation:panelIn .35s cubic-bezier(.25,1.3,.4,1)}
+.settle-head{background:var(--yellow);border-bottom:5px solid var(--ink);padding:15px 30px 13px;position:relative;overflow:hidden}
+.settle-head::after{content:"";position:absolute;right:-24px;top:0;bottom:0;width:200px;
+  background-image:radial-gradient(rgba(20,20,20,.2) 1.7px,transparent 1.8px);background-size:11px 11px}
+.settle-head h2{margin:0;font-size:34px;font-weight:900;letter-spacing:.1em;line-height:1.2}
+.settle-head p{margin:6px 0 0;font-weight:900;font-size:15px;line-height:1.45}
+.settle-body{padding:19px 26px calc(24px + var(--safe-b))}
+.settle-stars{display:flex;justify-content:center;gap:13px;margin:2px 0 6px}
+.settle-stars svg{width:62px;height:62px;color:#d8cdb2}
+.settle-stars svg.on{color:var(--yellow2);animation:starPop .55s cubic-bezier(.3,1.6,.5,1) both}
+.settle-stars svg.on:nth-child(2){animation-delay:.16s}
+.settle-stars svg.on:nth-child(3){animation-delay:.32s}
+@keyframes starPop{from{transform:scale(0) rotate(-40deg)}}
+.reward-rows{display:flex;flex-direction:column;gap:10px;margin:16px 0}
+.reward-row{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid var(--ink);
+  padding:11px 17px;box-shadow:4px 4px 0 var(--ink);font-weight:700}
+.reward-row .icon{width:29px;height:29px;color:var(--red)}
+.reward-row b{font-size:19px}
+.reward-row .amt{margin-left:auto;font-size:23px;font-weight:900;color:var(--red);font-variant-numeric:tabular-nums}
+.settle-word{display:flex;align-items:center;gap:16px;background:var(--cream);border:3px dashed #c99a3f;padding:12px 18px;margin-bottom:19px}
+.settle-word svg{height:58px;width:auto}
+.settle-word b{font-size:22px;display:block}
+.settle-word span{color:var(--mut);font-weight:700;font-size:14.5px}
+.settle-card .gbtn{width:100%;min-height:62px;font-size:21px}
+
+/* 直式平板／窄視窗：場景比例收回接近原圖，仍佔主要高度 */
+@media(min-width:761px) and (max-aspect-ratio:1/1){
+  #module-screen{--mod-w:min(980px,100%,calc((100dvh - 330px)*1.1))}
+  #module-screen.mode-choice{--mod-w:min(980px,100%,calc((100dvh - 400px)*1.1))}
+  .scene-wrap{aspect-ratio:1.1}
+  .scene-wrap>img.scene-base{object-position:30% 50%}
+  .bubble.food-bubble{left:5.5%;top:17%;width:28%;height:22%;font-size:clamp(16px,3.6cqw,30px);padding-bottom:8px}
+  .food-layer{left:54%;bottom:5%;width:25%}
+  .food-layer[data-food="蛋"],.food-layer[data-food="麵包"]{width:28%}
+  .food-layer[data-food="牛奶"]{width:14%}
+}
+/* 手機直式 */
+@media(max-width:760px){
+  #hud-profile{left:9px;top:9px;min-width:0;padding:8px 24px 9px 14px}
+  #hud-profile .p-name{font-size:16.5px}
+  .xp-note{display:none}
+  .coin-chip{font-size:13px;padding:0 9px 0 5px}
+  #hud-right{right:9px;top:9px}
+  #minimap{width:86px;height:112px}
+  .hud-btn{min-height:42px;padding:0 12px;font-size:14px}
+  #tracker{right:auto;left:9px;top:118px;width:min(206px,calc(100vw - 126px));padding-bottom:9px}
+  #tracker h2{font-size:17px;margin:7px 13px 0}
+  #tracker .tk-obj{font-size:12.5px;margin:0 13px;line-height:1.45}
+  #tracker .tk-go{margin:8px 13px 0;padding:6px 16px 6px 20px;font-size:14.5px}
+  #toolbar{left:6px;right:6px;transform:none;gap:4px;bottom:calc(8px + var(--safe-b))}
+  .tool-btn{flex:1;width:auto;min-height:60px;font-size:13.5px;border-width:3px}
+  .tool-btn .icon{width:24px;height:24px}
+  #interact-prompt{display:none!important}
+  #joystick{left:14px;bottom:calc(88px + var(--safe-b));width:100px;height:100px}
+  #touch-act{right:14px;bottom:calc(94px + var(--safe-b));width:78px;height:78px}
+  #dialogue{bottom:calc(84px + var(--safe-b))}
+  .dlg-text{font-size:18px}
+  .dlg-portrait{height:168px;max-width:112px}
+  #dialogue.has-portrait .dlg-box{padding-left:92px}
+  #dialogue.has-portrait .dlg-name{left:92px}
+  .lm-portrait{height:158px;max-width:88px}
+  .lm-box.has-portrait{padding-left:78px}
+  .lm-box.has-portrait .lm-name{left:78px}
+  .panel-head{padding:14px 14px 13px 18px;gap:12px}
+  .panel-head .ph-ic{width:46px;height:46px}
+  .panel-head h2{font-size:25px}
+  .grade-badge{font-size:14.5px;padding:3px 14px 3px 11px}
+  .panel-body{padding:16px 15px calc(20px + var(--safe-b))}
+  .collect-top{grid-template-columns:1fr}
+  .char-stage>img{height:164px}
+  .stat-row{gap:9px}
+  .mod-head{padding:8px 12px 7px 20px;gap:9px}
+  .mod-head h2{font-size:25px}
+  .mod-head .mod-sub{font-size:12px}
+  .mod-qcount{font-size:15.5px;padding:4px 15px 4px 11px}
+  .mod-leave{padding:7px 12px;font-size:14px}
+  .mod-progress{padding:7px 12px 0}
+  .mod-body{padding:10px 12px calc(12px + var(--safe-b))}
+  /* 手機場景直式大裁切：寬滿版、高約 55%，聚焦泡泡＋人物＋食物 */
+  #module-screen{--mod-w:min(100%,calc((100dvh - 350px)*0.78))}
+  #module-screen.mode-choice{--mod-w:min(100%,calc((100dvh - 425px)*0.78))}
+  .scene-wrap{aspect-ratio:0.78;border-width:4px}
+  .scene-wrap>img.scene-base{object-position:10% 50%}
+  .bubble{font-size:19px}
+  .bubble.food-bubble{left:9.5%;top:17.5%;width:40%;height:22%;font-size:clamp(15px,6.6cqw,27px);padding-bottom:8px}
+  .food-layer{left:77%;bottom:5%;width:33%}
+  .food-layer[data-food="蛋"],.food-layer[data-food="麵包"]{width:36%}
+  .food-layer[data-food="牛奶"]{width:18.5%}
+  .mod-controls{width:100%;min-width:0;margin-top:10px;padding:11px 13px 12px}
+  .mod-ask span,.mod-ask .wave{display:none}
+  .mod-ask b{font-size:17px;white-space:normal;line-height:1.35}
+  .choice-grid{grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .choice-btn{min-height:48px;font-size:17px}
+  .mod-btns{flex-wrap:wrap;gap:8px;margin-top:10px}
+  .hold-btn{flex:1 1 100%;min-width:0;min-height:54px;font-size:20px;order:-1}
+  .mod-btn{flex:1;justify-content:center;padding:8px 6px;min-height:48px;font-size:16px}
+  #nameplate b{font-size:29px}
+  #nameplate .plate{padding:12px 40px 10px}
+  #toast{bottom:calc(88px + var(--safe-b))}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const ICONS={
+  lantern:'<path d="M12 2v2.5"/><path d="M8.5 4.5h7"/><ellipse cx="12" cy="12" rx="6.5" ry="6"/><path d="M12 6c-2 1.8-2 10.2 0 12M12 6c2 1.8 2 10.2 0 12"/><path d="M8.5 19.5h7"/><path d="M12 19.5V22"/>',
+  star:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8Z"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  volume:'<path d="M11 5 6 9H3v6h3l5 4Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  check:'<path d="m4 12.5 5 5L20 6.5"/>',
+  moon:'<path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M19.4 4.6l-1.8 1.8M6.4 17.6l-1.8 1.8"/>',
+  task:'<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="m9 14 2 2 4-4"/>',
+  bag:'<path d="M6 8h12l1 13H5Z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/>',
+  map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/>',
+  book:'<path d="M12 6c-2-1.6-4.5-2-8-2v15c3.5 0 6 .4 8 2 2-1.6 4.5-2 8-2V4c-3.5 0-6 .4-8 2Z"/><path d="M12 6v15"/>',
+  gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
+  pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  play:'<path d="m7 4 13 8-13 8Z"/>',
+  spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>'
+};
+const icon=(n,cls)=>`<svg class="icon ${cls||""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||""}</svg>`;
+const starSVG=on=>`<svg class="${on?"on":""}" viewBox="0 0 24 24" fill="currentColor" stroke="#141414" stroke-width="1.1" stroke-linejoin="round">${ICONS.star}</svg>`;
+
+/* ===== 資料（集中管理） ===== */
+
+const NPC_LINES={
+ ama:{name:"阿婆・秀英",greet:"來了喔。書包放那邊，先坐下吧。",good:"嗯，這樣就對了啊。",bad:"沒關係喔，再慢慢講一次吧。",done:"講完了喔，燈籠亮起來了，路上小心啊。"},
+ qing:{name:"小晴",greet:"我先示範講一次，你聽聽看喔。",good:"對啊，就是這樣講的。",bad:"說錯沒關係，我第一次也講錯。",done:"講完了喔，燈籠亮起來了，下一關也一起加油吧。"},
+ jialing:{name:"佳玲姐",greet:"準備好了嗎，我們開始錄喔。",good:"很好啊，這句很清楚喔。",bad:"再來試一次看看，慢慢唸就好。",done:"錄完了喔，聲音很清楚，燈籠亮了啊。"},
+ ming:{name:"阿明伯",greet:"來了啊，燈籠存多少了呢。",good:"好啊，這個就換給你吧。",bad:"燈籠還不夠喔，再去玩一關吧。",done:"換好了喔，回去慢慢玩吧。"},
+ azhe:{name:"阿哲",greet:"欸，你也來了啊，一起玩吧。",good:"哇，你講得比我還順欸。",bad:"沒事啦，我陪你再講一次啊。",done:"玩完了喔，燈籠亮了，下次再一起來吧。"},
+ xiaoyu:{name:"小雨",greet:"你看那邊，燈籠亮起來了喔。",good:"對啊對啊，就是那個意思。",bad:"想一下喔，剛剛示範怎麼講的啊。",done:"完成了喔，整條街又亮一點了啊。"},
+ system:{name:"系統提示",greet:"分級測驗開始，照自己的速度答就好。",good:"答對了，下一題。",bad:"這題先記下來，繼續下一題吧。",done:"測驗完成，燈籠亮起來了。"}
+};
+const sp=(t,ask)=>({t,ask});
+const ch=(t,ask,options,ans)=>({t,ask,options,ans});
+const MODULE_DEFS=[
+ {id:"scene",name:"客語互動場景",group:"基礎學習",loc:"home",where:"家",stage:1,grade:"1–2 年級",npc:"ama",mode:"speak",word:"招呼",sky:"#ffe9a8",ground:"#f2cf6b",prop:"家門口",
+  qs:[sp("打招呼","阿婆在門口等你，先跟她打聲招呼吧。"),sp("介紹自己","跟阿婆說說你是誰、幾年級吧。"),sp("說謝謝","阿婆拿點心給你，跟她說謝謝吧。"),sp("說再見","要回家了，跟阿婆說再見吧。")]},
+ {id:"breakfast",name:"我要吃早餐",group:"基礎學習",loc:"home",where:"家",stage:1,grade:"1 年級",npc:"ama",mode:"speak",word:"飯",food:true,
+  qs:[{food:"飯",note:"早餐桌上的一碗飯"},{food:"粥",note:"熱熱的一碗粥"},{food:"蛋",note:"煎得香香的蛋"},{food:"牛奶",note:"一杯牛奶"},{food:"麵包",note:"鬆鬆軟軟的麵包"}]},
+ {id:"outing",name:"戶外教學趣",group:"基礎學習",loc:"hall",where:"公廳",stage:2,grade:"2–3 年級",npc:"ama",mode:"choice",word:"稻田",sky:"#aee3f5",ground:"#8fd45e",prop:"公廳前禾埕",
+  qs:[ch("戶外教學","老師指著一大片綠綠的田，這是什麼呢？",["池塘","稻田","曬穀場","巷口"],1),
+      ch("戶外教學","水面上映著天空、還有鴨子在游，這是什麼呢？",["大榕樹","禾埕","池塘","公廳"],2),
+      ch("戶外教學","樹下好涼快，大家在這裡休息，這是什麼樹呢？",["大榕樹","香蕉樹","竹子","檳榔樹"],0),
+      ch("戶外教學","公廳前面圓圓的、曬著穀子的地方叫什麼呢？",["操場","曬穀場","菜園","停車場"],1)]},
+ {id:"listen1",name:"聽音辨字 1",group:"基礎學習",loc:"school",where:"學校",stage:2,grade:"3 年級",npc:"qing",mode:"choice",word:"太陽",sky:"#dff3fb",ground:"#f7ecd2",prop:"教室",
+  qs:[ch("聽音辨字","聽示範音，選出你聽到的詞吧。（題目示意）",["月亮","太陽","星星","雲朵"],1),
+      ch("聽音辨字","聽示範音，選出你聽到的詞吧。（題目示意）",["小狗","小貓","小鳥","小魚"],2),
+      ch("聽音辨字","聽示範音，選出你聽到的詞吧。（題目示意）",["蘋果","香蕉","西瓜","葡萄"],0),
+      ch("聽音辨字","聽示範音，選出你聽到的詞吧。（題目示意）",["鉛筆","書包","課本","尺"],1)]},
+ {id:"tiles",name:"字磚拼拼樂",group:"基礎學習",loc:"yard",where:"曬穀場",stage:2,grade:"3–4 年級",npc:"qing",mode:"choice",word:"客庄",sky:"#ffe9a8",ground:"#f2cf6b",prop:"曬穀場",
+  qs:[ch("字磚拼拼樂","把字磚排好，哪一個是「客庄」呢？",["庄—客","客—庄","客—村","庄—村"],1),
+      ch("字磚拼拼樂","把字磚排好，哪一個是「燈籠」呢？",["籠—燈","燈—火","燈—籠","火—籠"],2),
+      ch("字磚拼拼樂","把字磚排好，哪一個是「學校」呢？",["校—學","學—校","學—生","校—園"],1),
+      ch("字磚拼拼樂","把字磚排好，哪一個是「早餐」呢？",["餐—早","早—上","晚—餐","早—餐"],3)]},
+ {id:"listen2",name:"聽音辨字 2",group:"基礎學習",loc:"school",where:"學校",stage:2,grade:"4 年級",npc:"qing",mode:"choice",word:"學校",sky:"#dff3fb",ground:"#f7ecd2",prop:"教室",
+  qs:[ch("聽音辨字","聽示範音，選出你聽到的詞吧。（題目示意）",["老師","同學","學校","教室"],2),
+      ch("聽音辨字","聽示範音，選出你聽到的詞吧。（題目示意）",["操場","圖書館","食堂","校門"],1),
+      ch("聽音辨字","聽示範音，選出你聽到的詞吧。（題目示意）",["功課","考試","放假","上課"],0),
+      ch("聽音辨字","聽示範音，選出你聽到的詞吧。（題目示意）",["朋友","家人","鄰居","客人"],3)]},
+ {id:"pinyin",name:"拼音磚",group:"基礎學習",loc:"school",where:"學校",stage:3,grade:"5–6 年級",npc:"qing",mode:"choice",word:"拼音",sky:"#dff3fb",ground:"#f7ecd2",prop:"教室黑板",
+  qs:[ch("拼音磚","聽示範音，選出正確的拼音磚吧。（拼音示意）",["ha","ka","pa","ta"],0),
+      ch("拼音磚","聽示範音，選出正確的拼音磚吧。（拼音示意）",["mi","ni","li","si"],2),
+      ch("拼音磚","聽示範音，選出正確的拼音磚吧。（拼音示意）",["gong","kong","hong","tong"],1),
+      ch("拼音磚","聽示範音，選出正確的拼音磚吧。（拼音示意）",["fan","van","pan","tan"],0)]},
+ {id:"radio",name:"客庄廣播電台",group:"課堂互動測驗",loc:"radio",where:"廣播電台",stage:3,grade:"5–6 年級",npc:"jialing",mode:"speak",word:"廣播",sky:"#bfe6f2",ground:"#a8d65e",prop:"錄音室",
+  qs:[sp("廣播開場","對著麥克風，先跟聽眾打招呼吧。"),sp("天氣提醒","提醒大家今天天氣怎麼樣吧。"),sp("活動消息","跟大家說週末有什麼活動吧。"),sp("廣播結尾","節目要結束了，跟聽眾說再見吧。")]},
+ {id:"story",name:"繪本朗讀",group:"課堂互動測驗",loc:"school",where:"學校",stage:3,grade:"4–6 年級",npc:"qing",mode:"speak",word:"繪本",sky:"#dff3fb",ground:"#f7ecd2",prop:"教室閱讀角",
+  qs:[sp("繪本第 1 頁","照著繪本這一頁，慢慢唸出來吧。"),sp("繪本第 2 頁","翻到下一頁，繼續唸吧。"),sp("繪本第 3 頁","主角遇到朋友了，把這段唸出來吧。"),sp("繪本最後一頁","故事結束了，把最後一句唸完吧。")]},
+ {id:"wherehome",name:"你家在哪",group:"情境應用",loc:"alley",where:"巷口",stage:4,grade:"國小高年級",npc:"xiaoyu",mode:"speak",word:"巷口",sky:"#ffe3c2",ground:"#e8dcc0",prop:"巷口",
+  qs:[sp("你家在哪","小雨問你家在哪，講給她聽吧。"),sp("家附近有什麼","說說你家附近有什麼地方吧。"),sp("怎麼走回家","從巷口怎麼走回你家，講講看吧。"),sp("邀朋友來玩","邀小雨週末來你家玩吧。")]},
+ {id:"holiday",name:"休假日",group:"情境應用",loc:"park",where:"公園",stage:4,grade:"國中",npc:"azhe",mode:"speak",word:"公園",sky:"#aee3f5",ground:"#5cb84a",prop:"公園涼亭",
+  qs:[sp("休假日","阿哲問你休假日都做什麼，講講看吧。"),sp("最喜歡的地方","說說休假最喜歡去哪裡吧。"),sp("跟誰一起去","說說你都跟誰一起出去玩吧。"),sp("下次的計畫","下次休假想做什麼，講給阿哲聽吧。")]},
+ {id:"chain",name:"連鎖生活任務",group:"情境應用",loc:"street",where:"街道",stage:4,grade:"國中",npc:"xiaoyu",mode:"speak",word:"街道",sky:"#ffe9a8",ground:"#e8dcc0",prop:"石板街道",
+  qs:[sp("任務 1／4","先去雜貨店，跟阿明伯說你要買什麼吧。"),sp("任務 2／4","再到公廳，跟阿婆說一聲你來了。"),sp("任務 3／4","接著去公園，找阿哲說句話吧。"),sp("任務 4／4","最後回到家門口，跟阿婆說你回來了。")]},
+ {id:"internet",name:"網路世界",group:"課堂互動測驗",loc:"school",where:"學校",stage:4,grade:"國中",npc:"qing",mode:"choice",word:"網路",sky:"#dff3fb",ground:"#f7ecd2",prop:"電腦教室",
+  qs:[ch("網路世界","在網路上留言，怎麼做比較好呢？",["罵人沒關係","有禮貌地留言","亂貼別人的照片","用假名字騙人"],1),
+      ch("網路世界","哪些資料不可以公開在網路上呢？",["喜歡的顏色","家裡住址","喜歡的食物","興趣"],1),
+      ch("網路世界","查資料查到奇怪的網站，應該怎麼辦呢？",["馬上下載東西","先問老師或大人","把密碼打進去","傳給所有同學"],1),
+      ch("網路世界","同學傳了不舒服的訊息給你，怎麼做呢？",["跟著一起傳","自己忍著不說","告訴老師或家人","回罵回去"],2)]},
+ {id:"guide",name:"巷口帶路",group:"課堂互動測驗",loc:"alley",where:"巷口",stage:4,grade:"國中",npc:"azhe",mode:"choice",word:"帶路",sky:"#ffe3c2",ground:"#e8dcc0",prop:"巷口路標",
+  qs:[ch("巷口帶路","從巷口去學校，要先怎麼走呢？",["往左轉","往右轉","往回走","原地不動"],0),
+      ch("巷口帶路","走到大榕樹旁邊，接下來呢？",["跳過去","直直往前走","往右轉","爬上樹"],2),
+      ch("巷口帶路","看到池塘以後，學校在哪裡呢？",["池塘裡面","過了池塘就到","要游過去","在山上"],1),
+      ch("巷口帶路","朋友迷路了，你會怎麼跟他說呢？",["自己想辦法","在巷口等我，我帶你去","不要來了","隨便走"],1)]},
+ {id:"reading",name:"課文朗誦",group:"客語認證模擬評分",loc:"radio",where:"廣播電台",stage:5,grade:"認證",npc:"jialing",mode:"speak",word:"課文",sky:"#bfe6f2",ground:"#a8d65e",prop:"錄音室",
+  qs:[sp("課文第 1 句","照著課文，逐句慢慢唸吧。"),sp("課文第 2 句","唸下一句，注意停頓喔。"),sp("課文第 3 句","這一句比較長，慢慢來就好。"),sp("課文第 4 句","最後一句，唸完就完成囉。")]},
+ {id:"leveltest",name:"分級測驗",group:"客語認證模擬評分",loc:"test",where:"評測站",stage:5,grade:"認證",npc:"system",mode:"choice",word:"測驗",sky:"#ffe3c2",ground:"#f2cf6b",prop:"評測站",
+  qs:[ch("分級測驗","聽示範音，選出你聽到的詞吧。（題目示意）",["早餐","午餐","晚餐","點心"],0),
+      ch("分級測驗","把字磚排好，哪一個是「燈籠」呢？",["籠—燈","燈—籠","燈—火","火—籠"],1),
+      ch("分級測驗","在巷口迷路了，應該先怎麼辦呢？",["亂走","找大人或看路標","大哭","躲起來"],1),
+      ch("分級測驗","聽示範音，選出正確的拼音磚吧。（拼音示意）",["ha","ka","pa","ta"],1),
+      ch("分級測驗","完成一個模組，街道上會發生什麼事呢？",["下雨","一盞燈籠亮起來","房子不見","天黑了"],1)]}
+];
+const DEF=id=>MODULE_DEFS.find(m=>m.id===id);
+const REC_ORDER=["scene","breakfast","outing","listen1","tiles","listen2","pinyin","radio","story","wherehome","holiday","chain","internet","guide","reading","leveltest"];
+const LOC_NPC={home:"ama",hall:"ama",yard:"qing",school:"qing",radio:"jialing",park:"azhe",alley:"azhe",street:"xiaoyu",test:"system",store:"ming"};
+const TOTAL_LIT=MODULE_DEFS.length; /* 清單實際 16 個模組，燈籠總數與模組數同步 */
+const SHOP=[
+ {id:"cap",name:"紅色小帽",kind:"小裝飾",price:20,desc:"戴在角色卡上，走到哪都看得到喔。"},
+ {id:"charm",name:"詞卡吊飾",kind:"小裝飾",price:20,desc:"掛在書包上，晃來晃去的。"},
+ {id:"yardbg",name:"禾埕曬穀背景",kind:"場景擺設",price:50,desc:"換上角色卡背景，不放首頁街道。"},
+ {id:"nightbg",name:"夜晚燈籠背景",kind:"場景擺設",price:50,desc:"角色卡換成點燈的夜晚。"},
+ {id:"goldframe",name:"金色詞卡框",kind:"稀有",price:120,desc:"存很久才換得到，秀在角色卡上。"},
+ {id:"festlantern",name:"節慶大燈籠",kind:"稀有",price:120,desc:"掛在角色卡邊框的特別款。"}
+];
+const isDone=id=>state.done.has(id);
+const nextModule=()=>REC_ORDER.map(DEF).find(m=>!isDone(m.id))||null;
+const LV_STEPS=[0,60,150,300,500,800];
+
+const state={
+  lit:0,bank:0,xp:0,plays:0,done:new Set(),wordCards:new Set(),
+  owned:new Set(),equipped:{cap:false,charm:false,bg:"",gold:false,fest:false},
+  night:false,sound:false,inModule:false,panelOpen:false,talking:false,menuOpen:false
+};
+
+/* ===== 音效（小聲的介面音） ===== */
+let AC=null;
+function beep(freq,dur,type,vol){
+  if(!state.sound)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended")AC.resume();
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type=type||"triangle";o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||.06,AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(dur||.12));
+    o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(dur||.12));
+  }catch(e){}
+}
+const sClick=()=>beep(660,.07,"triangle",.045);
+const sGood=()=>{beep(784,.12,"triangle",.06);setTimeout(()=>beep(1047,.16,"triangle",.06),110)};
+const sBad=()=>beep(220,.18,"sawtooth",.035);
+const sFanfare=()=>{[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.22,"triangle",.065),i*130))};
+
+let toastTimer=null;
+function toast(msg){
+  const t=$("#toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600);
+}
+function levelOf(xp){let lv=1;LV_STEPS.forEach((s,i)=>{if(xp>=s)lv=i+1});return lv}
+function refreshHUD(bump){
+  const lv=levelOf(state.xp),next=LV_STEPS[lv]||null,prev=LV_STEPS[lv-1];
+  $("#lv-chip").textContent="Lv."+lv;
+  $("#xp-fill").style.width=(next?Math.min(100,(state.xp-prev)/(next-prev)*100):100)+"%";
+  $("#xp-note").textContent=next?`經驗 ${state.xp} / ${next}`:`經驗 ${state.xp}（最高等級）`;
+  $("#chip-lit").innerHTML=icon("lantern")+`點亮 ${state.lit} / ${TOTAL_LIT}`;
+  $("#chip-bank").innerHTML=icon("lantern")+`可用 ${state.bank}`;
+  if(bump){["#chip-lit","#chip-bank"].forEach(s=>{const el=$(s);el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump")})}
+  $("#daynight-btn").innerHTML=icon(state.night?"sun":"moon")+(state.night?"白天":"夜晚");
+  const nxt=nextModule();
+  if(nxt){
+    $("#tk-title").textContent=nxt.name;
+    $("#tk-obj").innerHTML=`去<b>${nxt.where}</b>找${NPC_LINES[nxt.npc].name}，按 <b>F</b> 打開選單，選「${nxt.name}」吧。`;
+    $("#tk-go").textContent="帶我去"+nxt.where;
+  }else{
+    $("#tk-title").textContent="整條街都亮了";
+    $("#tk-obj").innerHTML="燈籠全部點亮了喔。想複習哪一課，就去那個地點或開<b>課本</b>吧。";
+    $("#tk-go").textContent="去家門口看看";
+  }
+  const badge=$("#quest-badge");if(badge)badge.style.display=nxt?"":"none";
+}
+
+/* ===== 街道世界（Canvas） ===== */
+const WORLD={w:1500,h:2720};
+const roadX=y=>750+255*Math.sin(y/640);
+const BUILDINGS=[
+ {id:"home",name:"家",sub:"互動場景・吃早餐",y:2075,side:-1,w:350,h:235,wall:"#fff1cf",roof:"#d95f33",roof2:"#b34a26",type:"gable",enter:true,sprite:"bld-home",sw:452},
+ {id:"hall",name:"公廳",sub:"戶外教學趣",y:1715,side:1,w:380,h:250,wall:"#f7e8c3",roof:"#d95f33",roof2:"#b34a26",type:"swallow",sprite:"bld-hall",sw:478},
+ {id:"store",name:"雜貨店",sub:"換裝飾找阿明伯",y:1395,side:-1,w:340,h:225,wall:"#ffe9c9",roof:"#d95f33",roof2:"#b34a26",type:"awning",sprite:"bld-store",sw:450},
+ {id:"school",name:"學校",sub:"5 個模組在這裡",y:1075,side:1,w:400,h:290,wall:"#fdf3d8",roof:"#d95f33",roof2:"#b34a26",type:"school",sprite:"bld-school",sw:436},
+ {id:"radio",name:"廣播電台",sub:"廣播・課文朗誦",y:745,side:-1,w:340,h:240,wall:"#fdf0d2",roof:"#d95f33",roof2:"#b34a26",type:"radio",sprite:"bld-radio",sw:322},
+ {id:"park",name:"公園",sub:"休假日",y:470,side:1,w:360,h:150,wall:"#dff2c8",roof:"#e07b2a",roof2:"#b55d1c",type:"park",sprite:"bld-park",sw:460},
+ {id:"test",name:"評測站",sub:"分級測驗",y:225,side:-1,w:330,h:230,wall:"#f3e9f7",roof:"#c9502e",roof2:"#a03e22",type:"gable",sprite:"bld-test",sw:500},
+ {id:"yard",name:"曬穀場",sub:"字磚拼拼樂",y:1905,side:1,w:340,h:150,wall:"#ffe9a8",roof:"#c99a3f",roof2:"#a87c2a",type:"yard",sprite:"bld-yard",sw:500},
+ {id:"street",name:"街道",sub:"連鎖生活任務",y:905,side:-1,w:300,h:150,wall:"#ffe9a8",roof:"#e07b2a",roof2:"#b55d1c",type:"sign"},
+ {id:"alley",name:"巷口",sub:"你家在哪・巷口帶路",y:2415,side:1,w:320,h:170,wall:"#ffe3c2",roof:"#d95f33",roof2:"#b34a26",type:"alley",sprite:"bld-alley",sw:400}
+];
+const LOC_MODULES={home:["scene","breakfast"],hall:["outing"],yard:["tiles"],
+ school:["listen1","listen2","pinyin","story","internet"],radio:["radio","reading"],
+ park:["holiday"],alley:["wherehome","guide"],street:["chain"],test:["leveltest"],store:[]};
+BUILDINGS.forEach(b=>b.modules=LOC_MODULES[b.id]||[]);
+BUILDINGS.forEach(b=>{b.x=roadX(b.y)+b.side*385;b.doorX=b.x-b.side*40;b.doorY=b.y+26});
+const NPCS=[
+ {id:"ama",name:"阿婆・秀英",x:0,y:0,home:"home",skin:"#f2c49b",hair:"#cfcfcf",top:"#7a4a9e",pants:"#4a3a5e",bun:true,
+  lines:["來了喔。書包放那邊，先坐下吧。"]},
+ {id:"ming",name:"阿明伯",home:"store",skin:"#e8b184",hair:"#3a3a3a",top:"#2e7d6b",pants:"#5e4a33",
+  lines:["來了啊，燈籠存多少了呢。","想換裝飾的話，打開收藏冊看看喔。"]},
+ {id:"qing",name:"小晴",home:"school",skin:"#f7cfa5",hair:"#2b2b2b",top:"#e60012",pants:"#2b4c9b",pony:true,
+  lines:["我先示範講一次，你聽聽看喔。","學校這裡有好幾個關卡，選一個一起練吧。"]},
+ {id:"jialing",name:"佳玲姐",home:"radio",skin:"#f2c49b",hair:"#5e3a22",top:"#ffb800",pants:"#333",pony:true,
+  lines:["準備好了嗎，我們開始錄喔。","廣播和課文朗誦都在這裡，選一個開始錄吧。"]},
+ {id:"azhe",name:"阿哲",home:"park",skin:"#e8b184",hair:"#2b2b2b",top:"#2b9e5f",pants:"#7a4a22",
+  lines:["欸，你也來了啊，一起玩吧。"]},
+ {id:"xiaoyu",name:"小雨",home:"park",skin:"#f7cfa5",hair:"#3a2a4a",top:"#4aa3df",pants:"#e07b9e",pony:true,
+  lines:["你看那邊，燈籠亮起來了喔。","公園這邊可以玩休假日，一起去吧。"]}
+];
+NPCS.forEach(n=>{
+  const b=BUILDINGS.find(v=>v.id===n.home);
+  if(n.id==="ama"){n.x=b.doorX+95;n.y=b.doorY+38}
+  else if(n.id==="azhe"){n.x=b.x-80;n.y=b.y+70}
+  else if(n.id==="xiaoyu"){n.x=b.x+95;n.y=b.y+95}
+  else{n.x=b.doorX-b.side*120;n.y=b.doorY+42}
+  n.baseY=n.y;n.phase=Math.random()*6;
+});
+/* 麵包超人繪本風素材：建築表／人物組／吉祥物切圖去背 */
+const SPRITES={};
+const validPreviewSprites = new Set(['bld-home', 'bld-hall', 'bld-school', 'bld-radio', 'bld-store', 'bld-park', 'bld-alley', 'bld-test', 'deco-tree', 'deco-lantern', 'bld-yard', 'npc-xiaoke', 'npc-ama', 'npc-qing', 'npc-jialing', 'mascot-firefly', 'mascot-bird']);
+["bld-home","bld-hall","bld-school","bld-radio","bld-store","bld-park","bld-test","bld-yard","bld-alley","deco-tree","deco-lantern","npc-ama","npc-qing","npc-jialing","npc-ming","npc-azhe","npc-xiaoyu","npc-xiaoke","mascot-firefly","mascot-bird"]
+ .filter(n=>validPreviewSprites.has(n)).forEach(n=>{const im=new Image();im.src="assets/template-preview/"+n+".webp";SPRITES[n]=im});
+const NPC_SPRITE={ama:"npc-ama",qing:"npc-qing",jialing:"npc-jialing",ming:"npc-ming",azhe:"npc-azhe",xiaoyu:"npc-xiaoyu"};
+const NPC_SPRITE_H={ama:162,qing:146,jialing:176,ming:170,azhe:140,xiaoyu:138};
+/* 吉祥物引導 NPC：火焰蟲在巷口往家那段、灰鳥在公廳往學校那段 */
+const MASCOTS=[
+ {id:"firefly",name:"火焰蟲",sprite:"mascot-firefly",x:roadX(2360)-238,y:2360,h:118,phase:1.2,
+  lines:"你來了喔，我在這裡等你啊。沿著石板路往前走，左邊那間紅瓦屋就是家，阿婆在門口等你喔。"},
+ {id:"bird",name:"灰鳥",sprite:"mascot-bird",x:roadX(1540)+242,y:1540,h:116,phase:3.4,
+  lines:"課本我都帶來了喔。公廳和學校都在這一段，看到招牌亮黃色的地方，就是下一關在那裡啊。"}
+];
+const LANTERNS=[];
+for(let i=0;i<16;i++){
+  const y=2560-i*158,side=i%2?1:-1;
+  LANTERNS.push({x:roadX(y)+side*205,y,lit:false,home:i===2});
+}
+const TREES=[];
+[[180,2380,1.2],[1330,2260,1],[150,1880,.9],[1360,1560,1.15],[170,1230,1],[1340,920,.95],[160,600,1.1],[1350,330,1],[420,2560,.8],[1120,1960,.75],[400,880,.8],[1130,560,.75]]
+ .forEach(([x,y,s])=>TREES.push({x,y,s,phase:Math.random()*6}));
+
+const player={x:roadX(2570),y:2570,vx:0,vy:0,dir:"down",moving:false,walkPhase:0,target:null,autoDoor:false};
+const cam={x:player.x,y:player.y};
+const keys={};
+let joyVec={x:0,y:0};
+let nearTarget=null;
+
+const cv=$("#world-canvas"),ctx=cv.getContext("2d");
+let VW=0,VH=0,DPR=1;
+function resize(){
+  DPR=Math.min(2,window.devicePixelRatio||1);
+  VW=window.innerWidth;VH=window.innerHeight;
+  cv.width=VW*DPR;cv.height=VH*DPR;
+}
+window.addEventListener("resize",resize);resize();
+
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function poly(c,pts,fill,stroke,lw){
+  c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();
+  if(fill){c.fillStyle=fill;c.fill()}
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||5;c.lineJoin="round";c.stroke()}
+}
+const INK="#141414";
+/* ===== 地面材質：草地／石磚圖片無縫平鋪，道路形狀用遮罩裁切、邊緣羽化 ===== */
+const TEX={grass:new Image(),stone:new Image()};
+TEX.grass.src="assets/template-preview/ground-grass.webp";
+TEX.stone.src="assets/template-preview/ground-stone.webp";
+let groundLayer=null,texPatterns=null;
+const GROUND_M=90;
+function texPattern(c,img,tile,ox,oy){
+  const p=c.createPattern(img,"repeat");
+  if(p&&p.setTransform)p.setTransform(new DOMMatrix().translate(ox||0,oy||0).scale(tile/img.naturalWidth));
+  return p;
+}
+function roadPath(c){
+  c.beginPath();
+  for(let y=WORLD.h+80;y>=-80;y-=40){const x=roadX(y);y===WORLD.h+80?c.moveTo(x,y):c.lineTo(x,y)}
+  c.lineCap="round";c.lineJoin="round";
+}
+function paddyPath(c){
+  c.beginPath();c.moveTo(-6,2726);c.lineTo(436,2726);c.lineTo(366,2396);
+  c.quadraticCurveTo(180,2436,-6,2456);c.closePath();
+}
+function buildGroundLayer(){
+  if(groundLayer||!TEX.grass.complete||!TEX.grass.naturalWidth||!TEX.stone.complete||!TEX.stone.naturalWidth)return;
+  const W=WORLD.w+GROUND_M*2,H=WORLD.h+GROUND_M*2;
+  const layer=document.createElement("canvas");layer.width=W;layer.height=H;
+  const g=layer.getContext("2d");g.translate(GROUND_M,GROUND_M);
+  texPatterns={grass:texPattern(g,TEX.grass,560),stone:texPattern(g,TEX.stone,470)};
+  /* 草地材質無縫平鋪 */
+  g.fillStyle=texPatterns.grass;g.fillRect(-GROUND_M,-GROUND_M,W,H);
+  /* 暖陽色塊，讓大片草地有明暗呼吸 */
+  for(let i=0;i<26;i++){
+    const gx=(i*397)%WORLD.w,gy=(i*613)%WORLD.h;
+    g.beginPath();g.ellipse(gx,gy,170+(i%4)*54,58+(i%3)*22,i*.7,0,7);
+    g.fillStyle=i%2?"rgba(255,238,170,.13)":"rgba(90,170,60,.12)";g.fill();
+  }
+  /* 稻田（左下）：同一張草地材質染成金黃稻色＋柔和田畦明暗，遮罩羽化邊緣 */
+  const pad=document.createElement("canvas");pad.width=W;pad.height=H;
+  const pc=pad.getContext("2d");pc.translate(GROUND_M,GROUND_M);
+  pc.fillStyle=texPattern(pc,TEX.grass,430,140,60);pc.fillRect(-GROUND_M,-GROUND_M,W,H);
+  pc.globalCompositeOperation="multiply";pc.fillStyle="#ffe27a";pc.fillRect(-GROUND_M,-GROUND_M,W,H);
+  pc.globalCompositeOperation="overlay";pc.fillStyle="rgba(255,214,80,.55)";pc.fillRect(-GROUND_M,-GROUND_M,W,H);
+  pc.globalCompositeOperation="source-over";
+  for(let y=2392,i=0;y<2740;y+=46,i++){
+    pc.fillStyle=i%2?"rgba(255,242,160,.14)":"rgba(140,175,55,.11)";
+    pc.fillRect(-10,y,460,46);
+    pc.fillStyle="rgba(150,112,52,.14)";pc.fillRect(-10,y+42,460,4);
+    pc.fillStyle="rgba(150,112,52,.10)";pc.fillRect(-10,y+39,460,3);pc.fillRect(-10,y+46,460,3);
+  }
+  /* 羽化遮罩先在獨立畫布以 source-over 疊好，再一次 destination-in 套用 */
+  const padMask=document.createElement("canvas");padMask.width=W;padMask.height=H;
+  const pm=padMask.getContext("2d");pm.translate(GROUND_M,GROUND_M);
+  paddyPath(pm);pm.fillStyle="rgba(0,0,0,.94)";pm.fill();
+  [38,28,18,9].forEach((w,i)=>{paddyPath(pm);pm.strokeStyle=`rgba(0,0,0,${.16+i*.07})`;pm.lineWidth=w;pm.stroke()});
+  pc.setTransform(1,0,0,1,0,0);pc.globalCompositeOperation="destination-in";pc.drawImage(padMask,0,0);
+  g.drawImage(pad,-GROUND_M,-GROUND_M);
+  /* 池塘（右中）：柔邊 */
+  g.beginPath();g.ellipse(1285,1190,168,86,-.25,0,7);g.fillStyle="#8fd3e8";g.fill();
+  [16,9,4].forEach((w,i)=>{g.beginPath();g.ellipse(1285,1190,168,86,-.25,0,7);
+    g.strokeStyle=`rgba(240,230,190,${.25+i*.2})`;g.lineWidth=w;g.stroke()});
+  g.beginPath();g.ellipse(1235,1168,66,22,-.25,0,7);g.fillStyle="rgba(255,255,255,.55)";g.fill();
+  /* 禾埕曬穀（公廳前） */
+  const hall=BUILDINGS[1];
+  [[-190,120],[30,155]].forEach(([dx,dy])=>{
+    g.beginPath();g.ellipse(hall.x+dx,hall.y+dy,92,34,0,0,7);
+    g.fillStyle="#f6d67c";g.fill();
+    g.strokeStyle="rgba(150,105,40,.5)";g.lineWidth=4;g.stroke();
+    g.beginPath();g.ellipse(hall.x+dx,hall.y+dy,58,20,0,0,7);
+    g.strokeStyle="rgba(150,105,40,.45)";g.lineWidth=3;g.stroke();
+  });
+  /* 路緣土色暈：石板路柔和過渡到草地 */
+  for(let w=352;w>=318;w-=6){roadPath(g);g.strokeStyle="rgba(150,108,58,.07)";g.lineWidth=w;g.stroke()}
+  /* 石磚材質平鋪後，用道路形狀遮罩裁切（多層描邊做羽化） */
+  const road=document.createElement("canvas");road.width=W;road.height=H;
+  const rc=road.getContext("2d");rc.translate(GROUND_M,GROUND_M);
+  rc.fillStyle=texPatterns.stone;rc.fillRect(-GROUND_M,-GROUND_M,W,H);
+  const roadMask=document.createElement("canvas");roadMask.width=W;roadMask.height=H;
+  const rm=roadMask.getContext("2d");rm.translate(GROUND_M,GROUND_M);
+  for(let w=322;w>=266;w-=4){roadPath(rm);rm.strokeStyle="rgba(0,0,0,.17)";rm.lineWidth=w;rm.stroke()}
+  rc.setTransform(1,0,0,1,0,0);rc.globalCompositeOperation="destination-in";rc.drawImage(roadMask,0,0);
+  g.drawImage(road,-GROUND_M,-GROUND_M);
+  groundLayer=layer;
+}
+TEX.grass.onload=buildGroundLayer;
+TEX.stone.onload=buildGroundLayer;
+function drawGround(c,view){
+  buildGroundLayer();
+  if(groundLayer){
+    /* 視野超出世界邊界時，先以草地材質補滿整個 view */
+    c.fillStyle=texPatterns.grass;c.fillRect(view.x-40,view.y-40,view.w+80,view.h+80);
+    c.drawImage(groundLayer,-GROUND_M,-GROUND_M);
+  }else{
+    /* 材質載入前的暫時底色 */
+    c.fillStyle=state.night?"#3c6440":"#a3d65c";c.fillRect(view.x-40,view.y-40,view.w+80,view.h+80);
+    paddyPath(c);c.fillStyle=state.night?"#7a8a2e":"#dbe36c";c.fill();
+  }
+  /* 夜晚：材質同步變暗（再疊全畫面夜色） */
+  if(state.night){c.fillStyle="rgba(12,26,64,.24)";c.fillRect(view.x-40,view.y-40,view.w+80,view.h+80)}
+}
+function drawRoad(c,view){
+  if(groundLayer)return; /* 石板路已遮罩合成進地面圖層 */
+  roadPath(c);c.strokeStyle=state.night?"#8d7f68":"#f0deb4";c.lineWidth=308;c.stroke();
+}
+function drawTree(c,t,time){
+  /* 大樹切圖（榕樹）取代向量圓樹 */
+  const spr=SPRITES["deco-tree"];
+  const sway=Math.sin(time/1100+t.phase)*.008;
+  c.beginPath();c.ellipse(t.x+14,t.y+10,118*t.s,20*t.s,0,0,7);
+  c.fillStyle="rgba(96,58,24,.20)";c.fill();
+  if(spr&&spr.complete&&spr.naturalWidth){
+    const tw=302*t.s,th=tw*spr.naturalHeight/spr.naturalWidth;
+    c.save();c.translate(t.x,t.y+14);c.rotate(sway);
+    if(state.night)c.filter="brightness(.72) saturate(.88)";
+    c.drawImage(spr,-tw/2,-th,tw,th);
+    c.filter="none";c.restore();
+  }
+}
+function drawLanternPost(c,l,time){
+  /* 燈籠柱切圖取代向量燈柱；燈籠朝向石板路，點亮時加暖光暈 */
+  const spr=SPRITES["deco-lantern"];
+  const flip=l.x>roadX(l.y)?-1:1;
+  const lh=198,lw=lh*272/468;
+  const hx=l.x+flip*lw*.34,hy=l.y+6-lh*.56; /* 燈籠中心 */
+  c.beginPath();c.ellipse(l.x+8,l.y+6,30,9,0,0,7);c.fillStyle="rgba(96,58,24,.22)";c.fill();
+  if(l.lit||state.night){
+    const R=l.lit?(state.night?150:96):64;
+    const g=c.createRadialGradient(hx,hy,4,hx,hy,R);
+    g.addColorStop(0,l.lit?"rgba(255,196,64,.8)":"rgba(255,196,64,.28)");
+    g.addColorStop(1,"rgba(255,196,64,0)");
+    c.fillStyle=g;c.beginPath();c.arc(hx,hy,R,0,7);c.fill();
+  }
+  if(spr&&spr.complete&&spr.naturalWidth){
+    const sway=Math.sin(time/900+l.y)*.01;
+    c.save();c.translate(l.x,l.y+6);c.scale(flip,1);c.rotate(sway);
+    if(state.night&&!l.lit)c.filter="brightness(.74) saturate(.9)";
+    c.drawImage(spr,-lw*.39,-lh,lw,lh);
+    c.filter="none";c.restore();
+  }
+}
+function drawBuilding(c,b,time){
+  const{x,y,w,h}=b,dx=88,dy=-54; /* 等角深度 */
+  const occluded=player.y<b.y-6&&player.y>b.y-b.h-150&&Math.abs(player.x-b.x)<b.w/2+56;
+  c.save();
+  if(occluded)c.globalAlpha=.42;
+  const spr=b.sprite&&SPRITES[b.sprite];
+  let spriteTop=null;
+  if(spr&&spr.complete&&spr.naturalWidth){
+    /* 建築表切圖：家／公廳／學校／廣播電台，紅瓦暖色繪本風 */
+    const sw=b.sw,sh=sw*spr.naturalHeight/spr.naturalWidth;
+    const sx=b.x-sw/2+26,sy=b.y+36-sh;
+    spriteTop=sy;
+    c.beginPath();c.ellipse(b.x+30,b.y+30,sw*.42,26,0,0,7);
+    c.fillStyle="rgba(74,44,26,.22)";c.fill();
+    if(state.night)c.filter="brightness(.7) saturate(.85)";
+    c.drawImage(spr,sx,sy,sw,sh);
+    c.filter="none";
+    if(b.id==="home"&&isDone('breakfast')){
+      [-64,64].forEach(o=>{
+        const lx=b.doorX+o+26,ly=b.y-148+Math.sin(time/700+o)*2;
+        const g=c.createRadialGradient(lx,ly,4,lx,ly,74);
+        g.addColorStop(0,"rgba(255,190,60,.8)");g.addColorStop(1,"rgba(255,190,60,0)");
+        c.fillStyle=g;c.beginPath();c.arc(lx,ly,74,0,7);c.fill();
+        c.beginPath();c.ellipse(lx,ly,19,23,0,0,7);c.fillStyle="#ffcf3f";c.fill();
+        c.strokeStyle=INK;c.lineWidth=4;c.stroke();
+        c.fillStyle=INK;c.fillRect(lx-8,ly-28,16,6);
+      });
+    }
+  }else{
+  /* 等角地台 + 硬陰影 */
+  poly(c,[[x-w/2-30,y+34],[x+w/2+dx+34,y+34],[x+w/2+dx+2,y-8],[x-w/2+2,y-8]],"rgba(20,20,20,.2)");
+  poly(c,[[x-w/2-26,y+26],[x+w/2+26,y+26],[x+w/2+dx+26,y+26+dy],[x-w/2+dx-26,y+26+dy]],
+    texPatterns?texPatterns.stone:(state.night?"#9a8f74":"#ecd9ac"),"rgba(146,104,58,.5)",4);
+  if(b.type==="sign"||b.type==="yard"||b.type==="alley"){
+    c.beginPath();c.ellipse(x,y-8,w/2+30,84,0,0,7);
+    c.fillStyle=b.type==="yard"?(state.night?"#8a7434":"#f0d894"):(texPatterns?texPatterns.grass:(state.night?"#3c7a48":"#b9e07a"));
+    c.fill();c.strokeStyle="rgba(146,104,58,.45)";c.lineWidth=4;c.stroke();
+    if(b.type==="yard"){
+      [[-86,6,86],[78,-16,70],[6,34,60]].forEach(([dx,dy,r])=>{
+        c.beginPath();c.ellipse(x+dx,y+dy,r,r*.36,0,0,7);
+        c.fillStyle=state.night?"#a8894a":"#f2cf6b";c.fill();c.strokeStyle=INK;c.lineWidth=4.5;c.stroke();
+        c.beginPath();c.ellipse(x+dx,y+dy,r*.62,r*.22,0,0,7);
+        c.strokeStyle="rgba(140,100,30,.6)";c.lineWidth=3;c.stroke();
+      });
+      [[-150,-38],[150,-30]].forEach(([dx,dy])=>{
+        poly(c,[[x+dx-26,y+dy+34],[x+dx+26,y+dy+34],[x+dx+18,y+dy],[x+dx-18,y+dy]],"#c99a5a",INK,4);
+        c.beginPath();c.ellipse(x+dx,y+dy,20,8,0,0,7);c.fillStyle="#f2cf6b";c.fill();c.stroke();
+      });
+    }else if(b.type==="alley"){
+      /* 巷口石拱門 */
+      c.fillStyle="#d8cdb2";c.strokeStyle=INK;c.lineWidth=5;
+      [-104,104].forEach(dx=>{c.beginPath();c.rect(x+dx-17,y-128,34,128);c.fill();c.stroke()});
+      poly(c,[[x-138,y-122],[x+138,y-122],[x+104,y-168],[x-104,y-168]],b.roof,INK,5.5);
+      poly(c,[[x+138,y-122],[x+138+dx*.6,y-122+dy*.6],[x+104+dx*.6,y-168+dy*.6],[x+104,y-168]],b.roof2,INK,5);
+      c.strokeStyle="rgba(20,20,20,.35)";c.lineWidth=3;
+      [-104,104].forEach(px=>{[-96,-64,-32].forEach(py=>{c.beginPath();c.moveTo(x+px-17,y+py);c.lineTo(x+px+17,y+py);c.stroke()})});
+    }else{
+      /* 街道任務路標：兩支燈籠柱切圖＋一串紅燈籠＋木牌 */
+      const spr=SPRITES["deco-lantern"];
+      c.strokeStyle="rgba(122,82,38,.85)";c.lineWidth=3.5;c.lineCap="round";
+      c.beginPath();c.moveTo(x-118,y-196);c.quadraticCurveTo(x,y-158,x+118,y-196);c.stroke();
+      for(let i=0;i<5;i++){
+        const t=i/4,lx=x-118+236*t,ly=y-196+Math.sin(t*Math.PI)*26+24;
+        const on=state.lit>i*3;
+        if(on){const g=c.createRadialGradient(lx,ly,3,lx,ly,46);
+          g.addColorStop(0,"rgba(255,196,64,.8)");g.addColorStop(1,"rgba(255,196,64,0)");
+          c.fillStyle=g;c.beginPath();c.arc(lx,ly,46,0,7);c.fill()}
+        c.strokeStyle="rgba(122,82,38,.8)";c.lineWidth=2.5;
+        c.beginPath();c.moveTo(lx,ly-24);c.lineTo(lx,ly-16);c.stroke();
+        c.beginPath();c.ellipse(lx,ly,16,19,0,0,7);
+        c.fillStyle=on?"#ffcf3f":(state.night?"#8a4a3a":"#e0522e");c.fill();
+        c.strokeStyle="#8a4a26";c.lineWidth=3;c.stroke();
+        c.fillStyle="#f2a93b";c.fillRect(lx-7,ly-22,14,6);c.fillRect(lx-7,ly+16,14,6);
+      }
+      if(spr&&spr.complete&&spr.naturalWidth){
+        const lh=252,lw=lh*272/468;
+        [[-150,1],[150,-1]].forEach(([off,flip])=>{
+          c.save();c.translate(x+off,y+16);c.scale(flip,1);
+          if(state.night)c.filter="brightness(.78) saturate(.9)";
+          c.drawImage(spr,-lw*.39,-lh,lw,lh);
+          c.filter="none";c.restore();
+        });
+      }
+      rr(c,x-62,y-66,124,50,10);
+      c.fillStyle="#b57e42";c.fill();c.strokeStyle="#7a5226";c.lineWidth=4.5;c.stroke();
+      c.fillStyle="#fff6df";c.font='900 26px "Noto Sans TC",sans-serif';c.textAlign="center";c.textBaseline="middle";
+      c.fillText("任務",x,y-40);
+    }
+  }else if(b.type==="park"){
+    /* 公園：草坪、涼亭、長椅 */
+    c.beginPath();c.ellipse(x,y-16,w/2+34,96,0,0,7);
+    c.fillStyle=state.night?"#337a42":"#6fbf52";c.fill();c.strokeStyle=INK;c.lineWidth=5;c.stroke();
+    poly(c,[[x-88,y-6],[x+88,y-6],[x+88+dx*.6,y-6+dy*.6],[x-88+dx*.6,y-6+dy*.6]],"#e8dcc0",INK,4);
+    [[-70],[70]].forEach(([px])=>{c.fillStyle="#7a4a22";c.strokeStyle=INK;c.lineWidth=4;
+      c.beginPath();c.rect(x+px-7,y-118,14,112);c.fill();c.stroke()});
+    poly(c,[[x-118,y-112],[x+118,y-112],[x+52,y-182],[x-52,y-182]],b.roof,INK,5.5);
+    poly(c,[[x+118,y-112],[x+118+dx*.7,y-112+dy*.7],[x+52+dx*.7,y-182+dy*.7],[x+52,y-182]],b.roof2,INK,5);
+    c.fillStyle="#a9743a";c.strokeStyle=INK;c.lineWidth=4;
+    c.beginPath();c.rect(x-58,y-34,116,15);c.fill();c.stroke();
+    c.beginPath();c.rect(x-58,y-58,116,12);c.fill();c.stroke();
+  }else{
+    const top=y-h;
+    /* 側牆 */
+    poly(c,[[x+w/2,y],[x+w/2+dx,y+dy],[x+w/2+dx,top+dy],[x+w/2,top]],shade(b.wall,-26),INK,5);
+    /* 正面牆 */
+    poly(c,[[x-w/2,y],[x+w/2,y],[x+w/2,top],[x-w/2,top]],state.night?shade(b.wall,-34):b.wall,INK,5.5);
+    /* 一層硬陰影面 */
+    poly(c,[[x+w/2-64,y],[x+w/2,y],[x+w/2,top],[x+w/2-64,top]],"rgba(20,20,20,.1)");
+    /* 屋頂 */
+    const ry=top-14,rh=b.type==="swallow"?104:88;
+    if(b.type==="swallow"){
+      poly(c,[[x-w/2-44,ry+16],[x-w/2-66,ry-52],[x-w/6,ry-rh+22],[x+w/6,ry-rh+22],[x+w/2+66,ry-52],[x+w/2+44,ry+16]],
+        state.night?shade(b.roof,-22):b.roof,INK,6);
+      poly(c,[[x+w/2+44,ry+16],[x+w/2+66,ry-52],[x+w/6,ry-rh+22],[x+w/6+dx,ry-rh+22+dy],[x+w/2+66+dx,ry-52+dy],[x+w/2+44+dx,ry+16+dy]],
+        state.night?shade(b.roof2,-22):b.roof2,INK,5);
+      c.strokeStyle="rgba(255,255,255,.35)";c.lineWidth=4;
+      for(let i=-3;i<=3;i++){c.beginPath();c.moveTo(x+i*w/7,ry-rh+34);c.lineTo(x+i*w/6.4,ry+8);c.stroke()}
+    }else{
+      poly(c,[[x-w/2-34,ry+12],[x,ry-rh],[x+w/2+34,ry+12]],state.night?shade(b.roof,-22):b.roof,INK,6);
+      poly(c,[[x,ry-rh],[x+dx,ry-rh+dy],[x+w/2+34+dx,ry+12+dy],[x+w/2+34,ry+12]],state.night?shade(b.roof2,-22):b.roof2,INK,5);
+      c.strokeStyle="rgba(20,20,20,.28)";c.lineWidth=4;
+      for(let i=1;i<=3;i++){c.beginPath();
+        c.moveTo(x-w/2-34+ (w/2+34)*i/4, ry+12-rh*i/4+14);
+        c.lineTo(x+w/2+34-(w/2+34)*i/4, ry+12-rh*i/4+14);c.stroke()}
+    }
+    if(b.type==="radio"){
+      c.strokeStyle=INK;c.lineWidth=6;c.lineCap="round";
+      const ax=x+96,ay=ry-rh+16;
+      c.beginPath();c.moveTo(ax-26,ay);c.lineTo(ax,ay-118);c.lineTo(ax+26,ay);c.stroke();
+      c.lineWidth=4;
+      [-84,-56,-28].forEach(o=>{c.beginPath();c.moveTo(ax+o*.24,ay+o);c.lineTo(ax-o*.24,ay+o);c.stroke()});
+      const blink=Math.sin(time/380)>0;
+      c.beginPath();c.arc(ax,ay-126,10,0,7);c.fillStyle=blink?"#e60012":"#8a8a8a";c.fill();
+      c.strokeStyle=INK;c.lineWidth=3.5;c.stroke();
+      if(state.night||blink){c.beginPath();c.arc(ax,ay-126,26,0,7);c.fillStyle="rgba(230,0,18,.18)";c.fill()}
+    }
+    /* 側牆窗（等角面） */
+    poly(c,[[x+w/2+16,top+64],[x+w/2+dx-14,top+64+dy*.82],[x+w/2+dx-14,top+128+dy*.82],[x+w/2+16,top+128]],
+      state.night?"#ffd76b":"#a8d8ec",INK,4);
+    /* 窗 */
+    const winY=top+56,winGlow=state.night?"#ffd76b":"#bfe8f7";
+    const win=(wx,wy,ww,wh)=>{
+      c.beginPath();c.rect(wx,wy,ww,wh);c.fillStyle=winGlow;c.fill();
+      c.strokeStyle=INK;c.lineWidth=4.5;c.stroke();
+      c.lineWidth=3;c.beginPath();c.moveTo(wx+ww/2,wy);c.lineTo(wx+ww/2,wy+wh);
+      c.moveTo(wx,wy+wh/2);c.lineTo(wx+ww,wy+wh/2);c.stroke();
+      if(!state.night){poly(c,[[wx+6,wy+wh-6],[wx+ww*.45,wy+6],[wx+ww*.68,wy+6],[wx+ww*.3,wy+wh-6]],"rgba(255,255,255,.55)")}
+    };
+    if(b.type==="school"){
+      [-128,-44,40].forEach(o=>win(x+o,winY,62,56));
+      [-128,40].forEach(o=>win(x+o,winY+92,62,56));
+      /* 旗桿 */
+      c.strokeStyle=INK;c.lineWidth=5;c.beginPath();c.moveTo(x-186,y);c.lineTo(x-186,y-238);c.stroke();
+      const fw=Math.sin(time/300)*5;
+      poly(c,[[x-186,y-238],[x-122,y-226+fw],[x-186,y-210]],"#e60012",INK,4);
+    }else{
+      win(x-w/2+34,winY,72,64);
+      win(x+w/2-106,winY,72,64);
+    }
+    /* 門 */
+    const dw=76,dh=118,doorX=b.doorX-dw/2;
+    c.beginPath();c.rect(doorX,y-dh,dw,dh);
+    c.fillStyle=b.enter?"#8a4a26":"#6e4a30";c.fill();c.strokeStyle=INK;c.lineWidth=5;c.stroke();
+    c.lineWidth=3;c.beginPath();c.moveTo(b.doorX,y-dh);c.lineTo(b.doorX,y);c.stroke();
+    c.fillStyle="#ffd900";c.beginPath();c.arc(b.doorX-11,y-dh/2,5.5,0,7);c.arc(b.doorX+11,y-dh/2,5.5,0,7);c.fill();
+    c.strokeStyle=INK;c.lineWidth=2.5;c.stroke();
+    /* 門前台階 */
+    poly(c,[[doorX-16,y+14],[doorX+dw+16,y+14],[doorX+dw+4,y],[doorX-4,y]],"#cfc6ad",INK,4);
+    if(b.type==="awning"){
+      for(let i=0;i<6;i++){
+        poly(c,[[x-w/2+16+i*(w-32)/6,top+96],[x-w/2+16+(i+1)*(w-32)/6,top+96],
+                [x-w/2+4+(i+1)*(w-8)/6,top+138],[x-w/2+4+i*(w-8)/6,top+138]],
+          i%2?"#fff6df":"#e0522e",INK,3.5);
+      }
+    }
+    if(b.id==="home"){
+      /* 門口燈籠（完成後點亮） */
+      [-64,64].forEach(o=>{
+        const lx=b.doorX+o,ly=y-dh-34+Math.sin(time/700+o)*2;
+        if(isDone('breakfast')){
+          const g=c.createRadialGradient(lx,ly,4,lx,ly,74);
+          g.addColorStop(0,"rgba(255,190,60,.8)");g.addColorStop(1,"rgba(255,190,60,0)");
+          c.fillStyle=g;c.beginPath();c.arc(lx,ly,74,0,7);c.fill();
+        }
+        c.beginPath();c.ellipse(lx,ly,19,23,0,0,7);
+        c.fillStyle=isDone('breakfast')?"#ffcf3f":(state.night?"#6e6450":"#e60012");c.fill();
+        c.strokeStyle=INK;c.lineWidth=4;c.stroke();
+        c.fillStyle=INK;c.fillRect(lx-8,ly-28,16,6);
+      });
+    }
+  }
+  }
+  /* 橢圓招牌 */
+  const signY=spriteTop!==null?spriteTop-36:(b.type==="park"||b.type==="sign"||b.type==="yard")?b.y-212:b.type==="alley"?b.y-228:b.y-b.h-(b.type==="swallow"?118:104);
+  const signX=b.x+(b.id==="radio"?70:0);
+  c.save();c.translate(signX,signY);
+  c.beginPath();c.ellipse(4,6,86,31,0,0,7);c.fillStyle="rgba(20,20,20,.35)";c.fill();
+  c.beginPath();c.ellipse(0,0,86,31,0,0,7);
+  c.fillStyle=(nextModule()&&b.modules.includes(nextModule().id))?"#ffd900":"#fffdf4";c.fill();c.strokeStyle=INK;c.lineWidth=5;c.stroke();
+  c.fillStyle=INK;c.textAlign="center";c.textBaseline="middle";
+  c.font='900 30px "Noto Sans TC",sans-serif';
+  c.fillText(b.name,0,1);
+  c.restore();
+  c.font='700 19px "Noto Sans TC",sans-serif';c.textAlign="center";
+  const tw=c.measureText(b.sub).width+30;
+  c.fillStyle="rgba(20,20,20,.82)";
+  rr(c,signX-tw/2,signY+38,tw,30,15);c.fill();
+  c.fillStyle="#fff";c.textBaseline="middle";c.fillText(b.sub,signX,signY+54);
+  c.restore();
+}
+function shade(hex,amt){
+  const n=parseInt(hex.slice(1),16);
+  const r=Math.max(0,Math.min(255,(n>>16)+amt)),g=Math.max(0,Math.min(255,((n>>8)&255)+amt)),b=Math.max(0,Math.min(255,(n&255)+amt));
+  return "#"+((r<<16)|(g<<8)|b).toString(16).padStart(6,"0");
+}
+function drawPerson(c,p,time,isPlayer){
+  const moving=isPlayer&&player.moving;
+  const bob=moving?Math.abs(Math.sin(player.walkPhase))*5:Math.sin(time/520+(p.phase||0))*2;
+  const x=p.x,y=p.y-bob,flip=isPlayer&&player.dir==="left"?-1:1;
+  const back=isPlayer&&player.dir==="up";
+  let labelTop=p.y-158-bob;
+  const pspr=isPlayer?SPRITES["npc-xiaoke"]:(NPC_SPRITE[p.id]&&SPRITES[NPC_SPRITE[p.id]]);
+  if(pspr&&pspr.complete&&pspr.naturalWidth){
+    /* 人物組切圖：NPC 與主角小客；主角走路保留上下擺動，往左走鏡像 */
+    const ph=isPlayer?142:NPC_SPRITE_H[p.id],pw=ph*pspr.naturalWidth/pspr.naturalHeight;
+    labelTop=p.y-ph-14-bob;
+    c.beginPath();c.ellipse(p.x,p.y+5,pw*.42,10,0,0,7);c.fillStyle="rgba(74,44,26,.26)";c.fill();
+    if(state.night)c.filter="brightness(.78) saturate(.9)";
+    if(isPlayer&&flip<0){
+      c.save();c.translate(p.x,0);c.scale(-1,1);
+      c.drawImage(pspr,-pw/2,p.y+8-ph-bob,pw,ph);
+      c.restore();
+    }else c.drawImage(pspr,p.x-pw/2,p.y+8-ph-bob,pw,ph);
+    c.filter="none";
+  }else{
+  c.beginPath();c.ellipse(p.x,p.y+4,30,10,0,0,7);c.fillStyle="rgba(20,20,20,.28)";c.fill();
+  c.save();c.translate(x,y);c.scale(flip,1);
+  const swing=moving?Math.sin(player.walkPhase)*13:0;
+  /* 腿 */
+  c.strokeStyle=INK;c.lineWidth=13;c.lineCap="round";
+  c.beginPath();c.moveTo(-9,-34);c.lineTo(-9+swing,-4);c.stroke();
+  c.beginPath();c.moveTo(9,-34);c.lineTo(9-swing,-4);c.stroke();
+  c.strokeStyle=p.pants;c.lineWidth=9;
+  c.beginPath();c.moveTo(-9,-34);c.lineTo(-9+swing,-6);c.stroke();
+  c.beginPath();c.moveTo(9,-34);c.lineTo(9-swing,-6);c.stroke();
+  /* 鞋 */
+  c.fillStyle="#fff";c.strokeStyle=INK;c.lineWidth=3;
+  [[-9+swing],[9-swing]].forEach(([sx])=>{c.beginPath();c.ellipse(sx+3,-3,11,6,0,0,7);c.fill();c.stroke()});
+  /* 身體 */
+  poly(c,[[-24,-32],[24,-32],[20,-78],[-20,-78]],p.top,INK,4.5);
+  poly(c,[[8,-32],[24,-32],[20,-78],[8,-78]],"rgba(20,20,20,.13)");
+  if(isPlayer&&!back){poly(c,[[-13,-78],[13,-78],[0,-58]],"#fff",INK,3.5)}
+  if(isPlayer&&back){rr(c,-17,-76,34,40,9);c.fillStyle="#ffb800";c.fill();c.strokeStyle=INK;c.lineWidth=4;c.stroke()}
+  /* 手臂 */
+  c.strokeStyle=INK;c.lineWidth=12;
+  c.beginPath();c.moveTo(-20,-72);c.lineTo(-29,-44-swing*.5);c.stroke();
+  c.beginPath();c.moveTo(20,-72);c.lineTo(29,-44+swing*.5);c.stroke();
+  c.strokeStyle=p.top;c.lineWidth=8;
+  c.beginPath();c.moveTo(-20,-72);c.lineTo(-29,-46-swing*.5);c.stroke();
+  c.beginPath();c.moveTo(20,-72);c.lineTo(29,-46+swing*.5);c.stroke();
+  c.fillStyle=p.skin;c.strokeStyle=INK;c.lineWidth=3;
+  c.beginPath();c.arc(-29,-42-swing*.5,7,0,7);c.arc(29,-42+swing*.5,7,0,7);c.fill();c.stroke();
+  /* 頭 */
+  c.beginPath();c.arc(0,-102,27,0,7);c.fillStyle=p.skin;c.fill();c.strokeStyle=INK;c.lineWidth=4.5;c.stroke();
+  if(back){
+    c.beginPath();c.arc(0,-104,27,Math.PI*.95,Math.PI*2.05);c.lineTo(24,-92);
+    c.quadraticCurveTo(0,-80,-24,-92);c.closePath();
+    c.fillStyle=p.hair;c.fill();c.strokeStyle=INK;c.lineWidth=4;c.stroke();
+  }else{
+    /* 頭髮 */
+    if(p.bun){
+      c.beginPath();c.arc(0,-106,27,Math.PI,0);c.quadraticCurveTo(14,-118,0,-117);
+      c.quadraticCurveTo(-14,-118,-27,-106);c.closePath();
+      c.fillStyle=p.hair;c.fill();c.strokeStyle=INK;c.lineWidth=4;c.stroke();
+      c.beginPath();c.arc(0,-136,12,0,7);c.fillStyle=p.hair;c.fill();c.stroke();
+    }else{
+    c.beginPath();
+    c.moveTo(-27,-104);
+    c.lineTo(-30,-126);c.lineTo(-16,-118);c.lineTo(-14,-136);c.lineTo(-2,-122);
+    c.lineTo(6,-138);c.lineTo(13,-121);c.lineTo(26,-130);c.lineTo(25,-112);
+    c.lineTo(28,-100);c.quadraticCurveTo(14,-116,0,-114);c.quadraticCurveTo(-16,-116,-27,-104);
+    c.closePath();c.fillStyle=p.hair;c.fill();c.strokeStyle=INK;c.lineWidth=4;c.lineJoin="round";c.stroke();
+    }
+    if(p.pony){c.beginPath();c.ellipse(28,-104,9,24,.35,0,7);c.fillStyle=p.hair;c.fill();c.stroke()}
+    /* 眼睛（眨眼） */
+    const blink=(time+(p.phase||0)*700)%3400>3260;
+    c.fillStyle=INK;
+    [-10,10].forEach(ex=>{
+      if(blink){c.fillRect(ex-4,-104,8,2.6)}
+      else{c.beginPath();c.ellipse(ex,-102,3.6,5.6,0,0,7);c.fill();
+        c.fillStyle="#fff";c.beginPath();c.arc(ex+1.3,-104,1.4,0,7);c.fill();c.fillStyle=INK}
+    });
+    /* 嘴 + 腮紅 */
+    c.strokeStyle=INK;c.lineWidth=3;c.beginPath();c.arc(0,-92,6,.15*Math.PI,.85*Math.PI);c.stroke();
+    c.fillStyle="rgba(240,120,120,.55)";
+    c.beginPath();c.ellipse(-17,-93,5.5,3.4,0,0,7);c.ellipse(17,-93,5.5,3.4,0,0,7);c.fill();
+  }
+  c.restore();
+  }
+  if(!isPlayer){
+    /* 名字標籤 */
+    c.font='900 17px "Noto Sans TC",sans-serif';c.textAlign="center";
+    const tw=c.measureText(p.name).width+26;
+    c.save();c.translate(p.x,labelTop);c.transform(1,0,-.18,1,0,0);
+    const _nxt=nextModule(),_guide=_nxt?LOC_NPC[DEF(_nxt.id).loc]:null;
+    c.fillStyle=p.id===_guide?"#e60012":INK;
+    c.fillRect(-tw/2,-14,tw,28);
+    c.fillStyle="#fff";c.textBaseline="middle";c.fillText(p.name,0,1);
+    c.restore();
+    if(p.id===_guide){
+      const qy=labelTop-40+Math.sin(time/280)*5;
+      c.beginPath();c.arc(p.x,qy,17,0,7);c.fillStyle="#ffd900";c.fill();
+      c.strokeStyle=INK;c.lineWidth=4;c.stroke();
+      c.fillStyle=INK;c.font='900 24px "Noto Sans TC",sans-serif';c.textBaseline="middle";
+      c.fillText("!",p.x,qy+1);
+    }
+  }
+}
+function drawMascot(c,m,time){
+  const spr=SPRITES[m.sprite];
+  const hover=Math.sin(time/480+m.phase)*6;
+  c.beginPath();c.ellipse(m.x,m.y+6,42,12,0,0,7);c.fillStyle="rgba(74,44,26,.26)";c.fill();
+  if(m.id==="firefly"){
+    const g=c.createRadialGradient(m.x,m.y-m.h*.45+hover,6,m.x,m.y-m.h*.45+hover,state.night?150:92);
+    g.addColorStop(0,state.night?"rgba(255,205,80,.85)":"rgba(255,205,80,.4)");
+    g.addColorStop(1,"rgba(255,205,80,0)");
+    c.fillStyle=g;c.beginPath();c.arc(m.x,m.y-m.h*.45+hover,state.night?150:92,0,7);c.fill();
+  }
+  if(spr&&spr.complete&&spr.naturalWidth){
+    const mw=m.h*spr.naturalWidth/spr.naturalHeight;
+    if(state.night&&m.id!=="firefly")c.filter="brightness(.82) saturate(.92)";
+    c.drawImage(spr,m.x-mw/2,m.y-m.h+hover,mw,m.h);
+    c.filter="none";
+  }
+  c.font='900 17px "Noto Sans TC",sans-serif';c.textAlign="center";
+  const tw=c.measureText(m.name).width+26;
+  c.save();c.translate(m.x,m.y-m.h-18+hover);c.transform(1,0,-.18,1,0,0);
+  c.fillStyle="#c9502e";c.fillRect(-tw/2,-14,tw,28);
+  c.fillStyle="#fff";c.textBaseline="middle";c.fillText(m.name,0,1);
+  c.restore();
+}
+function render(time){
+  const scale=VW<760?VW/920:Math.max(VW/1780,VH/1160);
+  const vw=VW/scale,vh=VH/scale;
+  cam.x+=(player.x-cam.x)*.09;cam.y+=(player.y-cam.y)*.09;
+  cam.x=Math.max(vw/2-60,Math.min(WORLD.w-vw/2+60,cam.x));
+  cam.y=Math.max(vh/2-40,Math.min(WORLD.h-vh/2+40,cam.y));
+  const view={x:cam.x-vw/2,y:cam.y-vh/2,w:vw,h:vh};
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.fillStyle=state.night?"#1d3a5f":"#8fd8ec";ctx.fillRect(0,0,VW,VH);
+  ctx.save();ctx.scale(scale,scale);ctx.translate(-view.x,-view.y);
+  drawGround(ctx,view);
+  drawRoad(ctx,view);
+  /* 依 y 排序：建築、樹、燈籠、NPC、玩家 */
+  const items=[];
+  BUILDINGS.forEach(b=>items.push({y:b.y+18,draw:()=>drawBuilding(ctx,b,time)}));
+  TREES.forEach(t=>items.push({y:t.y,draw:()=>drawTree(ctx,t,time)}));
+  LANTERNS.forEach(l=>items.push({y:l.y,draw:()=>drawLanternPost(ctx,l,time)}));
+  NPCS.forEach(n=>items.push({y:n.y,draw:()=>drawPerson(ctx,n,time,false)}));
+  MASCOTS.forEach(m=>items.push({y:m.y,draw:()=>drawMascot(ctx,m,time)}));
+  items.push({y:player.y,draw:()=>drawPerson(ctx,{x:player.x,y:player.y,skin:"#f7cfa5",hair:"#6e4520",top:"#3a7bd5",pants:"#2b3a5e"},time,true)});
+  items.sort((a,b)=>a.y-b.y).forEach(i=>i.draw());
+  if(player.target&&!player.autoDoor){
+    const p=1-((time%620)/620);
+    ctx.beginPath();ctx.ellipse(player.target.x,player.target.y,12+p*22,(12+p*22)*.42,0,0,7);
+    ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.stroke();
+    ctx.beginPath();ctx.ellipse(player.target.x,player.target.y,12+p*22,(12+p*22)*.42,0,0,7);
+    ctx.strokeStyle=INK;ctx.lineWidth=1.6;ctx.stroke();
+  }
+  ctx.restore();
+  if(state.night){
+    ctx.fillStyle="rgba(16,20,58,.34)";ctx.fillRect(0,0,VW,VH);
+    /* 星星 */
+    ctx.fillStyle="rgba(255,255,255,.85)";
+    for(let i=0;i<46;i++){
+      const sx=(i*173)%VW,sy=(i*97)%Math.floor(VH*.5);
+      ctx.fillRect(sx,sy,2.4,2.4);
+    }
+  }
+  drawMinimap();
+}
+const mm=$("#minimap"),mmx=mm.getContext("2d");
+function drawMinimapInto(c,W,H,labels){
+  c.clearRect(0,0,W,H);
+  c.fillStyle=state.night?"#3c6440":"#a3d65c";c.fillRect(0,0,W,H);
+  const sx=x=>x/WORLD.w*W,sy=y=>y/WORLD.h*H;
+  c.beginPath();
+  for(let y=WORLD.h;y>=0;y-=60){const X=sx(roadX(y)),Y=sy(y);y===WORLD.h?c.moveTo(X,Y):c.lineTo(X,Y)}
+  c.strokeStyle="rgba(146,104,58,.65)";c.lineWidth=labels?36:15;c.lineCap="round";c.stroke();
+  c.strokeStyle="#f0deb4";c.lineWidth=labels?28:10;c.stroke();
+  BUILDINGS.forEach(b=>{
+    c.beginPath();c.arc(sx(b.x),sy(b.y),labels?21:7,0,7);
+    c.fillStyle=(nextModule()&&b.modules.includes(nextModule().id))?"#ffd900":"#fff";c.fill();c.strokeStyle=INK;c.lineWidth=labels?5:2.6;c.stroke();
+    if(labels){
+      /* 標籤放建築外側；會超出地圖邊緣時才翻到內側 */
+      const bx=sx(b.x);
+      c.font='900 38px "Noto Sans TC",sans-serif';c.textBaseline="middle";
+      let dir=b.side<0?-1:1;
+      const tw=c.measureText(b.name).width;
+      if(dir>0&&bx+30+tw>W-8)dir=-1;
+      if(dir<0&&bx-30-tw<8)dir=1;
+      c.textAlign=dir<0?"right":"left";
+      const tx=bx+dir*30;
+      c.lineWidth=9;c.strokeStyle="rgba(255,253,244,.92)";c.strokeText(b.name,tx,sy(b.y));
+      c.fillStyle=INK;c.fillText(b.name,tx,sy(b.y));
+    }
+  });
+  LANTERNS.forEach(l=>{if(l.lit){c.beginPath();c.arc(sx(l.x),sy(l.y),labels?11:4,0,7);c.fillStyle="#ffcf3f";c.fill()}});
+  const _nxt=nextModule();
+  if(_nxt){
+    const home=BUILDINGS.find(b=>b.id===_nxt.loc),qy=sy(home.y)-(labels?34:16);
+    c.beginPath();c.arc(sx(home.x),qy,labels?24:10,0,7);c.fillStyle="#ffd900";c.fill();
+    c.strokeStyle=INK;c.lineWidth=labels?5:2.6;c.stroke();
+    c.fillStyle=INK;c.font=`900 ${labels?32:14}px "Noto Sans TC",sans-serif`;
+    c.textAlign="center";c.textBaseline="middle";c.fillText("!",sx(home.x),qy+1);
+  }
+  c.beginPath();c.arc(sx(player.x),sy(player.y),labels?17:7,0,7);
+  c.fillStyle="#e60012";c.fill();c.strokeStyle="#fff";c.lineWidth=3;c.stroke();
+}
+function drawMinimap(){drawMinimapInto(mmx,mm.width,mm.height,false)}
+
+/* ===== 移動與互動 ===== */
+function update(dt){
+  if(state.inModule||state.panelOpen||state.talking||state.menuOpen){player.moving=false;return}
+  let mx=0,my=0;
+  if(keys.a||keys.arrowleft)mx-=1;
+  if(keys.d||keys.arrowright)mx+=1;
+  if(keys.w||keys.arrowup)my-=1;
+  if(keys.s||keys.arrowdown)my+=1;
+  if(joyVec.x||joyVec.y){mx=joyVec.x;my=joyVec.y}
+  if(mx||my){player.target=null;player.autoDoor=false}
+  else if(player.target){
+    const dx=player.target.x-player.x,dy=player.target.y-player.y,d=Math.hypot(dx,dy);
+    if(d<14){player.target=null;if(player.autoDoor){player.autoDoor=false;setTimeout(()=>{if(nearTarget)interact()},180)}}
+    else{mx=dx/d;my=dy/d}
+  }
+  const len=Math.hypot(mx,my);
+  player.moving=len>.12;
+  if(player.moving){
+    const sp=335*dt/Math.max(1,len);
+    player.x+=mx*sp;player.y+=my*sp;
+    player.walkPhase+=dt*11;
+    if(Math.abs(mx)>Math.abs(my))player.dir=mx<0?"left":"right";
+    else player.dir=my<0?"up":"down";
+  }
+  player.x=Math.max(46,Math.min(WORLD.w-46,player.x));
+  player.y=Math.max(90,Math.min(WORLD.h-36,player.y));
+  /* 最近可互動目標：門口（開模組選單）與 NPC 競爭距離 */
+  nearTarget=null;let best=170;
+  BUILDINGS.forEach(b=>{
+    const d=Math.hypot(player.x-b.doorX,player.y-(b.doorY+34));
+    if(d<best){best=d;nearTarget={kind:"building",b,
+      label:b.modules.length?b.name+"・選關卡":b.name}}
+  });
+  NPCS.forEach(n=>{
+    const d=Math.hypot(player.x-n.x,player.y-n.y);
+    if(d<best){best=d;nearTarget={kind:"npc",npc:n,label:"跟"+n.name+"說話"}}
+  });
+  MASCOTS.forEach(m=>{
+    const d=Math.hypot(player.x-m.x,player.y-m.y);
+    if(d<best){best=d;nearTarget={kind:"mascot",mascot:m,label:"跟"+m.name+"說話"}}
+  });
+  const pr=$("#interact-prompt");
+  if(nearTarget&&!state.talking&&!state.menuOpen){pr.classList.add("show");$("#prompt-text").textContent=nearTarget.label}
+  else pr.classList.remove("show");
+}
+let lastT=performance.now();
+function loop(t){
+  const dt=Math.min(.05,(t-lastT)/1000);lastT=t;
+  update(dt);render(t);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+window.addEventListener("keydown",e=>{
+  const k=e.key.toLowerCase();
+  if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();
+  keys[k]=true;
+  if(k==="f"&&!state.inModule&&!state.panelOpen&&!state.menuOpen)interact();
+  if(state.menuOpen&&/^[1-9]$/.test(k)){
+    const rows=$$("#loc-menu .lm-row");const r=rows[+k-1];if(r)r.click();
+  }
+  if(k==="escape"){closePanel();closeDialogue();closeLocMenu()}
+});
+window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false});
+$("#stage").addEventListener("pointerdown",e=>{
+  if(state.inModule||state.panelOpen||state.talking)return;
+  const scale=VW<760?VW/920:Math.max(VW/1780,VH/1160);
+  const wx=cam.x+(e.clientX-VW/2)/scale,wy=cam.y+(e.clientY-VH/2)/scale;
+  /* 點到建築門口附近：走過去並開選單 */
+  let hit=null,hd=170;
+  BUILDINGS.forEach(b=>{const d=Math.hypot(wx-b.doorX,wy-b.doorY);if(d<hd){hd=d;hit=b}});
+  if(hit&&hit.modules.length){goToLocation(hit);return}
+  player.target={x:Math.max(46,Math.min(WORLD.w-46,wx)),y:Math.max(90,Math.min(WORLD.h-36,wy))};
+  player.autoDoor=false;
+});
+/* 搖桿 */
+(function(){
+  const joy=$("#joystick"),knob=$("#joy-knob");let id=null;
+  const setKnob=(dx,dy)=>{knob.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`};
+  joy.addEventListener("pointerdown",e=>{id=e.pointerId;joy.setPointerCapture(id);move(e)});
+  joy.addEventListener("pointermove",e=>{if(e.pointerId===id)move(e)});
+  const end=e=>{if(e.pointerId===id){id=null;joyVec={x:0,y:0};setKnob(0,0)}};
+  joy.addEventListener("pointerup",end);joy.addEventListener("pointercancel",end);
+  function move(e){
+    const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    let dx=e.clientX-cx,dy=e.clientY-cy;
+    const d=Math.hypot(dx,dy),max=38;
+    if(d>max){dx=dx/d*max;dy=dy/d*max}
+    setKnob(dx,dy);
+    joyVec={x:dx/max,y:dy/max};
+    if(Math.hypot(joyVec.x,joyVec.y)<.18)joyVec={x:0,y:0};
+  }
+})();
+$("#touch-act").addEventListener("click",()=>{if(!state.inModule&&!state.panelOpen&&!state.menuOpen)interact()});
+$("#interact-prompt").addEventListener("click",()=>interact());
+$("#daynight-btn").addEventListener("click",()=>{
+  state.night=!state.night;sClick();refreshHUD();
+  toast(state.night?"夜晚了，看看哪幾盞燈籠亮起來了喔。":"天亮了，出門走走吧。");
+});
+$("#tk-go").addEventListener("click",()=>{
+  sClick();
+  const nxt=nextModule();
+  const b=BUILDINGS.find(v=>v.id===(nxt?nxt.loc:"home"));
+  goToLocation(b);
+});
+function goToLocation(b){
+  player.target={x:b.doorX,y:b.doorY+56};player.autoDoor=true;
+}
+$("#minimap").addEventListener("click",()=>openPanel("map"));
+
+function interact(){
+  if(state.talking||state.inModule||state.panelOpen||state.menuOpen||!nearTarget)return;
+  sClick();
+  if(nearTarget.kind==="building"){
+    const b=nearTarget.b;
+    if(b.modules.length)openLocMenu(b);
+    else showDialogue("阿明伯",NPC_LINES.ming.greet,[
+      {label:"打開收藏冊換裝飾",main:true,fn:()=>{closeDialogue();openPanel("collect")}},
+      {label:"好喔",fn:closeDialogue}
+    ],"npc-ming");
+  }else if(nearTarget.kind==="mascot"){
+    const m=nearTarget.mascot;
+    showDialogue(m.name,m.lines,[{label:"好喔，我知道了",main:true,fn:closeDialogue}],m.sprite);
+  }else{
+    const n=nearTarget.npc;
+    const b=BUILDINGS.find(v=>v.id===n.home);
+    const choices=[];
+    if(b&&b.modules.length)choices.push({label:"看看"+b.name+"的關卡",main:true,
+      fn:()=>{closeDialogue();openLocMenu(b)}});
+    if(n.id==="ming")choices.push({label:"打開收藏冊換裝飾",main:true,
+      fn:()=>{closeDialogue();openPanel("collect")}});
+    choices.push({label:"好喔",fn:closeDialogue});
+    showDialogue(n.name,n.lines.join(""),choices,NPC_SPRITE[n.id]);
+  }
+}
+function openLocMenu(b){
+  closeDialogue();
+  state.menuOpen=true;player.target=null;
+  const npc=NPC_LINES[LOC_NPC[b.id]];
+  const nxt=nextModule();
+  const menu=$("#loc-menu");
+  const portrait=NPC_SPRITE[LOC_NPC[b.id]];
+  menu.innerHTML=`
+   <div class="lm-box slant${portrait?" has-portrait":""}">
+    ${portrait?`<img class="lm-portrait" src="assets/template-preview/${portrait}.webp" alt="">`:""}
+    <div class="lm-name slant-sm">${b.name}・${npc.name}</div>
+    <p class="lm-greet">${npc.greet}這裡有 ${b.modules.length} 個關卡，選一個玩吧。</p>
+    <div class="lm-list">
+    ${b.modules.map((id,i)=>{const m=DEF(id);const done=isDone(id);
+      const rec=nxt&&nxt.id===id;
+      return `<button class="lm-row slant-sm" data-mod="${id}">
+        <span class="key-cap">${i+1}</span>
+        <span class="lm-main"><span class="m-title"><b>${m.name}</b><span class="grade-badge slant-sm">${m.grade.replace(" ","")}</span></span>
+        <span class="lm-meta">${m.group}・第 ${m.stage} 階・${m.mode==="speak"?"按住說話":"點選作答"}</span></span>
+        ${rec?'<span class="lm-tag rec slant-sm">推薦</span>':""}
+        <span class="lm-tag ${done?"done":"todo"} slant-sm">${done?"已完成":"未完成"}</span>
+      </button>`}).join("")}
+    </div>
+    <button class="lm-close slant-sm" id="lm-close">先逛逛就好</button>
+   </div>`;
+  menu.classList.add("show");
+  $("#interact-prompt").classList.remove("show");
+  menu.querySelectorAll("[data-mod]").forEach(btn=>btn.addEventListener("click",()=>{
+    sClick();closeLocMenu();enterModule(btn.dataset.mod);
+  }));
+  $("#lm-close").addEventListener("click",()=>{sClick();closeLocMenu()});
+}
+function closeLocMenu(){
+  state.menuOpen=false;
+  $("#loc-menu").classList.remove("show");
+}
+function showDialogue(name,text,choices,portrait){
+  state.talking=true;player.target=null;
+  const dlg=$("#dialogue"),img=$("#dlg-portrait");
+  if(portrait){img.src="assets/template-preview/"+portrait+".webp";dlg.classList.add("has-portrait")}
+  else dlg.classList.remove("has-portrait");
+  $("#dlg-name").textContent=name;
+  $("#dlg-text").textContent=text;
+  const box=$("#dlg-choices");box.innerHTML="";
+  choices.forEach(ch=>{
+    const btn=document.createElement("button");
+    btn.className="dlg-choice slant-sm"+(ch.main?" main":"");
+    btn.textContent=ch.label;
+    btn.addEventListener("click",()=>{sClick();ch.fn()});
+    box.appendChild(btn);
+  });
+  $("#dialogue").classList.add("show");
+  $("#interact-prompt").classList.remove("show");
+}
+function closeDialogue(){
+  state.talking=false;
+  $("#dialogue").classList.remove("show");
+}
+
+/* ===== 工具列與面板 ===== */
+const TOOLS=[
+ {id:"quest",name:"任務",ic:"task"},
+ {id:"collect",name:"收藏冊",ic:"bag"},
+ {id:"map",name:"地圖",ic:"map"},
+ {id:"book",name:"課本",ic:"book"},
+ {id:"settings",name:"設定",ic:"gear"}
+];
+const toolbar=$("#toolbar");
+TOOLS.forEach(t=>{
+  const b=document.createElement("button");
+  b.className="tool-btn slant-sm";b.dataset.tool=t.id;
+  b.innerHTML=icon(t.ic)+t.name+(t.id==="quest"?'<span class="badge-dot" id="quest-badge">!</span>':"");
+  b.addEventListener("click",()=>{sClick();openPanel(t.id)});
+  toolbar.appendChild(b);
+});
+function foodSVG(food){
+  const bowl=(inner)=>`<svg viewBox="0 0 100 80"><path d="M12 38h76c0 20-15 34-38 34S12 58 12 38Z" fill="#bfe0f2" stroke="#141414" stroke-width="4"/><path d="M12 38h76" stroke="#141414" stroke-width="4"/>${inner}</svg>`;
+  if(food==="飯")return bowl('<path d="M24 38c2-13 12-20 26-20s24 7 26 20Z" fill="#fff" stroke="#141414" stroke-width="4"/><circle cx="40" cy="28" r="2.4" fill="#d8cdb2"/><circle cx="55" cy="24" r="2.4" fill="#d8cdb2"/><circle cx="63" cy="31" r="2.4" fill="#d8cdb2"/>');
+  if(food==="粥")return bowl('<ellipse cx="50" cy="37" rx="33" ry="6" fill="#fff6df" stroke="#141414" stroke-width="3.5"/><circle cx="38" cy="36" r="3" fill="#8fd45e"/><circle cx="56" cy="38" r="3" fill="#8fd45e"/><path d="M38 22c-3-5 3-7 0-12M54 22c-3-5 3-7 0-12" stroke="#b7a888" stroke-width="3.5" fill="none" stroke-linecap="round"/>');
+  if(food==="蛋")return `<svg viewBox="0 0 100 80"><ellipse cx="50" cy="44" rx="38" ry="26" fill="#fff" stroke="#141414" stroke-width="4"/><circle cx="50" cy="42" r="15" fill="#ffb800" stroke="#141414" stroke-width="4"/><circle cx="45" cy="37" r="4" fill="#ffd76b"/></svg>`;
+  if(food==="牛奶")return `<svg viewBox="0 0 100 80"><path d="M32 14h36l-4 56H36Z" fill="#eaf6ff" stroke="#141414" stroke-width="4"/><path d="M34 30h32l-2.6 40H36.6Z" fill="#fff"/><path d="M58 14 70 2" stroke="#e60012" stroke-width="6" stroke-linecap="round"/></svg>`;
+  return `<svg viewBox="0 0 100 80"><path d="M16 52c-8-16 4-34 34-34s42 18 34 34c-2 5-8 7-14 7H30c-6 0-12-2-14-7Z" fill="#f2b25c" stroke="#141414" stroke-width="4"/><path d="M34 34l8 10M50 30l8 10M66 34l8 10" stroke="#c97e2e" stroke-width="5" stroke-linecap="round"/></svg>`;
+}
+function charCardArt(){
+  const eq=state.equipped;
+  return `<span class="char-stage"><img src="assets/template-preview/npc-xiaoke.webp" alt="小客">
+    ${eq.cap?'<svg class="ov ov-cap" viewBox="0 0 100 70"><path d="M18 46c3-24 61-24 64 0Z" fill="#e60012" stroke="#141414" stroke-width="4.5"/><path d="M72 46h24c4 0 4 10-2 10H72Z" fill="#b3000e" stroke="#141414" stroke-width="4"/></svg>':""}
+    ${eq.charm?'<svg class="ov ov-charm" viewBox="0 0 100 100"><path d="M50 4v14" stroke="#141414" stroke-width="4"/><circle cx="50" cy="52" r="34" fill="#ffd900" stroke="#141414" stroke-width="5"/><text x="50" y="65" text-anchor="middle" font-size="34" font-weight="900" fill="#141414">飯</text></svg>':""}
+    ${eq.fest?'<svg class="ov ov-fest" viewBox="0 0 100 120"><rect x="36" y="2" width="28" height="10" fill="#141414"/><ellipse cx="50" cy="52" rx="36" ry="42" fill="#e60012" stroke="#141414" stroke-width="5"/><path d="M50 94v20" stroke="#e60012" stroke-width="5"/></svg>':""}
+  </span>`;
+}
+const PANEL_META={
+  quest:{title:"任務",sub:"下一步先玩這個就好",ic:"task"},
+  collect:{title:"收藏冊",sub:"燈籠、詞卡和裝飾都在這裡",ic:"bag"},
+  map:{title:"地圖",sub:"石板路串起整個客庄，點建築快速移動",ic:"map"},
+  book:{title:"課本",sub:"想練哪一課，直接點進去",ic:"book"},
+  settings:{title:"設定",sub:"聲音、畫面和操作",ic:"gear"}
+};
+function openPanel(id){
+  closeDialogue();closeLocMenu();
+  state.panelOpen=true;
+  const meta=PANEL_META[id];
+  $("#panel").innerHTML=`
+    <div class="panel-head">
+      <div class="ph-ic slant-sm">${icon(meta.ic)}</div>
+      <div class="ph-text"><h2>${meta.title}</h2><p>${meta.sub}</p></div>
+      <button class="panel-close" id="panel-close">${icon("x")}</button>
+    </div>
+    <div class="panel-body" id="panel-body"></div>`;
+  $("#panel-overlay").classList.add("open");
+  $("#panel-close").addEventListener("click",()=>{sClick();closePanel()});
+  ({quest:renderQuest,collect:renderCollect,map:renderMap,book:renderBook,settings:renderSettings})[id]($("#panel-body"));
+}
+function closePanel(){
+  state.panelOpen=false;
+  $("#panel-overlay").classList.remove("open");
+}
+$("#panel-overlay").addEventListener("pointerdown",e=>{if(e.target.id==="panel-overlay")closePanel()});
+
+function renderQuest(body){
+  const nxt=nextModule();
+  body.innerHTML=`
+    <div class="quest-now">
+      <div class="qn-main">
+        <span class="qn-tag slant-sm">${nxt?"下一步推薦・第 "+nxt.stage+" 階":"全部完成"}</span>
+        <h4>${nxt?nxt.name:"整條街都亮了"}</h4>
+        <p>${nxt?`去${nxt.where}找${NPC_LINES[nxt.npc].name}，按 F 打開選單選這一關吧。也可以跳關，先玩別的沒關係喔。`
+               :"燈籠全部點亮了。想複習哪一課，開課本直接點進去吧。"}</p>
+      </div>
+      ${nxt?`<button class="gbtn gbtn-red slant-sm" id="quest-go">${icon("pin")}帶我去${nxt.where}</button>`:""}
+    </div>
+    <h3 class="sec">目前進度</h3>
+    <div class="stat-row">
+      <div class="stat-cell"><b>${state.lit} / ${TOTAL_LIT}</b><span>點亮的燈籠</span></div>
+      <div class="stat-cell"><b>${state.done.size} / ${MODULE_DEFS.length}</b><span>完成的模組</span></div>
+      <div class="stat-cell"><b>${state.xp}</b><span>累計經驗（Lv.${levelOf(state.xp)}）</span></div>
+    </div>
+    <h3 class="sec">怎麼玩</h3>
+    <p style="font-weight:700;line-height:1.75;margin:0">沿著石板路走，到建築門口按 F，會跳出那個地點的關卡選單；
+    一個地點有好幾個模組，標了年級和完成狀態，選了才進去。完成一個模組，街道就點亮 1 盞燈籠，
+    另外拿到可用燈籠 10、經驗 30 和 1 張詞卡。課本可以直連每一課，不用走地圖喔。</p>`;
+  const go=$("#quest-go");
+  if(go)go.addEventListener("click",()=>{
+    sClick();closePanel();
+    goToLocation(BUILDINGS.find(b=>b.id===nxt.loc));
+  });
+}
+function shopArt(id){
+  if(id==="cap")return `<svg viewBox="0 0 100 70"><path d="M18 46c3-24 61-24 64 0Z" fill="#e60012" stroke="#141414" stroke-width="4.5"/><path d="M72 46h24c4 0 4 10-2 10H72Z" fill="#b3000e" stroke="#141414" stroke-width="4"/></svg>`;
+  if(id==="charm")return `<svg viewBox="0 0 100 70"><path d="M50 4v14" stroke="#141414" stroke-width="4"/><circle cx="50" cy="42" r="23" fill="#ffd900" stroke="#141414" stroke-width="4.5"/><text x="50" y="51" text-anchor="middle" font-size="24" font-weight="900" fill="#141414">飯</text></svg>`;
+  if(id==="yardbg")return `<svg viewBox="0 0 100 70"><rect x="6" y="8" width="88" height="54" fill="#ffe9a8" stroke="#141414" stroke-width="4"/><ellipse cx="50" cy="46" rx="30" ry="11" fill="#f2cf6b" stroke="#141414" stroke-width="3.5"/><circle cx="80" cy="20" r="8" fill="#ffb800" stroke="#141414" stroke-width="3"/></svg>`;
+  if(id==="nightbg")return `<svg viewBox="0 0 100 70"><rect x="6" y="8" width="88" height="54" fill="#232a52" stroke="#141414" stroke-width="4"/><ellipse cx="34" cy="36" rx="11" ry="14" fill="#ffcf3f" stroke="#141414" stroke-width="3.5"/><ellipse cx="64" cy="30" rx="9" ry="11" fill="#ffcf3f" stroke="#141414" stroke-width="3.5"/><circle cx="82" cy="18" r="2.4" fill="#fff"/><circle cx="18" cy="18" r="2.4" fill="#fff"/></svg>`;
+  if(id==="goldframe")return `<svg viewBox="0 0 100 70"><rect x="14" y="6" width="72" height="58" fill="#fff" stroke="#ffb800" stroke-width="8"/><rect x="14" y="6" width="72" height="58" fill="none" stroke="#141414" stroke-width="3"/><text x="50" y="47" text-anchor="middle" font-size="28" font-weight="900" fill="#141414">飯</text></svg>`;
+  return `<svg viewBox="0 0 100 70"><ellipse cx="50" cy="34" rx="24" ry="27" fill="#e60012" stroke="#141414" stroke-width="4.5"/><rect x="38" y="3" width="24" height="8" fill="#141414"/><path d="M50 61v8" stroke="#e60012" stroke-width="4"/><path d="M50 8c-9 9-9 43 0 52M50 8c9 9 9 43 0 52" stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none"/></svg>`;
+}
+/* i 說明浮層 tooltip：浮在按鈕上方（空間不夠才改下方），不改變版面位置 */
+let infoTipBtn=null;
+function toggleInfoTip(btn){
+  let tip=$("#info-tip");
+  if(!tip){tip=document.createElement("div");tip.id="info-tip";document.body.appendChild(tip)}
+  if(infoTipBtn===btn&&tip.classList.contains("show")){tip.classList.remove("show");infoTipBtn=null;return}
+  infoTipBtn=btn;
+  tip.innerHTML=`<b>燈籠怎麼來？</b>完成一個關卡，街道上就點亮 1 盞燈籠，另外拿到 10 個可用燈籠、經驗 30 和 1 張詞卡。重複完成同一關，可用燈籠 +2、經驗 +5。<br>
+    <b>點亮的和可用的差在哪？</b>點亮的是通關紀錄，${TOTAL_LIT} 盞全亮就是全部完成，不會被扣掉；可用的是可以花的，拿來換下面的裝飾。<br>
+    <b>裝飾換了放哪？</b>小裝飾戴在角色卡上，場景擺設換角色卡背景，稀有的是金色詞卡框和節慶燈籠。都放在收藏冊裡秀，不放首頁街道，街道保持乾淨喔。`;
+  tip.classList.add("show");
+  const r=btn.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;
+  tip.style.left=Math.max(12,Math.min(window.innerWidth-tw-12,r.right-tw))+"px";
+  tip.style.top=(r.top-th-10>=12?r.top-th-10:r.bottom+10)+"px";
+}
+document.addEventListener("click",e=>{
+  const tip=$("#info-tip");
+  if(tip&&tip.classList.contains("show")&&!tip.contains(e.target)){tip.classList.remove("show");infoTipBtn=null}
+});
+document.addEventListener("scroll",()=>{
+  const tip=$("#info-tip");
+  if(tip)tip.classList.remove("show");infoTipBtn=null;
+},true);
+function renderCollect(body){
+  const eq=state.equipped;
+  const cardCls="char-card"+(eq.bg==="yardbg"?" bg-yard":eq.bg==="nightbg"?" bg-night":"")+(eq.gold?" gold-frame":"");
+  body.innerHTML=`
+    <div class="collect-top">
+      <div class="${cardCls}" id="char-card">${charCardArt()}<b>小客</b><span>Lv.${levelOf(state.xp)}・週末回客庄的學生</span></div>
+      <div class="lantern-stats">
+        <div class="lstat">${icon("lantern")}<div><b>${state.lit} / ${TOTAL_LIT}</b><br><span>已點亮的燈籠（通關紀錄，不會扣）</span></div>
+          <button class="info-btn" data-info aria-label="蒐集說明">i</button></div>
+        <div class="lstat">${icon("lantern")}<div><b>${state.bank}</b><br><span>可用燈籠（拿來換裝飾）</span></div>
+          <button class="info-btn" data-info aria-label="蒐集說明">i</button></div>
+      </div>
+    </div>
+    <h3 class="sec">詞卡<button class="info-btn" data-info aria-label="蒐集說明">i</button></h3>
+    <div class="word-grid">
+      ${MODULE_DEFS.map(m=>{
+        const has=state.wordCards.has(m.id);
+        return `<button class="word-card ${has?"":"locked"}" data-word="${m.id}" ${has?"":"disabled"}>
+          <div class="wc-art">${m.food?foodSVG("飯"):`<svg viewBox="0 0 100 80"><ellipse cx="50" cy="38" rx="24" ry="29" fill="${has?"#ffcf3f":"#d8cdb2"}" stroke="#141414" stroke-width="4"/><rect x="38" y="3" width="24" height="8" fill="#141414"/><path d="M50 67v9" stroke="#e60012" stroke-width="4"/></svg>`}</div>
+          <b>${m.word}</b>
+          <span>${has?m.name+"・點了聽示範":"完成「"+m.name+"」拿到"}</span>
+        </button>`}).join("")}
+    </div>
+    <h3 class="sec">換裝飾<button class="info-btn" data-info aria-label="蒐集說明">i</button></h3>
+    <div class="shop-grid">
+      ${SHOP.map(it=>{
+        const owned=state.owned.has(it.id);
+        const wearing=(it.id==="cap"&&eq.cap)||(it.id==="charm"&&eq.charm)||(eq.bg===it.id)||(it.id==="goldframe"&&eq.gold)||(it.id==="festlantern"&&eq.fest);
+        return `<div class="shop-item">
+          <div class="si-art">${shopArt(it.id)}</div>
+          <b>${it.name}</b><p>${it.kind}・${it.desc}</p>
+          <button class="buy ${owned?"owned":""}" data-buy="${it.id}" ${!owned&&state.bank<it.price?"disabled":""}>
+            ${owned?(wearing?icon("check")+"使用中":"換上這個"):icon("lantern")+it.price+" 燈籠兌換"}
+          </button></div>`;
+      }).join("")}
+    </div>`;
+  body.querySelectorAll("[data-info]").forEach(b=>b.addEventListener("click",e=>{
+    e.stopPropagation();sClick();toggleInfoTip(b);
+  }));
+  body.querySelectorAll("[data-word]").forEach(b=>b.addEventListener("click",()=>{
+    const m=DEF(b.dataset.word);sGood();
+    toast("示範音：「"+m.word+"」。跟著唸一次吧。");
+  }));
+  body.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()=>{
+    const it=SHOP.find(s=>s.id===b.dataset.buy);
+    if(!state.owned.has(it.id)){
+      if(state.bank<it.price)return;
+      state.bank-=it.price;state.owned.add(it.id);
+      toast("換到「"+it.name+"」了，已經幫你放上角色卡喔。");
+    }
+    if(it.id==="cap")state.equipped.cap=!state.equipped.cap||!state.owned.has(it.id)?true:state.equipped.cap;
+    if(it.id==="cap")state.equipped.cap=true;
+    if(it.id==="charm")state.equipped.charm=true;
+    if(it.id==="yardbg"||it.id==="nightbg")state.equipped.bg=it.id;
+    if(it.id==="goldframe")state.equipped.gold=true;
+    if(it.id==="festlantern")state.equipped.fest=true;
+    sGood();refreshHUD(true);renderCollect(body);
+  }));
+}
+function renderMap(body){
+  /* 畫布尺寸與世界同比例（1500×2720 的一半），CSS 再等比縮放 */
+  body.innerHTML=`<canvas id="big-map" width="750" height="1360"></canvas>
+    <p class="map-note">點建築會直接到門口，並打開那個地點的關卡選單。黃色招牌是下一步推薦喔。</p>`;
+  const c=$("#big-map");
+  const draw=()=>drawMinimapInto(c.getContext("2d"),c.width,c.height,true);
+  draw();
+  c.addEventListener("click",e=>{
+    const r=c.getBoundingClientRect();
+    /* 扣掉邊框，用內容區換算，點的位置才和畫面上的建築對齊 */
+    const wx=(e.clientX-r.left-c.clientLeft)/c.clientWidth*WORLD.w;
+    const wy=(e.clientY-r.top-c.clientTop)/c.clientHeight*WORLD.h;
+    let best=null,bd=1e9;
+    BUILDINGS.forEach(b=>{const d=Math.hypot(wx-b.x,wy-b.y);if(d<bd){bd=d;best=b}});
+    if(best&&bd<300){
+      sClick();closePanel();
+      player.x=best.doorX;player.y=best.doorY+70;player.target=null;
+      cam.x=player.x;cam.y=player.y;
+      toast("到"+best.name+"了。");
+      if(best.modules.length)setTimeout(()=>openLocMenu(best),260);
+    }
+  });
+}
+let bookView="stage";
+const STAGE_NAMES={1:"第 1 階・入門認詞",2:"第 2 階・聽辨組詞",3:"第 3 階・拼音組句",
+ 4:"第 4 階・情境表達",5:"第 5 階・評測",cross:"跨階段"};
+const CROSS_STAGE=new Set(["chain","leveltest"]);
+const LOC_ORDER=["家","學校","公廳","曬穀場","廣播電台","公園","巷口","街道","評測站"];
+function bookGroups(view){
+  if(view==="area"){
+    return [...new Set(MODULE_DEFS.map(m=>m.group))]
+      .map(g=>({title:g,items:MODULE_DEFS.filter(m=>m.group===g)}));
+  }
+  if(view==="place"){
+    return LOC_ORDER.map(w=>({title:w,items:MODULE_DEFS.filter(m=>m.where===w)}))
+      .filter(g=>g.items.length);
+  }
+  return [1,2,3,4,5,"cross"].map(st=>({title:STAGE_NAMES[st],
+    items:MODULE_DEFS.filter(m=>CROSS_STAGE.has(m.id)?st==="cross":m.stage===st)}))
+    .filter(g=>g.items.length);
+}
+function renderBook(body){
+  const nxt=nextModule();
+  const tabs=[["area","依區域"],["stage","依分級"],["place","依地點"]];
+  body.innerHTML=`
+    <div class="book-tabs" role="tablist">
+      ${tabs.map(([id,label])=>`<button class="book-tab slant-sm ${bookView===id?"active":""}"
+        data-bookview="${id}" role="tab" aria-selected="${bookView===id}">${label}</button>`).join("")}
+    </div>`+
+    bookGroups(bookView).map(g=>`
+    <div class="book-group"><h4 class="slant-sm">${g.title}</h4>
+      <div class="module-list">
+      ${g.items.map(m=>`
+        <button class="module-row ${isDone(m.id)?"done-row":""}" data-module="${m.id}">
+          <div class="m-main"><span class="m-title"><b>${m.name}</b><span class="grade-badge slant-sm">${m.grade.replace(" ","")}</span>${nxt&&nxt.id===m.id?'<span class="lm-tag rec slant-sm">推薦</span>':""}</span>
+          <span class="m-meta">${m.where}・${m.mode==="speak"?"按住說話":"點選作答"}</span></div>
+          <span class="m-tag">${CROSS_STAGE.has(m.id)?"跨階段":"第 "+m.stage+" 階"}</span>
+          <span class="lm-tag ${isDone(m.id)?"done":"todo"} slant-sm">${isDone(m.id)?"已完成":"未完成"}</span>
+          <span class="m-go slant-sm">${isDone(m.id)?"再練一次":"開始練習"}</span>
+        </button>`).join("")}
+      </div>
+    </div>`).join("");
+  body.querySelectorAll("[data-bookview]").forEach(b=>b.addEventListener("click",()=>{
+    if(bookView===b.dataset.bookview)return;
+    bookView=b.dataset.bookview;sClick();renderBook(body);
+    body.scrollTop=0;
+  }));
+  body.querySelectorAll("[data-module]").forEach(b=>b.addEventListener("click",()=>{
+    sClick();closePanel();enterModule(b.dataset.module);
+  }));
+}
+function renderSettings(body){
+  body.innerHTML=`
+    <div class="set-rows">
+      <div class="set-row"><div><b>音效</b><span>按鈕和答對的聲音</span></div><div class="spacer"></div>
+        <button class="switch" id="set-sound" aria-checked="${state.sound}"><i></i></button></div>
+      <div class="set-row"><div><b>夜晚街道</b><span>看燈籠亮了幾盞最清楚</span></div><div class="spacer"></div>
+        <button class="switch" id="set-night" aria-checked="${state.night}"><i></i></button></div>
+      <div class="set-row"><div><b>換人練習</b><span>燈籠、經驗和裝飾全部重來</span></div><div class="spacer"></div>
+        <button class="gbtn slant-sm" id="set-reset" style="min-height:48px;padding:8px 24px">清除紀錄</button></div>
+    </div>
+    <h3 class="sec">操作方式</h3>
+    <div class="controls-grid">
+      <div><b>WASD／方向鍵</b>在街道上走路</div>
+      <div><b>F 鍵</b>進家、跟 NPC 說話</div>
+      <div><b>點地面</b>角色自己走過去</div>
+      <div><b>手機搖桿＋互動鈕</b>左下移動、右下互動</div>
+    </div>`;
+  $("#set-sound").addEventListener("click",e=>{
+    state.sound=!state.sound;e.currentTarget.setAttribute("aria-checked",state.sound);sClick();
+  });
+  $("#set-night").addEventListener("click",e=>{
+    state.night=!state.night;e.currentTarget.setAttribute("aria-checked",state.night);sClick();refreshHUD();
+  });
+  $("#set-reset").addEventListener("click",()=>{
+    state.lit=0;state.bank=0;state.xp=0;state.plays=0;state.done.clear();state.wordCards.clear();
+    state.owned.clear();state.equipped={cap:false,charm:false,bg:"",gold:false,fest:false};
+    LANTERNS.forEach(l=>l.lit=false);
+    sClick();refreshHUD(true);closePanel();
+    toast("紀錄清好了，換你從頭開始吧。");
+  });
+}
+
+/* ===== 轉場 ===== */
+function transition(sub,title,midFn,doneFn){
+  const fade=$("#fade"),plate=$("#nameplate");
+  $("#plate-sub").textContent=sub;$("#plate-title").textContent=title;
+  fade.classList.add("on");
+  setTimeout(()=>{
+    plate.classList.add("show");beep(392,.16,"triangle",.05);
+    setTimeout(()=>{if(midFn)midFn()},420);
+    setTimeout(()=>{
+      plate.classList.remove("show");
+      fade.classList.remove("on");
+      if(doneFn)setTimeout(doneFn,360);
+    },1250);
+  },360);
+}
+
+
+/* ===== 模組引擎（全部模組共用） ===== */
+const quiz={def:null,idx:0,correct:0,answered:false,holding:false,holdStart:0,scores:[],attempts:0};
+const SCENE_SPRITE={home:"bld-home",hall:"bld-hall",store:"bld-store",school:"bld-school",
+  radio:"bld-radio",park:"bld-park",test:"bld-test",yard:"bld-yard",alley:"bld-alley",street:"deco-lantern"};
+function sceneSVG(m){
+  const main=SCENE_SPRITE[m.loc]||"bld-home";
+  return `<div class="scene-art" role="img" aria-label="${m.where}場景"
+      style="background:linear-gradient(180deg,${m.sky} 0%,#fff3d6 82%)">
+    <div class="sa-ground"></div>
+    <img class="sa-tree" src="assets/template-preview/deco-tree.webp" alt="">
+    <img class="sa-main" src="assets/template-preview/${main}.webp" alt="">
+    ${m.loc==="street"?"":'<img class="sa-lantern" src="assets/template-preview/deco-lantern.webp" alt="">'}
+    <span class="sa-where">${m.where}</span>
+  </div>`;
+}
+function enterModule(id){
+  if(state.inModule)return;
+  const m=DEF(id);if(!m)return;
+  transition(m.where+"・"+m.group,m.name,()=>{
+    state.inModule=true;
+    quiz.def=m;quiz.idx=0;quiz.correct=0;quiz.scores=[];
+    buildModule(m);
+    $("#module-screen").classList.add("open");
+    showQuestion();
+  });
+}
+/* 早餐關食物圖層：底圖桌上無食物，每題只換這一層 */
+const FOOD_IMG={"飯":"assets/template-preview/早餐-飯.webp","粥":"assets/template-preview/早餐-粥.webp","蛋":"assets/template-preview/早餐-蛋.webp",
+  "牛奶":"assets/template-preview/早餐-牛奶.webp","麵包":"assets/template-preview/早餐-麵包.webp"};
+function buildModule(m){
+  const npc=NPC_LINES[m.npc];
+  if(m.food)Object.values(FOOD_IMG).forEach(src=>{const i=new Image();i.src=src});
+  $("#module-root").innerHTML=`
+  <section id="module-screen" class="${m.mode==="choice"?"mode-choice":"mode-speak"}">
+    <div class="mod-head">
+      <div><div class="mod-sub">${m.group}・在${m.where}</div><div class="mod-title"><h2>${m.name}</h2><span class="grade-badge slant-sm">${m.grade.replace(" ","")}</span></div></div>
+      <div class="mod-qcount slant-sm" id="mod-qcount"></div>
+      <button class="mod-leave slant-sm" id="mod-leave">先離開</button>
+    </div>
+    <div class="mod-progress" id="mod-progress">${m.qs.map(()=>"<i></i>").join("")}</div>
+    <div class="mod-body">
+      <div class="scene-wrap">
+        ${m.food?'<img class="scene-base" src="assets/template-preview/早餐-場景底圖.webp" alt="柔和少年漫畫風廚房：男孩坐在黃格子桌布前">'
+                +'<img class="food-layer" id="food-layer" data-food="飯" src="assets/template-preview/早餐-飯.webp" alt="早餐桌上的一碗飯">'
+                :sceneSVG(m)}
+        <div class="bubble${m.food?" food-bubble":""}" id="mod-bubble" ${m.food?"":'style="left:4%;top:16%;width:34%"'}></div>
+      </div>
+      <div class="mod-controls">
+        <div class="mod-ask">
+          <div class="ask-main"><b id="mod-ask-title"></b><span id="mod-ask-sub"></span></div>
+          <div class="wave" id="mod-wave">${"<i></i>".repeat(22)}</div>
+        </div>
+        <div class="choice-grid" id="choice-grid"></div>
+        <div class="mod-feedback" id="mod-feedback"></div>
+        <div class="mod-btns">
+          <button class="hold-btn slant-sm" id="hold-btn">${icon("mic")}<span id="hold-label">按住說話</span></button>
+          <button class="mod-btn slant-sm" id="replay-btn">${icon("volume")}重念</button>
+          <button class="mod-btn next slant-sm" id="next-btn" disabled>下一題</button>
+          <button class="mod-btn slant-sm" id="skip-btn">跳過</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div id="settle"></div>`;
+  $("#mod-leave").addEventListener("click",leaveModule);
+  $("#replay-btn").addEventListener("click",playDemo);
+  $("#next-btn").addEventListener("click",nextQuestion);
+  $("#skip-btn").addEventListener("click",()=>{
+    if(quiz.answered)return;
+    sClick();quiz.scores.push(0);
+    if(quiz.idx>=quiz.def.qs.length-1)finishQuiz();
+    else{quiz.idx++;showQuestion()}
+  });
+  const hold=$("#hold-btn");
+  hold.addEventListener("pointerdown",e=>{e.preventDefault();startHold()});
+  hold.addEventListener("pointerup",endHold);
+  hold.addEventListener("pointerleave",()=>{if(quiz.holding)endHold()});
+  hold.addEventListener("pointercancel",()=>{if(quiz.holding)endHold()});
+  hold.addEventListener("contextmenu",e=>e.preventDefault());
+}
+function showQuestion(){
+  const m=quiz.def,q=m.qs[quiz.idx],npc=NPC_LINES[m.npc];
+  quiz.answered=false;quiz.holding=false;quiz.attempts=0;
+  $("#mod-qcount").textContent=`第 ${quiz.idx+1} 題 / ${m.qs.length}`;
+  $$("#mod-progress i").forEach((el,i)=>{
+    el.className=i<quiz.idx?"done":i===quiz.idx?"now":"";
+  });
+  const fb=$("#mod-feedback");fb.className="mod-feedback";fb.innerHTML="";
+  $("#next-btn").disabled=true;
+  $("#next-btn").textContent=quiz.idx>=m.qs.length-1?"看結算":"下一題";
+  $("#skip-btn").disabled=false;
+  setWave("");
+  const grid=$("#choice-grid");
+  if(m.food){
+    const fl=$("#food-layer");
+    if(fl&&FOOD_IMG[q.food]){
+      fl.src=FOOD_IMG[q.food];fl.dataset.food=q.food;fl.alt=q.note||q.food;
+      fl.classList.remove("pop");void fl.offsetWidth;fl.classList.add("pop");
+    }
+    $("#mod-bubble").textContent="這係麼个？";
+    $("#mod-ask-title").textContent="阿婆問桌上是什麼，跟著示範講一次吧。";
+    $("#mod-ask-sub").textContent="先聽「重念」，再按住紅鈕講，講完放開。";
+  }else{
+    $("#mod-bubble").textContent=q.t;
+    $("#mod-ask-title").textContent=q.ask;
+    $("#mod-ask-sub").textContent=m.mode==="speak"
+      ? npc.name+"先示範，聽完按住紅鈕講，講完放開。"
+      : "先聽「重念」，再點一個答案吧。";
+  }
+  if(m.mode==="choice"){
+    $("#hold-btn").style.display="none";
+    grid.className="choice-grid show";
+    grid.innerHTML=q.options.map((o,i)=>
+      `<button class="choice-btn slant-sm" data-opt="${i}">${o}</button>`).join("");
+    grid.querySelectorAll("[data-opt]").forEach(b=>b.addEventListener("click",()=>answerChoice(+b.dataset.opt,b)));
+  }else{
+    $("#hold-btn").style.display="";
+    grid.className="choice-grid";grid.innerHTML="";
+    $("#hold-btn").disabled=false;
+    $("#hold-label").textContent="按住說話";
+  }
+}
+function answerChoice(i,btn){
+  if(quiz.answered)return;
+  const m=quiz.def,q=m.qs[quiz.idx],npc=NPC_LINES[m.npc];
+  quiz.attempts++;
+  if(i===q.ans){
+    quiz.answered=true;quiz.correct++;
+    const score=quiz.attempts===1?100:70;
+    quiz.scores.push(score);
+    btn.classList.add("correct");
+    $$("#choice-grid .choice-btn").forEach(b=>b.disabled=true);
+    sGood();
+    showFeedback(true,score,"<b>"+npc.name+"：</b>"+npc.good);
+    $("#next-btn").disabled=false;
+    $("#skip-btn").disabled=true;
+  }else{
+    btn.classList.add("wrong");btn.disabled=true;
+    sBad();
+    showFeedback(false,null,"<b>"+npc.name+"：</b>"+npc.bad+"<br>再選一次看看喔。");
+  }
+}
+function setWave(mode){
+  const w=$("#mod-wave");if(!w)return;
+  w.className="wave"+(mode?" "+mode:"");
+  [...w.children].forEach((el,i)=>{el.style.animationDelay=(i%7)*.07+"s"});
+}
+function playDemo(){
+  if(quiz.holding)return;
+  const m=quiz.def,q=m.qs[quiz.idx];
+  sClick();setWave("playing");
+  beep(523,.14,"triangle",.055);
+  setTimeout(()=>beep(659,.14,"triangle",.055),180);
+  setTimeout(()=>beep(784,.2,"triangle",.055),360);
+  toast(m.food?("示範："+q.food+"。聽清楚了嗎，換你講吧。")
+              :("示範音播放中（示意）。聽清楚了嗎，換你了喔。"));
+  setTimeout(()=>{if(!quiz.holding)setWave("")},950);
+}
+function startHold(){
+  if(quiz.answered||quiz.holding||quiz.def.mode!=="speak")return;
+  quiz.holding=true;quiz.holdStart=performance.now();
+  const hold=$("#hold-btn");
+  hold.classList.add("recording");
+  $("#hold-label").textContent="講吧，我在聽……放開就送出";
+  setWave("recording");
+  beep(880,.09,"sine",.05);
+}
+function endHold(){
+  if(!quiz.holding||quiz.answered)return;
+  quiz.holding=false;
+  const held=(performance.now()-quiz.holdStart)/1000;
+  const hold=$("#hold-btn");
+  hold.classList.remove("recording");
+  setWave("");
+  const npc=NPC_LINES[quiz.def.npc];
+  /* 模擬判分：講太短判沒講完；講滿約 0.7 秒以上算講完 */
+  if(held<0.55){
+    sBad();
+    showFeedback(false,null,"<b>"+npc.name+"：</b>"+npc.bad+"<br>剛剛好像還沒講完，按住久一點，慢慢講完再放開喔。");
+    $("#hold-label").textContent="再按住說一次";
+    return;
+  }
+  const score=Math.min(98,Math.round(80+Math.min(held,2.2)*7+Math.random()*5));
+  quiz.answered=true;quiz.correct++;quiz.scores.push(score);
+  sGood();
+  showFeedback(true,score,"<b>"+npc.name+"：</b>"+npc.good);
+  hold.disabled=true;
+  $("#hold-label").textContent="講完了";
+  $("#next-btn").disabled=false;
+  $("#skip-btn").disabled=true;
+}
+function showFeedback(good,score,html){
+  const fb=$("#mod-feedback");
+  fb.className="mod-feedback show "+(good?"good":"bad");
+  fb.innerHTML=(score?`<span class="score slant-sm">${score} 分</span>`:"")+html;
+}
+function nextQuestion(){
+  sClick();
+  if(quiz.idx>=quiz.def.qs.length-1){finishQuiz();return}
+  quiz.idx++;showQuestion();
+}
+function exitToStreet(night,line){
+  const m=quiz.def;
+  const b=BUILDINGS.find(v=>v.id===m.loc);
+  if(night)state.night=true;
+  refreshHUD();
+  player.x=b.doorX;player.y=b.doorY+86;player.target=null;player.autoDoor=false;
+  cam.x=player.x;cam.y=player.y;
+  transition(night?"夜晚的客庄":"來上客客庄",b.name,()=>{
+    state.inModule=false;
+    const ms=$("#module-screen");if(ms)ms.classList.remove("open");
+    const st=$("#settle");if(st)st.classList.remove("open");
+  },()=>{
+    if(line)showDialogue(NPC_LINES[m.npc].name,line,[{label:"好喔",main:true,fn:closeDialogue}],NPC_SPRITE[m.npc]);
+  });
+}
+function leaveModule(){
+  sClick();
+  exitToStreet(false,"還沒講完喔，想繼續的時候再進來吧。");
+}
+function finishQuiz(){
+  const m=quiz.def;
+  const first=!isDone(m.id);
+  const stars=quiz.correct>=m.qs.length?3:quiz.correct>=Math.ceil(m.qs.length*.6)?2:quiz.correct>=1?1:0;
+  const litBefore=state.lit;
+  if(first)state.done.add(m.id);
+  state.lit=Math.min(TOTAL_LIT,state.done.size);
+  const litGain=state.lit-litBefore;
+  const reward=first?{bank:10,xp:30}:{bank:2,xp:5};
+  state.plays++;
+  state.wordCards.add(m.id);
+  state.bank+=reward.bank;state.xp+=reward.xp;
+  LANTERNS.forEach((l,i)=>l.lit=i<state.lit);
+  refreshHUD(true);
+  sFanfare();
+  const settle=$("#settle");
+  settle.innerHTML=`
+    <div class="settle-card">
+      <div class="settle-head"><p>${m.name}・結算</p><h2>${litGain?"燈籠點亮了！":first?"完成了！":"講完了！"}</h2></div>
+      <div class="settle-body">
+        <div class="settle-stars">${[0,1,2].map(i=>starSVG(i<stars)).join("")}</div>
+        <p style="text-align:center;font-weight:900;font-size:18px;margin:4px 0 0">
+          答對 ${quiz.correct} / ${m.qs.length} 題・已完成 ${state.done.size} / ${MODULE_DEFS.length} 個模組</p>
+        <div class="reward-rows">
+          ${litGain?`<div class="reward-row">${icon("lantern")}<b>點亮燈籠</b><span class="amt">+${litGain} 盞（${state.lit} / ${TOTAL_LIT}）</span></div>`:""}
+          <div class="reward-row">${icon("lantern")}<b>可用燈籠</b><span class="amt">+${reward.bank}</span></div>
+          <div class="reward-row">${icon("spark")}<b>經驗</b><span class="amt">+${reward.xp}</span></div>
+        </div>
+        <div class="settle-word">${m.food?foodSVG("飯"):`<svg viewBox="0 0 100 80"><ellipse cx="50" cy="38" rx="24" ry="29" fill="#ffcf3f" stroke="#141414" stroke-width="4"/><rect x="38" y="3" width="24" height="8" fill="#141414"/><path d="M50 67v9" stroke="#e60012" stroke-width="4"/></svg>`}
+          <div><b>詞卡「${m.word}」${first?"入手":""}</b><span>放進收藏冊了，點詞卡可以聽示範複習喔。</span></div>
+        </div>
+        <button class="gbtn gbtn-red slant-sm" id="settle-back">回街道看燈籠</button>
+      </div>
+    </div>`;
+  settle.classList.add("open");
+  $("#settle-back").addEventListener("click",()=>{
+    sClick();
+    exitToStreet(true,NPC_LINES[m.npc].done);
+  });
+}
+
+refreshHUD();
+setTimeout(()=>toast("沿著石板路走，到家門口按 F，選一個關卡玩吧。"),600);
+
+</script>
+</body>
+</html>

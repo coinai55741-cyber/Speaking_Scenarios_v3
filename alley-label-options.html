@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>巷口地名牌｜樣式比較</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#fffaf0;color:#35291f;font:700 16px/1.5 "Microsoft JhengHei",sans-serif}
+  main{width:min(980px,100%);margin:auto;padding:32px 16px}
+  h1{margin:0 0 20px;font-size:25px}
+  .options{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  figure{margin:0;padding:0;border:1px solid #ddcfb5;border-radius:14px;overflow:hidden;background:#fffdf7}
+  .scene{height:224px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    background:#aedb59 url("assets/template-preview/ground-grass-small-clumps.png") center/360px}
+  .name{width:124px;height:45px;display:grid;place-items:center;border-radius:50%;font-size:23px;line-height:1;letter-spacing:.09em}
+  .sub{font-size:12px;padding:2px 10px;border-radius:999px;white-space:nowrap}
+  .scene img{width:110px;height:85px;object-fit:contain;margin-top:3px}
+  .wood .name{color:#442b19;background:linear-gradient(#ffedbd,#efd197);border:2px solid #83532c;box-shadow:0 2px 0 #67472760}
+  .wood .sub{background:#6b412bc9;color:#fff6d8}
+  .leaf .name{color:#fcf7df;background:#405b31;border:2px solid #d4e3a6;box-shadow:0 2px 0 #22311955}
+  .leaf .sub{background:#f7efd1;color:#38522b}
+  .paper .name{color:#513c28;background:#fff9df;border:2px solid #ad9566;box-shadow:0 2px 5px #55432125}
+  .paper .sub{color:#433523;background:#f1e3bded}
+  figcaption{padding:12px 14px}
+  figcaption span{display:block;margin-top:3px;font-weight:500;font-size:13px;color:#625746}
+</style>
+<main>
+  <h1>巷口地名牌</h1>
+  <div class="options">
+    <figure>
+      <div class="scene wood"><div class="name">巷口</div><div class="sub">你家在哪・巷口帶路</div><img src="assets/template-preview/alley-sign-downleft.png" alt="左下箭頭路牌"></div>
+      <figcaption>暖木框<span>用棕色細邊接住下方的木路牌。</span></figcaption>
+    </figure>
+    <figure>
+      <div class="scene leaf"><div class="name">巷口</div><div class="sub">你家在哪・巷口帶路</div><img src="assets/template-preview/alley-sign-downleft.png" alt="左下箭頭路牌"></div>
+      <figcaption>深葉綠<span>主牌融入草地色系，淺字仍清楚。</span></figcaption>
+    </figure>
+    <figure>
+      <div class="scene paper"><div class="name">巷口</div><div class="sub">你家在哪・巷口帶路</div><img src="assets/template-preview/alley-sign-downleft.png" alt="左下箭頭路牌"></div>
+      <figcaption>奶油紙牌<span>保留淺色橢圓，把粗黑框改成細暖灰邊。</span></figcaption>
+    </figure>
+  </div>
+</main>

@@ -1,0 +1,7 @@
+# 企劃文件、素材原圖和比較用頁面只留在 repo，不部署到網站
+*.md
+/assets/*.png
+/assets/*.webp
+/assets/template-preview-sources/
+/template-preview.html
+/alley-label-options.html

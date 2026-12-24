@@ -1,0 +1,147 @@
+function streetBlocked() {
+  return document.activeElement === $("#player-name-input") || state.inModule || state.panelOpen || state.talking || state.menuOpen ||
+    $("#fade").classList.contains("on");
+}
+
+function streetFocusX() {
+  if (VW < 760) return player.x;
+  const roadCenter=roadX(player.y);
+  const comfortableDistance=VW/streetZoom()*.42;
+  return Phaser.Math.Clamp(roadCenter,player.x-comfortableDistance,player.x+comfortableDistance);
+}
+
+class StreetScene extends Phaser.Scene {
+  create() {
+    this.followTarget = this.add.zone(streetFocusX(), player.y, 1, 1);
+    const keyboard = this.input.keyboard;
+    this.controls = keyboard.addKeys("W,A,S,D,UP,LEFT,DOWN,RIGHT", false);
+    keyboard.on("keydown-F", () => {
+      if (!streetBlocked()) interact();
+    });
+    this.spots = [
+      ...BUILDINGS.map(b => ({ x: b.doorX, y: b.doorY + 34, kind: "building", b,
+        label: b.modules.length ? b.name + "・選關卡" : b.name })),
+      ...NPCS.map(npc => ({ x: npc.x, y: npc.y, kind: "npc", npc, label: "跟" + npc.name + "說話" })),
+      ...MASCOTS.map(mascot => ({ x: mascot.x, y: mascot.y, kind: "mascot", mascot, label: "跟" + mascot.name + "說話" }))
+    ];
+    const camera = this.cameras.main;
+    camera.setBounds(-3000, -40, WORLD.w + 6000, WORLD.h + 80);
+    camera.centerOn(streetFocusX(), player.y);
+    camera.startFollow(this.followTarget, false, .09, .09);
+    const zoom = () => camera.setZoom(streetZoom());
+    this.scale.on("resize", zoom);
+    zoom();
+    this.game.canvas.addEventListener("wheel", event => {
+      if (streetBlocked()) return;
+      event.preventDefault();
+      streetZoomFactor = Phaser.Math.Clamp(streetZoomFactor * Math.exp(-Math.sign(event.deltaY) * .13), .68, 1.9);
+      zoom();
+    }, { passive: false });
+    this.input.on("pointerdown", pointer => {
+      if (streetBlocked()) return;
+      const view = this.drawView;
+      if (!view) return;
+      const point = {
+        x: view.x + pointer.x * view.width / this.scale.width,
+        y: view.y + pointer.y * view.height / this.scale.height
+      };
+      if (searchGrass(point)) return;
+      const door = this.closest(point, this.spots.filter(spot => spot.kind === "building" && spot.b.modules.length));
+      if (door) {
+        goToLocation(door.b);
+      } else {
+        player.target = {
+          x: Phaser.Math.Clamp(point.x, 46, WORLD.w - 46),
+          y: Phaser.Math.Clamp(point.y, 90, WORLD.h - 36)
+        };
+        player.autoDoor = false;
+      }
+    });
+    this.game.events.on(Phaser.Core.Events.POST_RENDER, () => {
+      const zoom = streetZoom();
+      const width = VW / zoom, height = VH / zoom;
+      const centerY = camera.worldView.centerY;
+      const centerX = VW >= 760
+        ? roadX(Phaser.Math.Clamp(centerY, 0, WORLD.h))
+        : camera.worldView.centerX;
+      this.drawView = { x: centerX - width / 2, y: centerY - height / 2, width, height };
+      render(this.time.now, this.drawView);
+    });
+  }
+
+  closest(point, spots) {
+    let nearest = null;
+    let distance = 170;
+    for (const spot of spots) {
+      const next = Phaser.Math.Distance.BetweenPoints(point, spot);
+      if (next < distance) {
+        distance = next;
+        nearest = spot;
+      }
+    }
+    return nearest;
+  }
+
+  update(time, delta) {
+    const dt = Math.min(delta / 1000, .05);
+    const blocked = streetBlocked();
+    let arrived = null;
+    player.moving = false;
+    if (!blocked) {
+      const k = this.controls;
+      const direction = new Phaser.Math.Vector2(
+        Number(k.D.isDown || k.RIGHT.isDown) - Number(k.A.isDown || k.LEFT.isDown),
+        Number(k.S.isDown || k.DOWN.isDown) - Number(k.W.isDown || k.UP.isDown)
+      );
+      if (joyVec.x || joyVec.y) direction.set(joyVec.x, joyVec.y);
+      let maxStep = 335 * dt;
+      if (direction.lengthSq()) {
+        player.target = null;
+        player.autoDoor = false;
+      } else if (player.target) {
+        direction.set(player.target.x - player.x, player.target.y - player.y);
+        maxStep = Math.min(maxStep, direction.length());
+        if (direction.length() < 12) {
+          if (player.autoDoor) arrived = this.closest(player.target, this.spots.filter(spot => spot.kind === "building"));
+          player.target = null;
+          player.autoDoor = false;
+          direction.reset();
+        } else {
+          direction.normalize();
+        }
+      }
+      if (direction.lengthSq() > .0144) {
+        player.moving = true;
+        if (direction.lengthSq() > 1) direction.normalize();
+        player.x = Phaser.Math.Clamp(player.x + direction.x * maxStep, 46, WORLD.w - 46);
+        player.y = Phaser.Math.Clamp(player.y + direction.y * maxStep, 90, WORLD.h - 36);
+        player.walkPhase += dt * 11;
+        player.dir = Math.abs(direction.x) > Math.abs(direction.y)
+          ? (direction.x < 0 ? "left" : "right") : (direction.y < 0 ? "up" : "down");
+        if (player.dir === "left" || player.dir === "right") player.faceRight = player.dir === "right";
+      }
+    }
+    if (!blocked) pickUpLostItems();
+    this.followTarget.setPosition(streetFocusX(), player.y);
+    nearTarget = blocked ? null : this.closest(player, this.spots);
+    $("#interact-prompt").classList.toggle("show", Boolean(nearTarget));
+    if (nearTarget) $("#prompt-text").textContent = nearTarget.label;
+    if (arrived) {
+      nearTarget = arrived;
+      interact();
+    }
+  }
+}
+
+if (typeof Phaser === "undefined") {
+  $("#stage").textContent = "Phaser 載入失敗，請重新開啟預覽。";
+} else {
+  new Phaser.Game({
+    type: Phaser.CANVAS,
+    parent: "phaser-input",
+    transparent: true,
+    audio: { noAudio: true },
+    scale: { mode: Phaser.Scale.RESIZE, width: window.innerWidth, height: window.innerHeight },
+    scene: StreetScene
+  });
+}
