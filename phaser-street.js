@@ -121,7 +121,11 @@ class StreetScene extends Phaser.Scene {
         if (player.dir === "left" || player.dir === "right") player.faceRight = player.dir === "right";
       }
     }
-    if (!blocked) pickUpLostItems();
+    if (!blocked) {
+      pickUpLostItems();
+      strollNpcs(dt);
+      this.spots.forEach(spot => { if (spot.npc) spot.x = spot.npc.x; });
+    }
     this.followTarget.setPosition(streetFocusX(), player.y);
     nearTarget = blocked ? null : this.closest(player, this.spots);
     $("#interact-prompt").classList.toggle("show", Boolean(nearTarget));
