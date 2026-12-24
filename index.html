@@ -249,8 +249,8 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
 #info-tip b{color:var(--red)}
 
 /* 地圖 */
-/* 世界是直式 1720×3800，地圖依原始比例縮放，不拉伸變形 */
-#big-map{width:min(100%,calc(min(66dvh,640px)*1720/3800));height:auto;aspect-ratio:1720/3800;
+/* 世界是直式 1860×3800，地圖依原始比例縮放，不拉伸變形 */
+#big-map{width:min(100%,calc(min(66dvh,640px)*1860/3800));height:auto;aspect-ratio:1860/3800;
   margin:0 auto;border:3.5px solid var(--ink);display:block;background:#a3d65c;cursor:pointer}
 .map-note{color:var(--mut);font-weight:700;margin:11px 0 0;text-align:center}
 
@@ -728,6 +728,8 @@ const NPC_LINES={
  xiaoyu:{name:"小雨",greet:"你看那邊，燈籠亮起來了喔。",good:"對啊對啊，就是那個意思。",bad:"想一下喔，剛剛示範怎麼講的啊。",done:"完成了喔，整條街又亮一點了啊。"},
  system:{name:"系統提示",greet:"分級測驗開始，照自己的速度答就好。",good:"答對了，下一題。",bad:"這題先記下來，繼續下一題吧。",done:"測驗完成，燈籠亮起來了。"}
 };
+/* 名牌只放名字：「阿婆・秀英」顯示「秀英」 */
+const plateName=name=>name.split("・").pop();
 const sp=(t,ask)=>({t,ask});
 const ch=(t,ask,options,ans)=>({t,ask,options,ans});
 const MODULE_DEFS=[
@@ -863,7 +865,7 @@ function refreshHUD(bump){
 }
 
 /* ===== 街道世界（Canvas） ===== */
-const WORLD={w:1720,h:3800};
+const WORLD={w:1860,h:3800};
 const roadX=y=>860+255*Math.sin(y/894);
 const BUILDINGS=[
  {id:"home",name:"家",sub:"互動場景・吃早餐",y:2899,side:-1,w:350,h:235,wall:"#fff1cf",roof:"#d95f33",roof2:"#b34a26",type:"gable",enter:true,sprite:"bld-home",sw:452},
@@ -1403,12 +1405,12 @@ function drawPerson(c,p,time,isPlayer){
   if(!isPlayer){
     /* 名字標籤 */
     c.font='900 17px "Noto Sans TC",sans-serif';c.textAlign="center";
-    const tw=c.measureText(p.name).width+26;
+    const tw=c.measureText(plateName(p.name)).width+26;
     c.save();c.translate(p.x,labelTop);c.transform(1,0,-.18,1,0,0);
     const _nxt=nextModule(),_guide=_nxt?LOC_NPC[DEF(_nxt.id).loc]:null;
     c.fillStyle=p.id===_guide?"#e60012":INK;
     c.fillRect(-tw/2,-14,tw,28);
-    c.fillStyle="#fff";c.textBaseline="middle";c.fillText(p.name,0,1);
+    c.fillStyle="#fff";c.textBaseline="middle";c.fillText(plateName(p.name),0,1);
     c.restore();
     if(p.id===_guide){
       const qy=labelTop-40+Math.sin(time/280)*5;
@@ -1604,7 +1606,7 @@ function openLocMenu(b){
   menu.innerHTML=`
    ${portrait?`<div class="portrait-bust"><img class="lm-portrait" src="${npcPortraitUrl(portrait)}" alt=""></div>`:""}
    <div class="lm-box slant${portrait?" has-portrait":""}">
-    <div class="lm-name slant-sm">${b.name}・${npc.name}</div>
+    <div class="lm-name slant-sm">${plateName(npc.name)}</div>
     <p class="lm-greet">${npc.greet}這裡有 ${b.modules.length} 個關卡，選一個玩吧。</p>
     <div class="lm-list">
     ${b.modules.map((id,i)=>{const m=DEF(id);const done=isDone(id);
@@ -1635,7 +1637,7 @@ function showDialogue(name,text,choices,portrait){
   const dlg=$("#dialogue"),img=$("#dlg-portrait");
   if(portrait){img.src=npcPortraitUrl(portrait);dlg.classList.add("has-portrait")}
   else dlg.classList.remove("has-portrait");
-  $("#dlg-name").textContent=name;
+  $("#dlg-name").textContent=plateName(name);
   $("#dlg-text").textContent=text;
   const box=$("#dlg-choices");box.innerHTML="";
   choices.forEach(ch=>{
@@ -1848,8 +1850,8 @@ function renderCollect(body){
   }));
 }
 function renderMap(body){
-  /* 畫布尺寸與世界同比例（1720×3800 的一半），CSS 再等比縮放 */
-  body.innerHTML=`<div class="map-viewport" style="overflow:auto;max-height:66dvh"><canvas id="big-map" width="860" height="1900"></canvas></div>
+  /* 畫布尺寸與世界同比例（1860×3800 的一半），CSS 再等比縮放 */
+  body.innerHTML=`<div class="map-viewport" style="overflow:auto;max-height:66dvh"><canvas id="big-map" width="930" height="1900"></canvas></div>
     <p class="map-note">點建築會直接到門口，並打開那個地點的關卡選單。</p>`;
   const c=$("#big-map");
   const viewport=c.parentElement;
@@ -2111,13 +2113,13 @@ function answerChoice(i,btn){
     btn.classList.add("correct");
     $$("#choice-grid .choice-btn").forEach(b=>b.disabled=true);
     sGood();
-    showFeedback(true,score,"<b>"+npc.name+"：</b>"+npc.good);
+    showFeedback(true,score,"<b>"+plateName(npc.name)+"：</b>"+npc.good);
     $("#next-btn").disabled=false;
     $("#skip-btn").disabled=true;
   }else{
     btn.classList.add("wrong");btn.disabled=true;
     sBad();
-    showFeedback(false,null,"<b>"+npc.name+"：</b>"+npc.bad+"<br>再選一次看看喔。");
+    showFeedback(false,null,"<b>"+plateName(npc.name)+"：</b>"+npc.bad+"<br>再選一次看看喔。");
   }
 }
 function setWave(mode){
@@ -2156,14 +2158,14 @@ function endHold(){
   /* 模擬判分：講太短判沒講完；講滿約 0.7 秒以上算講完 */
   if(held<0.55){
     sBad();
-    showFeedback(false,null,"<b>"+npc.name+"：</b>"+npc.bad+"<br>剛剛好像還沒講完，按住久一點，慢慢講完再放開喔。");
+    showFeedback(false,null,"<b>"+plateName(npc.name)+"：</b>"+npc.bad+"<br>剛剛好像還沒講完，按住久一點，慢慢講完再放開喔。");
     $("#hold-label").textContent="再按住說一次";
     return;
   }
   const score=Math.min(98,Math.round(80+Math.min(held,2.2)*7+Math.random()*5));
   quiz.answered=true;quiz.correct++;quiz.scores.push(score);
   sGood();
-  showFeedback(true,score,"<b>"+npc.name+"：</b>"+npc.good);
+  showFeedback(true,score,"<b>"+plateName(npc.name)+"：</b>"+npc.good);
   hold.disabled=true;
   $("#hold-label").textContent="講完了";
   $("#next-btn").disabled=false;
