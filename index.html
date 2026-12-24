@@ -896,10 +896,12 @@ const NPCS=[
  {id:"xiaoyu",name:"小雨",home:"park",skin:"#f7cfa5",hair:"#3a2a4a",top:"#4aa3df",pants:"#e07b9e",pony:true,
   lines:["你看那邊，燈籠亮起來了喔。","公園這邊可以玩休假日，一起去吧。"]}
 ];
-/* 站位避開建築、招牌和燈籠，彼此留空間 */
-const NPC_SPOTS={ama:[720,2860],ming:[780,2220],qing:[1290,1590],jialing:[920,1200],azhe:[1200,740],xiaoyu:[1350,900]};
 NPCS.forEach(n=>{
-  [n.x,n.y]=NPC_SPOTS[n.id];
+  const b=BUILDINGS.find(v=>v.id===n.home);
+  if(n.id==="ama"){n.x=b.doorX+95;n.y=b.doorY+38}
+  else if(n.id==="azhe"){n.x=b.x-80;n.y=b.y+70}
+  else if(n.id==="xiaoyu"){n.x=b.x+95;n.y=b.y+95}
+  else{n.x=b.doorX-b.side*120;n.y=b.doorY+42}
   n.baseY=n.y;n.phase=Math.random()*6;
 });
 /* 麵包超人繪本風素材：建築表／人物組／吉祥物切圖去背 */
@@ -914,18 +916,18 @@ const NPC_SPRITE={ama:"npc-ama",qing:"npc-qing",jialing:"npc-jialing",ming:"npc-
 const NPC_SPRITE_H={ama:162,qing:146,jialing:176,ming:170,azhe:140,xiaoyu:138};
 /* 吉祥物引導 NPC：巷口火焰蟲、曬穀場山狗太、街道方口獅，灰鳥在公廳往學校那段 */
 const MASCOTS=[
- {id:"firefly",name:"火焰蟲",sprite:"mascot-firefly",home:"alley",x:970,y:3350,h:118,phase:1.2,
+ {id:"firefly",name:"火焰蟲",sprite:"mascot-firefly",home:"alley",x:1070,y:3350,h:118,phase:1.2,
   lines:"你來了喔，我在這裡等你啊。沿著石板路往前走，左邊那間紅瓦屋就是家，阿婆在門口等你喔。"},
  {id:"bird",name:"灰鳥",sprite:"mascot-bird",x:1150,y:2180,h:116,phase:3.4,
   lines:"課本我都帶來了喔。公廳和學校都在這一段，看到招牌上有紅色驚嘆號的地方，就是下一關在那裡啊。"},
- {id:"skink",name:"山狗太",sprite:"mascot-skink",home:"yard",x:400,y:2180,h:124,phase:2.1,
+ {id:"skink",name:"山狗太",sprite:"mascot-skink",home:"yard",x:340,y:2175,h:124,phase:2.1,
   lines:"來了喔，先喝杯茶、吃顆橘子吧。穀子曬得香香的，要不要來拼字磚啊。"},
- {id:"lion",name:"方口獅",sprite:"mascot-lion",home:"street",x:320,y:1530,h:130,phase:4.6,
+ {id:"lion",name:"方口獅",sprite:"mascot-lion",home:"street",x:215,y:1385,h:130,phase:4.6,
   lines:"哈，你也來逛街啊。這條街有好多事要辦，一件一件來，我幫你加油喔。"}
 ];
 /* 由街口往街尾排；第三盞在家旁邊 */
-const LANTERNS=[[455,3580],[960,3580],[535,3170],[1115,2910],[725,2570],[1255,2560],[615,2250],[1420,2980],
- [815,1440],[1275,1220],[645,1380],[1515,940],[405,930],[1185,520],[205,490],[1185,270]]
+const LANTERNS=[[455,3580],[960,3580],[535,3210],[1115,2910],[725,2570],[1255,2560],[615,2250],[1420,2980],
+ [815,1440],[1275,1220],[645,1380],[1275,970],[405,930],[1185,520],[205,490],[1185,270]]
  .map(([x,y],i)=>({x,y,lit:false,home:i===2}));
 
 const player={x:roadX(3420)+32,y:3420,vx:0,vy:0,dir:"right",faceRight:true,moving:false,walkPhase:0,target:null,autoDoor:false};
