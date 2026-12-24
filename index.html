@@ -249,8 +249,8 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
 #info-tip b{color:var(--red)}
 
 /* 地圖 */
-/* 世界是直式 1500×2720，地圖依原始比例縮放，不拉伸變形 */
-#big-map{width:min(100%,calc(min(66dvh,640px)*1500/2720));height:auto;aspect-ratio:1500/2720;
+/* 世界是直式 1720×3800，地圖依原始比例縮放，不拉伸變形 */
+#big-map{width:min(100%,calc(min(66dvh,640px)*1720/3800));height:auto;aspect-ratio:1720/3800;
   margin:0 auto;border:3.5px solid var(--ink);display:block;background:#a3d65c;cursor:pointer}
 .map-note{color:var(--mut);font-weight:700;margin:11px 0 0;text-align:center}
 
@@ -863,25 +863,25 @@ function refreshHUD(bump){
 }
 
 /* ===== 街道世界（Canvas） ===== */
-const WORLD={w:1500,h:2720};
-const roadX=y=>750+255*Math.sin(y/640);
+const WORLD={w:1720,h:3800};
+const roadX=y=>860+255*Math.sin(y/894);
 const BUILDINGS=[
- {id:"home",name:"家",sub:"互動場景・吃早餐",y:2075,side:-1,w:350,h:235,wall:"#fff1cf",roof:"#d95f33",roof2:"#b34a26",type:"gable",enter:true,sprite:"bld-home",sw:452},
- {id:"hall",name:"公廳",sub:"戶外教學趣",y:1645,side:1,w:380,h:250,wall:"#f7e8c3",roof:"#d95f33",roof2:"#b34a26",type:"swallow",sprite:"bld-hall",sw:478},
- {id:"store",name:"雜貨店",sub:"換裝飾找阿明伯",y:1395,side:-1,w:340,h:225,wall:"#ffe9c9",roof:"#d95f33",roof2:"#b34a26",type:"awning",sprite:"bld-store",sw:450},
- {id:"school",name:"學校",sub:"5 個模組在這裡",y:1075,side:1,w:400,h:290,wall:"#fdf3d8",roof:"#d95f33",roof2:"#b34a26",type:"school",sprite:"bld-school",sw:436},
- {id:"radio",name:"廣播電台",sub:"廣播・課文朗誦",y:745,side:-1,w:340,h:240,wall:"#fdf0d2",roof:"#d95f33",roof2:"#b34a26",type:"radio",sprite:"bld-radio",sw:322},
- {id:"park",name:"公園",sub:"休假日",y:470,side:1,w:360,h:150,wall:"#dff2c8",roof:"#e07b2a",roof2:"#b55d1c",type:"park",sprite:"bld-park",sw:460},
- {id:"test",name:"評測站",sub:"分級測驗",y:225,side:-1,w:330,h:230,wall:"#f3e9f7",roof:"#c9502e",roof2:"#a03e22",type:"gable",sprite:"bld-test",sw:500},
- {id:"yard",name:"曬穀場",sub:"字磚拼拼樂",x:145,y:1425,side:-1,w:340,h:150,wall:"#ffe9a8",roof:"#c99a3f",roof2:"#a87c2a",type:"yard",sprite:"bld-yard",sw:270},
- {id:"street",name:"街道",sub:"連鎖生活任務",x:160,y:725,side:-1,w:300,h:150,wall:"#ffe9a8",roof:"#e07b2a",roof2:"#b55d1c",type:"sign"},
- {id:"alley",name:"巷口",sub:"你家在哪・巷口帶路",x:roadX(2415)+475,y:2305,side:1,w:320,h:170,wall:"#ffe3c2",roof:"#d95f33",roof2:"#b34a26",type:"alley",sprite:"alley-sign",sw:240}
+ {id:"home",name:"家",sub:"互動場景・吃早餐",y:2899,side:-1,w:350,h:235,wall:"#fff1cf",roof:"#d95f33",roof2:"#b34a26",type:"gable",enter:true,sprite:"bld-home",sw:452},
+ {id:"hall",name:"公廳",sub:"戶外教學趣",y:2298,side:1,w:380,h:250,wall:"#f7e8c3",roof:"#d95f33",roof2:"#b34a26",type:"swallow",sprite:"bld-hall",sw:478},
+ {id:"store",name:"雜貨店",sub:"換裝飾找阿明伯",y:1949,side:-1,w:340,h:225,wall:"#ffe9c9",roof:"#d95f33",roof2:"#b34a26",type:"awning",sprite:"bld-store",sw:450},
+ {id:"school",name:"學校",sub:"5 個模組在這裡",y:1502,side:1,w:400,h:290,wall:"#fdf3d8",roof:"#d95f33",roof2:"#b34a26",type:"school",sprite:"bld-school",sw:436},
+ {id:"radio",name:"廣播電台",sub:"廣播・課文朗誦",y:1110,side:-1,w:340,h:240,wall:"#fdf0d2",roof:"#d95f33",roof2:"#b34a26",type:"radio",sprite:"bld-radio",sw:322},
+ {id:"park",name:"公園",sub:"休假日",y:657,side:1,w:360,h:150,wall:"#dff2c8",roof:"#e07b2a",roof2:"#b55d1c",type:"park",sprite:"bld-park",sw:460},
+ {id:"test",name:"評測站",sub:"分級測驗",y:480,side:-1,w:330,h:230,wall:"#f3e9f7",roof:"#c9502e",roof2:"#a03e22",type:"gable",sprite:"bld-test",sw:500},
+ {id:"yard",name:"曬穀場",sub:"字磚拼拼樂",x:150,y:2050,side:-1,w:340,h:150,wall:"#ffe9a8",roof:"#c99a3f",roof2:"#a87c2a",type:"yard",sprite:"bld-yard",sw:270},
+ {id:"street",name:"街道",sub:"連鎖生活任務",x:190,y:1290,side:-1,w:300,h:150,wall:"#ffe9a8",roof:"#e07b2a",roof2:"#b55d1c",type:"sign"},
+ {id:"alley",name:"巷口",sub:"你家在哪・巷口帶路",x:1180,y:3260,side:1,w:320,h:170,wall:"#ffe3c2",roof:"#d95f33",roof2:"#b34a26",type:"alley",sprite:"alley-sign",sw:240}
 ];
 const LOC_MODULES={home:["scene","breakfast"],hall:["outing"],yard:["tiles"],
  school:["listen1","listen2","pinyin","story","internet"],radio:["radio","reading"],
  park:["holiday"],alley:["wherehome","guide"],street:["chain"],test:["leveltest"],store:[]};
 BUILDINGS.forEach(b=>b.modules=LOC_MODULES[b.id]||[]);
-BUILDINGS.forEach(b=>{b.x??=roadX(b.y)+b.side*385+(b.id==="alley"?90:0);b.doorX=b.x-b.side*40;b.doorY=b.y+26});
+BUILDINGS.forEach(b=>{b.x??=roadX(b.y)+b.side*460;b.doorX=b.x-b.side*40;b.doorY=b.y+26});
 const NPCS=[
  {id:"ama",name:"阿婆・秀英",x:0,y:0,home:"home",skin:"#f2c49b",hair:"#cfcfcf",top:"#7a4a9e",pants:"#4a3a5e",bun:true,
   lines:["來了喔。書包放那邊，先坐下吧。"]},
@@ -896,12 +896,10 @@ const NPCS=[
  {id:"xiaoyu",name:"小雨",home:"park",skin:"#f7cfa5",hair:"#3a2a4a",top:"#4aa3df",pants:"#e07b9e",pony:true,
   lines:["你看那邊，燈籠亮起來了喔。","公園這邊可以玩休假日，一起去吧。"]}
 ];
+/* 站位避開建築、招牌和燈籠，彼此留空間 */
+const NPC_SPOTS={ama:[720,2860],ming:[780,2220],qing:[1290,1590],jialing:[920,1200],azhe:[1200,740],xiaoyu:[1350,900]};
 NPCS.forEach(n=>{
-  const b=BUILDINGS.find(v=>v.id===n.home);
-  if(n.id==="ama"){n.x=b.doorX+95;n.y=b.doorY+38}
-  else if(n.id==="azhe"){n.x=b.x-80;n.y=b.y+70}
-  else if(n.id==="xiaoyu"){n.x=b.x+95;n.y=b.y+95}
-  else{n.x=b.doorX-b.side*120;n.y=b.doorY+42}
+  [n.x,n.y]=NPC_SPOTS[n.id];
   n.baseY=n.y;n.phase=Math.random()*6;
 });
 /* 麵包超人繪本風素材：建築表／人物組／吉祥物切圖去背 */
@@ -916,24 +914,21 @@ const NPC_SPRITE={ama:"npc-ama",qing:"npc-qing",jialing:"npc-jialing",ming:"npc-
 const NPC_SPRITE_H={ama:162,qing:146,jialing:176,ming:170,azhe:140,xiaoyu:138};
 /* 吉祥物引導 NPC：巷口火焰蟲、曬穀場山狗太、街道方口獅，灰鳥在公廳往學校那段 */
 const MASCOTS=[
- {id:"firefly",name:"火焰蟲",sprite:"mascot-firefly",home:"alley",x:965,y:2395,h:118,phase:1.2,
+ {id:"firefly",name:"火焰蟲",sprite:"mascot-firefly",home:"alley",x:970,y:3350,h:118,phase:1.2,
   lines:"你來了喔，我在這裡等你啊。沿著石板路往前走，左邊那間紅瓦屋就是家，阿婆在門口等你喔。"},
- {id:"bird",name:"灰鳥",sprite:"mascot-bird",x:roadX(1540)+242,y:1540,h:116,phase:3.4,
+ {id:"bird",name:"灰鳥",sprite:"mascot-bird",x:1150,y:2180,h:116,phase:3.4,
   lines:"課本我都帶來了喔。公廳和學校都在這一段，看到招牌上有紅色驚嘆號的地方，就是下一關在那裡啊。"},
- {id:"skink",name:"山狗太",sprite:"mascot-skink",home:"yard",x:335,y:1550,h:124,phase:2.1,
+ {id:"skink",name:"山狗太",sprite:"mascot-skink",home:"yard",x:400,y:2180,h:124,phase:2.1,
   lines:"來了喔，先喝杯茶、吃顆橘子吧。穀子曬得香香的，要不要來拼字磚啊。"},
- {id:"lion",name:"方口獅",sprite:"mascot-lion",home:"street",x:320,y:800,h:130,phase:4.6,
+ {id:"lion",name:"方口獅",sprite:"mascot-lion",home:"street",x:320,y:1530,h:130,phase:4.6,
   lines:"哈，你也來逛街啊。這條街有好多事要辦，一件一件來，我幫你加油喔。"}
 ];
-const LANTERNS=[];
-for(let i=0;i<16;i++){
-  const y=2560-i*158,side=i%2?1:-1;
-  const setbacks=[315,270,205,285,320,290,235,380,270,310,240,360,290,245,340,300];
-  const x=Math.max(75,Math.min(WORLD.w-75,roadX(y)+side*setbacks[i]));
-  LANTERNS.push({x,y,lit:false,home:i===2});
-}
+/* 由街口往街尾排；第三盞在家旁邊 */
+const LANTERNS=[[455,3580],[960,3580],[535,3170],[1115,2910],[725,2570],[1255,2560],[615,2250],[1420,2980],
+ [815,1440],[1275,1220],[645,1380],[1515,940],[405,930],[1185,520],[205,490],[1185,270]]
+ .map(([x,y],i)=>({x,y,lit:false,home:i===2}));
 
-const player={x:roadX(2450)+32,y:2450,vx:0,vy:0,dir:"right",faceRight:true,moving:false,walkPhase:0,target:null,autoDoor:false};
+const player={x:roadX(3420)+32,y:3420,vx:0,vy:0,dir:"right",faceRight:true,moving:false,walkPhase:0,target:null,autoDoor:false};
 
 
 let joyVec={x:0,y:0};
@@ -1851,8 +1846,8 @@ function renderCollect(body){
   }));
 }
 function renderMap(body){
-  /* 畫布尺寸與世界同比例（1500×2720 的一半），CSS 再等比縮放 */
-  body.innerHTML=`<div class="map-viewport" style="overflow:auto;max-height:66dvh"><canvas id="big-map" width="750" height="1360"></canvas></div>
+  /* 畫布尺寸與世界同比例（1720×3800 的一半），CSS 再等比縮放 */
+  body.innerHTML=`<div class="map-viewport" style="overflow:auto;max-height:66dvh"><canvas id="big-map" width="860" height="1900"></canvas></div>
     <p class="map-note">點建築會直接到門口，並打開那個地點的關卡選單。</p>`;
   const c=$("#big-map");
   const viewport=c.parentElement;
