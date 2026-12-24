@@ -79,9 +79,12 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
 .tool-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 rgba(20,20,20,.85)}
 .tool-btn .badge-dot{position:absolute;top:4px;left:8px;min-width:21px;height:21px;border-radius:99px;
   background:var(--red);color:#fff;border:2px solid var(--ink);font-size:12px;font-weight:900;display:grid;place-items:center;padding:0 4px}
-.keys-hint{position:absolute;left:16px;bottom:calc(16px + var(--safe-b));z-index:48;color:#fff;font-weight:900;
-  font-size:14px;text-shadow:2px 2px 0 rgba(20,20,20,.8);pointer-events:none}
+.keys-hint{position:absolute;left:36px;bottom:calc(36px + var(--safe-b));display:grid;gap:6px;text-align:left;line-height:1.4;z-index:48;color:#fff;font-weight:900;
+  font-size:15px;letter-spacing:.06em;pointer-events:none;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;stroke-linejoin:round}
 @media(pointer:coarse){.keys-hint{display:none}}
+/* 視窗太窄會碰到工具列；對話和選單開著時會跟角色疊在一起 */
+@media(max-width:860px){.keys-hint{display:none}}
+#game:has(#dialogue.show,#loc-menu.show) .keys-hint{visibility:hidden}
 
 #interact-prompt{position:absolute;left:50%;bottom:calc(100px + var(--safe-b));transform:translateX(-50%);
   z-index:51;display:none;align-items:center;gap:11px;background:var(--yellow);border:3.5px solid var(--ink);
@@ -180,6 +183,8 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
 
 /* 收藏冊 */
 .collect-top{display:grid;grid-template-columns:250px 1fr;gap:18px;align-items:start}
+/* 只有 PC 最寬版面：角色卡加寬、燈籠欄收窄 */
+@media(min-width:1200px){.collect-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .char-card{border:4px solid var(--ink);background:linear-gradient(180deg,#aee3f5,#dff5c8);padding:16px 12px 12px;
   text-align:center;box-shadow:5px 5px 0 var(--ink);position:relative;overflow:hidden}
 .char-card.bg-yard{background:linear-gradient(180deg,#ffe9a8,#f7cf7a)}
@@ -249,8 +254,8 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
 #info-tip b{color:var(--red)}
 
 /* 地圖 */
-/* 世界是直式 1860×3800，地圖依原始比例縮放，不拉伸變形 */
-#big-map{width:min(100%,calc(min(66dvh,640px)*1860/3800));height:auto;aspect-ratio:1860/3800;
+/* 世界是直式 2020×3800，地圖依原始比例縮放，不拉伸變形 */
+#big-map{width:min(100%,calc(min(66dvh,640px)*2020/3800));height:auto;aspect-ratio:2020/3800;
   margin:0 auto;border:3.5px solid var(--ink);display:block;background:#a3d65c;cursor:pointer}
 .map-note{color:var(--mut);font-weight:700;margin:11px 0 0;text-align:center}
 
@@ -293,6 +298,13 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
 .set-row b{display:block;font-size:17.5px;line-height:1.35}
 .set-row span{color:var(--mut);font-size:14px;font-weight:700}
 .set-row .spacer{flex:1}
+.vol{-webkit-appearance:none;appearance:none;flex:0 1 230px;min-width:0;height:44px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
+.vol::-webkit-slider-runnable-track{height:16px;border:3px solid var(--ink);background:linear-gradient(90deg,var(--yellow) var(--v),#e9dfc4 var(--v))}
+.vol::-moz-range-track{height:10px;border:3px solid var(--ink);background:linear-gradient(90deg,var(--yellow) var(--v),#e9dfc4 var(--v))}
+.vol::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:34px;margin-top:-12px;background:var(--ink);border:3px solid var(--paper);outline:3px solid var(--ink);transform:skewX(-10deg)}
+.vol::-moz-range-thumb{width:18px;height:28px;border-radius:0;background:var(--ink);border:3px solid var(--paper);outline:3px solid var(--ink);transform:skewX(-10deg)}
+.vol:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.vol-num{width:2.2em;text-align:right;font-weight:900;font-size:17px;flex:none}
 .switch{width:68px;height:38px;border:3px solid var(--ink);background:#e9dfc4;position:relative;flex:none}
 .switch i{position:absolute;left:3px;top:50%;transform:translateY(-50%) skewX(-10deg);width:28px;height:26px;
   background:#fff;border:2.5px solid var(--ink);transition:left .16s}
@@ -427,18 +439,20 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
 </style>
 <style>
 .portrait-bust{
-  position:absolute;z-index:2;left:-40px;bottom:0;
-  width:174px;height:210px;overflow:hidden;pointer-events:none;
+  /* --k 放大倍數、--crop 裁切框寬高比；吉祥物由 BUST_CROP 指定，往左長出去，不壓到文字 */
+  --bw:174px;--bl:-40px;--ba:174/210;
+  position:absolute;z-index:2;left:calc(var(--bl) - var(--bw)*(var(--k,1) - 1));bottom:0;
+  width:calc(var(--bw)*var(--k,1));aspect-ratio:var(--crop,var(--ba));overflow:hidden;pointer-events:none;
 }
 .portrait-bust.dlg-bust{display:none}
 #dialogue.has-portrait .dlg-bust{display:block}
 .portrait-bust img{
   display:block;position:static;width:100%;height:auto;
   max-width:none;max-height:none;object-fit:initial;
-  transform:scaleX(-1);filter:none;
+  transform:scaleX(var(--flip,-1));filter:none;
 }
 @media(max-width:760px){
-  .portrait-bust{left:-9px;width:84px;height:105px}
+  .portrait-bust{--bw:84px;--bl:-9px;--ba:84/105}
 }
 </style>
 </head>
@@ -477,7 +491,7 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
     <button class="tk-go slant-sm" id="tk-go">帶我去家</button>
   </div>
 
-  <div class="keys-hint">WASD／方向鍵移動　F 互動　點地面也可以走</div>
+  <div class="keys-hint"><span>WASD／方向鍵移動</span><span>F 互動</span><span>點地面也可以走</span></div>
   <div id="interact-prompt"><span class="key-cap">F</span><span id="prompt-text">進家吃早餐</span></div>
   <div id="joystick"><div id="joy-knob"></div></div>
   <button id="touch-act">互動</button>
@@ -532,9 +546,9 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
 .scene-art .sa-ground{position:absolute;left:-6%;right:-6%;bottom:-16%;height:44%;border-radius:50%;
   background:radial-gradient(ellipse at 50% 30%,#b9e07a,#93cc52 72%)}
 .scene-art img{position:absolute;pointer-events:none;filter:drop-shadow(0 8px 7px rgba(96,58,24,.25))}
-.scene-art .sa-main{left:50%;bottom:2.5%;height:90%;max-width:84%;object-fit:contain;transform:translateX(-50%)}
-.scene-art .sa-tree{left:1.5%;bottom:2%;height:56%}
-.scene-art .sa-lantern{right:2.5%;bottom:2%;height:60%}
+.scene-art .sa-main{left:50%;bottom:9%;height:80%;max-width:86%;object-fit:contain;object-position:50% 100%;transform:translateX(-50%)}
+.scene-art .sa-tree{left:1.5%;bottom:22%;height:52%;max-width:40%;object-fit:contain;object-position:0 100%}
+.scene-art .sa-lantern{right:4%;bottom:4%;height:20%;max-width:15%;object-fit:contain;object-position:100% 100%}
 .scene-art .sa-where{position:absolute;right:16px;top:14px;background:#fff8e6;color:#5b3a1a;
   border:3px solid #8a5a2b;border-radius:99px;padding:3px 20px;font-weight:900;font-size:19px}
 .bubble{position:absolute;left:10.5%;top:13%;width:30%;min-height:17%;display:grid;place-items:center;text-align:center;
@@ -726,6 +740,10 @@ const NPC_LINES={
  ming:{name:"阿明伯",greet:"來了啊，燈籠存多少了呢。",good:"好啊，這個就換給你吧。",bad:"燈籠還不夠喔，再去玩一關吧。",done:"換好了喔，回去慢慢玩吧。"},
  azhe:{name:"阿哲",greet:"欸，你也來了啊，一起玩吧。",good:"哇，你講得比我還順欸。",bad:"沒事啦，我陪你再講一次啊。",done:"玩完了喔，燈籠亮了，下次再一起來吧。"},
  xiaoyu:{name:"小雨",greet:"你看那邊，燈籠亮起來了喔。",good:"對啊對啊，就是那個意思。",bad:"想一下喔，剛剛示範怎麼講的啊。",done:"完成了喔，整條街又亮一點了啊。"},
+ firefly:{name:"火焰蟲",greet:"你來了喔，我在巷口等你啊。",good:"對喔，我聽懂了，亮一下給你看。",bad:"沒關係啊，我們再試一次吧。",done:"完成了喔，巷口又更亮了，路上小心啊。"},
+ bird:{name:"阿啾箭",greet:"課本我帶來了喔，我們去公廳前面看看吧。",good:"答對了喔，你記得很清楚啊。",bad:"再想一下喔，慢慢來就好。",done:"這一課學完了喔，燈籠也亮起來了啊。"},
+ skink:{name:"山狗太",greet:"來了喔，穀子曬得香香的，來拼字磚吧。",good:"拼對了啊，真厲害喔。",bad:"差一點點喔，再拼一次吧。",done:"字磚都拼好了喔，燈籠亮起來了啊。"},
+ lion:{name:"方口獅",greet:"哈，你也來逛街啊，事情一件一件來吧。",good:"好啊，這件事辦好了喔。",bad:"不要急喔，再講一次看看吧。",done:"事情都辦完了喔，整條街又亮一點了啊。"},
  system:{name:"系統提示",greet:"分級測驗開始，照自己的速度答就好。",good:"答對了，下一題。",bad:"這題先記下來，繼續下一題吧。",done:"測驗完成，燈籠亮起來了。"}
 };
 /* 名牌只放名字：「阿婆・秀英」顯示「秀英」 */
@@ -737,7 +755,7 @@ const MODULE_DEFS=[
   qs:[sp("打招呼","阿婆在門口等你，先跟她打聲招呼吧。"),sp("介紹自己","跟阿婆說說你是誰、幾年級吧。"),sp("說謝謝","阿婆拿點心給你，跟她說謝謝吧。"),sp("說再見","要回家了，跟阿婆說再見吧。")]},
  {id:"breakfast",name:"我要吃早餐",group:"基礎學習",loc:"home",where:"家",stage:1,grade:"1 年級",npc:"ama",mode:"speak",word:"飯",food:true,
   qs:[{food:"飯",note:"早餐桌上的一碗飯"},{food:"粥",note:"熱熱的一碗粥"},{food:"蛋",note:"煎得香香的蛋"},{food:"牛奶",note:"一杯牛奶"},{food:"麵包",note:"鬆鬆軟軟的麵包"}]},
- {id:"outing",name:"戶外教學趣",group:"基礎學習",loc:"hall",where:"公廳",stage:2,grade:"2–3 年級",npc:"ama",mode:"choice",word:"稻田",sky:"#aee3f5",ground:"#8fd45e",prop:"公廳前禾埕",
+ {id:"outing",name:"戶外教學趣",group:"基礎學習",loc:"hall",where:"公廳",stage:2,grade:"2–3 年級",npc:"bird",mode:"choice",word:"稻田",sky:"#aee3f5",ground:"#8fd45e",prop:"公廳前禾埕",
   qs:[ch("戶外教學","老師指著一大片綠綠的田，這是什麼呢？",["池塘","稻田","曬穀場","巷口"],1),
       ch("戶外教學","水面上映著天空、還有鴨子在游，這是什麼呢？",["大榕樹","禾埕","池塘","公廳"],2),
       ch("戶外教學","樹下好涼快，大家在這裡休息，這是什麼樹呢？",["大榕樹","香蕉樹","竹子","檳榔樹"],0),
@@ -747,7 +765,7 @@ const MODULE_DEFS=[
       ch("聽音辨字","聽示範音，選出你聽到的詞吧。（題目示意）",["小狗","小貓","小鳥","小魚"],2),
       ch("聽音辨字","聽示範音，選出你聽到的詞吧。（題目示意）",["蘋果","香蕉","西瓜","葡萄"],0),
       ch("聽音辨字","聽示範音，選出你聽到的詞吧。（題目示意）",["鉛筆","書包","課本","尺"],1)]},
- {id:"tiles",name:"字磚拼拼樂",group:"基礎學習",loc:"yard",where:"曬穀場",stage:2,grade:"3–4 年級",npc:"qing",mode:"choice",word:"客庄",sky:"#ffe9a8",ground:"#f2cf6b",prop:"曬穀場",
+ {id:"tiles",name:"字磚拼拼樂",group:"基礎學習",loc:"yard",where:"曬穀場",stage:2,grade:"3–4 年級",npc:"skink",mode:"choice",word:"客庄",sky:"#ffe9a8",ground:"#f2cf6b",prop:"曬穀場",
   qs:[ch("字磚拼拼樂","把字磚排好，哪一個是「客庄」呢？",["庄—客","客—庄","客—村","庄—村"],1),
       ch("字磚拼拼樂","把字磚排好，哪一個是「燈籠」呢？",["籠—燈","燈—火","燈—籠","火—籠"],2),
       ch("字磚拼拼樂","把字磚排好，哪一個是「學校」呢？",["校—學","學—校","學—生","校—園"],1),
@@ -766,18 +784,18 @@ const MODULE_DEFS=[
   qs:[sp("廣播開場","對著麥克風，先跟聽眾打招呼吧。"),sp("天氣提醒","提醒大家今天天氣怎麼樣吧。"),sp("活動消息","跟大家說週末有什麼活動吧。"),sp("廣播結尾","節目要結束了，跟聽眾說再見吧。")]},
  {id:"story",name:"繪本朗讀",group:"課堂互動測驗",loc:"school",where:"學校",stage:3,grade:"4–6 年級",npc:"qing",mode:"speak",word:"繪本",sky:"#dff3fb",ground:"#f7ecd2",prop:"教室閱讀角",
   qs:[sp("繪本第 1 頁","照著繪本這一頁，慢慢唸出來吧。"),sp("繪本第 2 頁","翻到下一頁，繼續唸吧。"),sp("繪本第 3 頁","主角遇到朋友了，把這段唸出來吧。"),sp("繪本最後一頁","故事結束了，把最後一句唸完吧。")]},
- {id:"wherehome",name:"你家在哪",group:"情境應用",loc:"alley",where:"巷口",stage:4,grade:"國小高年級",npc:"xiaoyu",mode:"speak",word:"巷口",sky:"#ffe3c2",ground:"#e8dcc0",prop:"巷口",
-  qs:[sp("你家在哪","小雨問你家在哪，講給她聽吧。"),sp("家附近有什麼","說說你家附近有什麼地方吧。"),sp("怎麼走回家","從巷口怎麼走回你家，講講看吧。"),sp("邀朋友來玩","邀小雨週末來你家玩吧。")]},
+ {id:"wherehome",name:"你家在哪",group:"情境應用",loc:"alley",where:"巷口",stage:4,grade:"國小高年級",npc:"firefly",mode:"speak",word:"巷口",sky:"#ffe3c2",ground:"#e8dcc0",prop:"巷口",
+  qs:[sp("你家在哪","火焰蟲問你家在哪，講給牠聽吧。"),sp("家附近有什麼","說說你家附近有什麼地方吧。"),sp("怎麼走回家","從巷口怎麼走回你家，講講看吧。"),sp("邀朋友來玩","邀火焰蟲週末來你家玩吧。")]},
  {id:"holiday",name:"休假日",group:"情境應用",loc:"park",where:"公園",stage:4,grade:"國中",npc:"azhe",mode:"speak",word:"公園",sky:"#aee3f5",ground:"#5cb84a",prop:"公園涼亭",
   qs:[sp("休假日","阿哲問你休假日都做什麼，講講看吧。"),sp("最喜歡的地方","說說休假最喜歡去哪裡吧。"),sp("跟誰一起去","說說你都跟誰一起出去玩吧。"),sp("下次的計畫","下次休假想做什麼，講給阿哲聽吧。")]},
- {id:"chain",name:"連鎖生活任務",group:"情境應用",loc:"street",where:"街道",stage:4,grade:"國中",npc:"xiaoyu",mode:"speak",word:"街道",sky:"#ffe9a8",ground:"#e8dcc0",prop:"石板街道",
-  qs:[sp("任務 1／4","先去雜貨店，跟阿明伯說你要買什麼吧。"),sp("任務 2／4","再到公廳，跟阿婆說一聲你來了。"),sp("任務 3／4","接著去公園，找阿哲說句話吧。"),sp("任務 4／4","最後回到家門口，跟阿婆說你回來了。")]},
+ {id:"chain",name:"連鎖生活任務",group:"情境應用",loc:"street",where:"街道",stage:4,grade:"國中",npc:"lion",mode:"speak",word:"街道",sky:"#ffe9a8",ground:"#e8dcc0",prop:"石板街道",
+  qs:[sp("任務 1／4","先去雜貨店，跟阿明伯說你要買什麼吧。"),sp("任務 2／4","再到公廳，跟阿啾箭說一聲你來了。"),sp("任務 3／4","接著去公園，找阿哲說句話吧。"),sp("任務 4／4","最後回到家門口，跟阿婆說你回來了。")]},
  {id:"internet",name:"網路世界",group:"課堂互動測驗",loc:"school",where:"學校",stage:4,grade:"國中",npc:"qing",mode:"choice",word:"網路",sky:"#dff3fb",ground:"#f7ecd2",prop:"電腦教室",
   qs:[ch("網路世界","在網路上留言，怎麼做比較好呢？",["罵人沒關係","有禮貌地留言","亂貼別人的照片","用假名字騙人"],1),
       ch("網路世界","哪些資料不可以公開在網路上呢？",["喜歡的顏色","家裡住址","喜歡的食物","興趣"],1),
       ch("網路世界","查資料查到奇怪的網站，應該怎麼辦呢？",["馬上下載東西","先問老師或大人","把密碼打進去","傳給所有同學"],1),
       ch("網路世界","同學傳了不舒服的訊息給你，怎麼做呢？",["跟著一起傳","自己忍著不說","告訴老師或家人","回罵回去"],2)]},
- {id:"guide",name:"巷口帶路",group:"課堂互動測驗",loc:"alley",where:"巷口",stage:4,grade:"國中",npc:"azhe",mode:"choice",word:"帶路",sky:"#ffe3c2",ground:"#e8dcc0",prop:"巷口路標",
+ {id:"guide",name:"巷口帶路",group:"課堂互動測驗",loc:"alley",where:"巷口",stage:4,grade:"國中",npc:"firefly",mode:"choice",word:"帶路",sky:"#ffe3c2",ground:"#e8dcc0",prop:"巷口路標",
   qs:[ch("巷口帶路","從巷口去學校，要先怎麼走呢？",["往左轉","往右轉","往回走","原地不動"],0),
       ch("巷口帶路","走到大榕樹旁邊，接下來呢？",["跳過去","直直往前走","往右轉","爬上樹"],2),
       ch("巷口帶路","看到池塘以後，學校在哪裡呢？",["池塘裡面","過了池塘就到","要游過去","在山上"],1),
@@ -793,7 +811,8 @@ const MODULE_DEFS=[
 ];
 const DEF=id=>MODULE_DEFS.find(m=>m.id===id);
 const REC_ORDER=["scene","breakfast","outing","listen1","tiles","listen2","pinyin","radio","story","wherehome","holiday","chain","internet","guide","reading","leveltest"];
-const LOC_NPC={home:"ama",hall:"ama",yard:"qing",school:"qing",radio:"jialing",park:"azhe",alley:"azhe",street:"xiaoyu",test:"system",store:"ming"};
+/* 每個地點由站在旁邊的角色說話（選單左下角、關卡回饋、結尾台詞） */
+const LOC_NPC={home:"ama",hall:"bird",yard:"skink",school:"qing",radio:"jialing",park:"azhe",alley:"firefly",street:"lion",test:"system",store:"ming"};
 const TOTAL_LIT=MODULE_DEFS.length; /* 清單實際 16 個模組，燈籠總數與模組數同步 */
 const SHOP=[
  {id:"cap",name:"紅色小帽",kind:"小裝飾",price:20,desc:"戴在角色卡上，走到哪都看得到喔。"},
@@ -814,21 +833,69 @@ const LV_STEPS=[0,60,150,300,500,800];
 const state={
   lit:0,bank:0,xp:0,plays:0,done:new Set(),spoken:new Set(),wordCards:new Set(),
   owned:new Set(),equipped:{cap:false,charm:false,bg:"",gold:false,fest:false},
-  night:false,sound:false,inModule:false,panelOpen:false,talking:false,menuOpen:false
+  night:false,inModule:false,panelOpen:false,talking:false,menuOpen:false
 };
 
-/* ===== 音效（小聲的介面音） ===== */
-let AC=null;
-function beep(freq,dur,type,vol){
-  if(!state.sound)return;
+/* ===== 聲音：音效與背景音樂各自的音量（0–100），自動存在 localStorage ===== */
+const AUDIO_KEY="hakka-phaser-audio";
+const audio={sfx:50,bgm:40};
+try{
+  const saved=JSON.parse(localStorage.getItem(AUDIO_KEY)||"{}");
+  ["sfx","bgm"].forEach(k=>{if(Number.isFinite(saved[k]))audio[k]=Math.min(100,Math.max(0,saved[k]))});
+}catch{}
+let AC=null,sfxGain=null,bgmGain=null,bgmLoading=false,audioSaveFailed=false;
+/* 瀏覽器要等使用者點過畫面才准出聲 */
+function audioCtx(){
+  if(!AC){
+    AC=new (window.AudioContext||window.webkitAudioContext)();
+    sfxGain=AC.createGain();sfxGain.gain.value=audio.sfx/50;sfxGain.connect(AC.destination);
+    bgmGain=AC.createGain();bgmGain.gain.value=0;bgmGain.connect(AC.destination);
+  }
+  if(AC.state==="suspended"&&!document.hidden)AC.resume();
+  return AC;
+}
+/* 關卡裡音樂變小聲，聽示範和錄音時靜音，不干擾口說 */
+let bgmMute=false;
+function applyVolume(){
+  if(!AC)return;
+  const now=AC.currentTime,duck=bgmMute?0:state.inModule?.35:1;
+  sfxGain.gain.setTargetAtTime(audio.sfx/50,now,.02);
+  bgmGain.gain.setTargetAtTime((audio.bgm/100)**1.6*duck,now,bgmMute?.03:.25);
+}
+function muteBgm(on){bgmMute=on;applyVolume()}
+async function startBgm(){
+  if(bgmLoading||!audio.bgm)return;
+  bgmLoading=true;
   try{
-    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
-    if(AC.state==="suspended")AC.resume();
+    const ac=audioCtx();
+    const res=await fetch("assets/audio/bgm-street.mp3");
+    if(!res.ok)throw new Error("bgm "+res.status);
+    const src=ac.createBufferSource();
+    src.buffer=await ac.decodeAudioData(await res.arrayBuffer());
+    /* 檔案頭尾各多留 0.2 秒重疊，只循環中間 32 小節，接點聽不出來 */
+    src.loop=true;src.loopStart=.2;src.loopEnd=.2+32*4*60/104;
+    src.connect(bgmGain);src.start(0,.2);applyVolume();
+  }catch(e){bgmLoading=false;console.warn("背景音樂載入失敗",e)}
+}
+function setVolume(kind,value){
+  audio[kind]=value;
+  try{localStorage.setItem(AUDIO_KEY,JSON.stringify(audio))}
+  catch{if(!audioSaveFailed){audioSaveFailed=true;toast("這個瀏覽器無法儲存音量設定。")}}
+  try{audioCtx();applyVolume();if(kind==="bgm")startBgm()}catch{}
+}
+["pointerup","keydown"].forEach(t=>window.addEventListener(t,()=>{
+  try{audioCtx();startBgm()}catch{}
+},true));
+document.addEventListener("visibilitychange",()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
+function beep(freq,dur,type,vol){
+  if(!audio.sfx)return;
+  try{
+    audioCtx();
     const o=AC.createOscillator(),g=AC.createGain();
     o.type=type||"triangle";o.frequency.value=freq;
     g.gain.setValueAtTime(vol||.06,AC.currentTime);
     g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(dur||.12));
-    o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(dur||.12));
+    o.connect(g).connect(sfxGain);o.start();o.stop(AC.currentTime+(dur||.12));
   }catch(e){}
 }
 const sClick=()=>beep(660,.07,"triangle",.045);
@@ -862,28 +929,71 @@ function refreshHUD(bump){
     $("#tk-go").textContent="去家門口看看";
   }
   const badge=$("#quest-badge");if(badge)badge.style.display=nxt?"":"none";
+  saveProgress();
 }
 
+/* ===== 進度自動存檔（localStorage）：refreshHUD 每次更新就存 ===== */
+const PROGRESS_KEY="hakka-phaser-progress";
+let progressReady=false,progressSaveFailed=false; /* 讀完舊紀錄才開始存，避免空進度蓋掉 */
+function saveProgress(){
+  if(!progressReady)return;
+  try{
+    localStorage.setItem(PROGRESS_KEY,JSON.stringify({
+      v:1,bank:state.bank,xp:state.xp,plays:state.plays,night:state.night,
+      done:[...state.done],spoken:[...state.spoken],wordCards:[...state.wordCards],
+      owned:[...state.owned],equipped:state.equipped,
+      lanterns:LANTERNS.flatMap((l,i)=>l.lit?[i]:[]),found:[...treasures.found]
+    }));
+  }catch{if(!progressSaveFailed){progressSaveFailed=true;toast("這個瀏覽器無法儲存進度，關掉後會重來喔。")}}
+}
+function loadProgress(){
+  let d=null;
+  try{d=JSON.parse(localStorage.getItem(PROGRESS_KEY))}catch{}
+  if(d&&typeof d==="object"){
+    const num=v=>Number.isFinite(v)&&v>0?Math.floor(v):0;
+    const list=v=>Array.isArray(v)?v:[];
+    const modules=v=>new Set(list(v).filter(DEF));
+    state.bank=num(d.bank);state.xp=num(d.xp);state.plays=num(d.plays);state.night=!!d.night;
+    state.done=modules(d.done);state.spoken=modules(d.spoken);state.wordCards=modules(d.wordCards);
+    state.owned=new Set(list(d.owned).filter(id=>SHOP.some(it=>it.id===id)));
+    state.equipped={cap:false,charm:false,bg:"",gold:false,fest:false,...d.equipped};
+    state.lit=Math.min(TOTAL_LIT,state.done.size);
+    const lit=new Set(list(d.lanterns));
+    LANTERNS.forEach((l,i)=>l.lit=lit.has(i));
+    treasures.found=new Map(list(d.found).filter(f=>Array.isArray(f)&&f.length===2));
+  }
+  progressReady=true;
+  refreshHUD();
+}
+/* 同時開兩個分頁時跟著最新進度，舊分頁才不會蓋掉新紀錄 */
+window.addEventListener("storage",e=>{if(e.key===PROGRESS_KEY&&e.newValue&&e.newValue!==e.oldValue){progressReady=false;loadProgress()}});
+
 /* ===== 街道世界（Canvas） ===== */
-const WORLD={w:1860,h:3800};
+const WORLD={w:2020,h:3800};
 const roadX=y=>860+255*Math.sin(y/894);
 const BUILDINGS=[
- {id:"home",name:"家",sub:"互動場景・吃早餐",y:2899,side:-1,w:350,h:235,wall:"#fff1cf",roof:"#d95f33",roof2:"#b34a26",type:"gable",enter:true,sprite:"bld-home",sw:452},
- {id:"hall",name:"公廳",sub:"戶外教學趣",y:2298,side:1,w:380,h:250,wall:"#f7e8c3",roof:"#d95f33",roof2:"#b34a26",type:"swallow",sprite:"bld-hall",sw:478},
- {id:"store",name:"雜貨店",sub:"換裝飾找阿明伯",y:1949,side:-1,w:340,h:225,wall:"#ffe9c9",roof:"#d95f33",roof2:"#b34a26",type:"awning",sprite:"bld-store",sw:450},
- {id:"school",name:"學校",sub:"5 個模組在這裡",y:1502,side:1,w:400,h:290,wall:"#fdf3d8",roof:"#d95f33",roof2:"#b34a26",type:"school",sprite:"bld-school",sw:436},
- {id:"radio",name:"廣播電台",sub:"廣播・課文朗誦",y:1110,side:-1,w:340,h:240,wall:"#fdf0d2",roof:"#d95f33",roof2:"#b34a26",type:"radio",sprite:"bld-radio",sw:322},
- {id:"park",name:"公園",sub:"休假日",y:657,side:1,w:360,h:150,wall:"#dff2c8",roof:"#e07b2a",roof2:"#b55d1c",type:"park",sprite:"bld-park",sw:460},
- {id:"test",name:"評測站",sub:"分級測驗",y:480,side:-1,w:330,h:230,wall:"#f3e9f7",roof:"#c9502e",roof2:"#a03e22",type:"gable",sprite:"bld-test",sw:500},
- {id:"yard",name:"曬穀場",sub:"字磚拼拼樂",x:150,y:2050,side:-1,w:340,h:150,wall:"#ffe9a8",roof:"#c99a3f",roof2:"#a87c2a",type:"yard",sprite:"bld-yard",sw:270},
- {id:"street",name:"街道",sub:"連鎖生活任務",x:190,y:1290,side:-1,w:300,h:150,wall:"#ffe9a8",roof:"#e07b2a",roof2:"#b55d1c",type:"sign"},
+ {id:"home",name:"家",sub:"互動場景・吃早餐",y:2899,side:-1,w:350,h:235,wall:"#fff1cf",roof:"#d95f33",roof2:"#b34a26",type:"gable",enter:true,sprite:"bld-home",sw:447,door:.68},
+ {id:"hall",name:"公廳",sub:"戶外教學趣",y:2298,side:1,w:380,h:250,wall:"#f7e8c3",roof:"#d95f33",roof2:"#b34a26",type:"swallow",sprite:"bld-hall",sw:760,gap:45,door:.44},
+ {id:"store",name:"雜貨店",sub:"換裝飾找阿明伯",y:1949,side:-1,w:340,h:225,wall:"#ffe9c9",roof:"#d95f33",roof2:"#b34a26",type:"awning",sprite:"bld-store",sw:540,door:.66,sign:[.5,.02]},
+ {id:"school",name:"學校",sub:"5 個模組在這裡",y:1502,side:1,w:400,h:290,wall:"#fdf3d8",roof:"#d95f33",roof2:"#b34a26",type:"school",sprite:"bld-school",sw:680,door:.33,sign:[.42,.08]},
+ {id:"radio",name:"廣播電台",sub:"廣播・課文朗誦",y:1110,side:-1,w:340,h:240,wall:"#fdf0d2",roof:"#d95f33",roof2:"#b34a26",type:"radio",sprite:"bld-radio",sw:580,door:.72,sign:[.63,.27]},
+ {id:"park",name:"公園",sub:"休假日",y:657,side:1,w:360,h:150,wall:"#dff2c8",roof:"#e07b2a",roof2:"#b55d1c",type:"park",sprite:"bld-park",sw:540,door:.35,sign:[.46,.13]},
+ {id:"test",name:"評測站",sub:"分級測驗",y:480,side:-1,w:330,h:230,wall:"#f3e9f7",roof:"#c9502e",roof2:"#a03e22",type:"gable",sprite:"bld-test",sw:570,door:.68},
+ {id:"yard",name:"曬穀場",sub:"字磚拼拼樂",x:150,y:2050,side:-1,w:340,h:150,wall:"#ffe9a8",roof:"#c99a3f",roof2:"#a87c2a",type:"yard",sprite:"bld-yard",sw:261},
+ {id:"street",name:"街道",sub:"連鎖生活任務",x:190,y:1360,side:-1,w:300,h:150,wall:"#ffe9a8",roof:"#e07b2a",roof2:"#b55d1c",type:"sign",sprite:"bld-street",sw:360},
  {id:"alley",name:"巷口",sub:"你家在哪・巷口帶路",x:1180,y:3260,side:1,w:320,h:170,wall:"#ffe3c2",roof:"#d95f33",roof2:"#b34a26",type:"alley",sprite:"alley-sign",sw:240}
 ];
 const LOC_MODULES={home:["scene","breakfast"],hall:["outing"],yard:["tiles"],
  school:["listen1","listen2","pinyin","story","internet"],radio:["radio","reading"],
  park:["holiday"],alley:["wherehome","guide"],street:["chain"],test:["leveltest"],store:[]};
 BUILDINGS.forEach(b=>b.modules=LOC_MODULES[b.id]||[]);
-BUILDINGS.forEach(b=>{b.x??=roadX(b.y)+b.side*460;b.doorX=b.x-b.side*40;b.doorY=b.y+26});
+/* 建築靠路的那一側離石磚路中心都是 180，門口朝路；doorX 對準圖上的門 */
+BUILDINGS.forEach(b=>{
+  b.x??=roadX(b.y)+b.side*(180+(b.gap||0)+b.sw/2)-26;
+  b.doorX=b.door?b.x+26+b.sw*(b.door-.5):b.x-b.side*40;
+  b.doorY=b.y+26;
+});
+/* chat:true 的人物只聊天，不帶進關卡 */
 const NPCS=[
  {id:"ama",name:"阿婆・秀英",x:0,y:0,home:"home",skin:"#f2c49b",hair:"#cfcfcf",top:"#7a4a9e",pants:"#4a3a5e",bun:true,
   lines:["來了喔。書包放那邊，先坐下吧。"]},
@@ -895,42 +1005,45 @@ const NPCS=[
   lines:["準備好了嗎，我們開始錄喔。","廣播和課文朗誦都在這裡，選一個開始錄吧。"]},
  {id:"azhe",name:"阿哲",home:"park",skin:"#e8b184",hair:"#2b2b2b",top:"#2b9e5f",pants:"#7a4a22",
   lines:["欸，你也來了啊，一起玩吧。"]},
- {id:"xiaoyu",name:"小雨",home:"park",skin:"#f7cfa5",hair:"#3a2a4a",top:"#4aa3df",pants:"#e07b9e",pony:true,
-  lines:["你看那邊，燈籠亮起來了喔。","公園這邊可以玩休假日，一起去吧。"]}
+ {id:"xiaoyu",name:"小雨",home:"park",chat:true,skin:"#f7cfa5",hair:"#3a2a4a",top:"#4aa3df",pants:"#e07b9e",pony:true,
+  lines:["你看那邊，燈籠亮起來了喔。","我在這裡吹吹風，等一下再去找你玩啊。"]}
 ];
 NPCS.forEach(n=>{
   const b=BUILDINGS.find(v=>v.id===n.home);
-  if(n.id==="ama"){n.x=b.doorX+95;n.y=b.doorY+38}
-  else if(n.id==="azhe"){n.x=b.x-80;n.y=b.y+70}
-  else if(n.id==="xiaoyu"){n.x=b.x+95;n.y=b.y+95}
-  else{n.x=b.doorX-b.side*120;n.y=b.doorY+42}
+  /* 站在門口旁邊，不擋門：[圖寬比例, 離建築底線] */
+  const [fx,dy]={ama:[.76,64],ming:[.93,60],qing:[.1,62],jialing:[.95,60],azhe:[.2,70],xiaoyu:[.78,78]}[n.id];
+  n.x=b.x+26+b.sw*(fx-.5);n.y=b.y+dy;
   n.baseY=n.y;n.phase=Math.random()*6;
 });
 /* 麵包超人繪本風素材：建築表／人物組／吉祥物切圖去背 */
 const SPRITES={};
-const validPreviewSprites = new Set(['bld-home', 'bld-hall', 'bld-school', 'bld-radio', 'bld-store', 'bld-park', 'bld-alley', 'bld-test', 'deco-tree', 'deco-lantern', 'bld-yard', 'npc-xiaoke', 'npc-ama', 'npc-qing', 'npc-ming', 'npc-jialing', 'npc-azhe', 'npc-xiaoyu', 'mascot-firefly', 'mascot-bird', 'mascot-skink', 'mascot-lion']);
-["bld-home","bld-hall","bld-school","bld-radio","bld-store","bld-park","bld-test","bld-yard","bld-alley","deco-tree","deco-lantern","npc-ama","npc-qing","npc-jialing","npc-ming","npc-azhe","npc-xiaoyu","npc-xiaoke","mascot-firefly","mascot-bird","mascot-skink","mascot-lion"]
+const validPreviewSprites = new Set(['bld-home', 'bld-hall', 'bld-school', 'bld-radio', 'bld-store', 'bld-park', 'bld-alley', 'bld-test', 'bld-street', 'deco-tree', 'deco-groundlamp', 'deco-groundlamp-off', 'bld-yard', 'npc-xiaoke', 'npc-ama', 'npc-qing', 'npc-ming', 'npc-jialing', 'npc-azhe', 'npc-xiaoyu', 'mascot-firefly', 'mascot-bird', 'mascot-skink', 'mascot-lion']);
+["bld-home","bld-hall","bld-school","bld-radio","bld-store","bld-park","bld-test","bld-yard","bld-alley","bld-street","deco-tree","deco-groundlamp","deco-groundlamp-off","npc-ama","npc-qing","npc-jialing","npc-ming","npc-azhe","npc-xiaoyu","npc-xiaoke","mascot-firefly","mascot-bird","mascot-skink","mascot-lion"]
  .filter(n=>validPreviewSprites.has(n)).forEach(n=>{const im=new Image();im.src="assets/template-preview/"+n+(n==="npc-ming"?"-storybook.png":(["npc-xiaoke","npc-ama","npc-qing","npc-jialing"].includes(n)?"-clean.webp":".webp"));SPRITES[n]=im});
 function npcPortraitUrl(sprite) {
   return "assets/template-preview/"+sprite+(sprite==="npc-ming"?"-storybook.png":(["npc-xiaoke","npc-ama","npc-qing","npc-jialing"].includes(sprite)?"-clean.webp":".webp"));
 }
-const NPC_SPRITE={ama:"npc-ama",qing:"npc-qing",jialing:"npc-jialing",ming:"npc-ming",azhe:"npc-azhe",xiaoyu:"npc-xiaoyu"};
-const NPC_SPRITE_H={ama:162,qing:146,jialing:176,ming:170,azhe:140,xiaoyu:138};
+const NPC_SPRITE={ama:"npc-ama",qing:"npc-qing",jialing:"npc-jialing",ming:"npc-ming",azhe:"npc-azhe",xiaoyu:"npc-xiaoyu",
+ firefly:"mascot-firefly",bird:"mascot-bird",skink:"mascot-skink",lion:"mascot-lion"};
+/* 吉祥物身形矮，左下角只露上半身：[放大倍數, 裁切框寬高比, 翻轉]
+   對話框裡臉一律朝右：原圖多半朝左要翻轉（預設 -1），阿啾箭、方口獅原圖就朝右，填 1 不翻 */
+const BUST_CROP={"mascot-firefly":[.9,.86],"mascot-bird":[1.1,1.04,1],"mascot-skink":[1.45,1.52],"mascot-lion":[1.35,1.26,1]};
+const bustStyle=sprite=>{const c=BUST_CROP[sprite];return c?`--k:${c[0]};--crop:${c[1]};--flip:${c[2]||-1}`:""};
+const NPC_SPRITE_H={ama:142,qing:128,jialing:154,ming:150,azhe:123,xiaoyu:121};
 /* 吉祥物引導 NPC：巷口火焰蟲、曬穀場山狗太、街道方口獅，阿啾箭在公廳往學校那段 */
 const MASCOTS=[
- {id:"firefly",name:"火焰蟲",sprite:"mascot-firefly",home:"alley",x:1070,y:3350,h:118,phase:1.2,
+ {id:"firefly",name:"火焰蟲",sprite:"mascot-firefly",home:"alley",x:1070,y:3350,h:104,phase:1.2,
   lines:"你來了喔，我在這裡等你啊。沿著石板路往前走，左邊那間紅瓦屋就是家，阿婆在門口等你喔。"},
- {id:"bird",name:"阿啾箭",sprite:"mascot-bird",x:1150,y:2180,h:116,phase:3.4,
+ {id:"bird",name:"阿啾箭",sprite:"mascot-bird",home:"hall",x:1300,y:1740,h:102,phase:3.4,
   lines:"課本我都帶來了喔。公廳和學校都在這一段，看到招牌上有紅色驚嘆號的地方，就是下一關在那裡啊。"},
- {id:"skink",name:"山狗太",sprite:"mascot-skink",home:"yard",x:340,y:2175,h:124,phase:2.1,
+ {id:"skink",name:"山狗太",sprite:"mascot-skink",home:"yard",x:340,y:2175,h:109,phase:2.1,
   lines:"來了喔，先喝杯茶、吃顆橘子吧。穀子曬得香香的，要不要來拼字磚啊。"},
- {id:"lion",name:"方口獅",sprite:"mascot-lion",home:"street",x:215,y:1385,h:130,phase:4.6,
+ {id:"lion",name:"方口獅",sprite:"mascot-lion",home:"street",x:216,y:1455,h:114,phase:4.6,
   lines:"哈，你也來逛街啊。這條街有好多事要辦，一件一件來，我幫你加油喔。"}
 ];
-/* 由街口往街尾排；第三盞在家旁邊 */
-const LANTERNS=[[455,3580],[960,3580],[535,3210],[1115,2910],[725,2570],[1255,2560],[615,2250],[1420,2980],
- [815,1440],[1275,1220],[645,1380],[1275,970],[405,930],[1185,520],[205,490],[1185,270]]
- .map(([x,y],i)=>({x,y,lit:false,home:i===2}));
+/* 矮地燈沿石板路兩側交錯，由街口往街尾排；第三盞最靠近家門 */
+const LANTERNS=[3610,3388,3166,2944,2722,2500,2278,2056,1834,1612,1390,1168,946,724,502,280]
+ .map((y,i)=>({x:roadX(y)+(i%2?112:-112),y,lit:false,home:i===2}));
 
 const player={x:roadX(3420)+32,y:3420,vx:0,vy:0,dir:"right",faceRight:true,moving:false,walkPhase:0,target:null,autoDoor:false};
 
@@ -1078,21 +1191,14 @@ function streetSprite(image, filter) {
   }
   return variants.get(filter);
 }
-function drawLanternPost(c,l,time){
-  /* 燈籠柱切圖取代向量燈柱；燈籠朝向石板路，點亮時加暖光暈 */
-  const spr=SPRITES["deco-lantern"];
-  const flip=l.x>roadX(l.y)?-1:1;
-  const lh=198,lw=lh*272/468;
-  const hx=l.x+flip*lw*.34,hy=l.y+6-lh*.56; /* 燈籠中心 */
-  if(l.lit||state.night){
-    const R=l.lit?(state.night?150:96):64;
-    drawLanternGlow(c,hx,hy,R,l.lit?.8:.28);
-  }
+function drawLanternPost(c,l){
+  /* 路邊矮地燈：沒點亮是灰暗的，點亮後亮燈芯加暖光暈 */
+  const spr=SPRITES[l.lit?"deco-groundlamp":"deco-groundlamp-off"];
+  const h=68,cy=l.y-h*.6;
+  if(l.lit)drawLanternGlow(c,l.x,cy,state.night?130:72,state.night?.8:.6);
   if(spr&&spr.complete&&spr.naturalWidth){
-    const sway=Math.sin(time/900+l.y)*.01;
-    c.save();c.translate(l.x,l.y+6);c.scale(flip,1);c.rotate(sway);
-    c.drawImage((!l.lit?streetSprite(spr,"brightness(.74) saturate(.9)"):spr),-lw*.39,-lh,lw,lh);
-    c.filter="none";c.restore();
+    const w=h*spr.naturalWidth/spr.naturalHeight;
+    c.drawImage(l.lit?spr:streetSprite(spr,"brightness(.62) saturate(.8)"),l.x-w/2,l.y+6-h,w,h);
   }
 }
 const alleySign = new Image();
@@ -1101,7 +1207,7 @@ SPRITES["alley-sign"] = alleySign;
 
 function drawBuilding(c,b,time){
   const{x,y,w,h}=b,dx=88,dy=-54; /* 等角深度 */
-  const occluded=player.y<b.y-6&&player.y>b.y-b.h-150&&Math.abs(player.x-b.x)<b.w/2+56;
+  const occluded=player.y<b.y-6&&player.y>b.y-b.h-150&&Math.abs(player.x-b.x-26)<b.sw/2-20;
   c.save();
   if(occluded&&b.id!=="alley")c.globalAlpha=.42;
   const spr=b.sprite&&SPRITES[b.sprite];
@@ -1110,7 +1216,8 @@ function drawBuilding(c,b,time){
     /* 建築表切圖：家／公廳／學校／廣播電台，紅瓦暖色繪本風 */
     const sw=b.sw,sh=sw*spr.naturalHeight/spr.naturalWidth;
     const sx=b.x-sw/2+26,sy=b.y+36-sh;
-    spriteTop=sy;spriteCenter=sx+sw/2;
+    const [signFX,signFY]=b.sign||[.5,0];
+    spriteTop=sy+sh*signFY;spriteCenter=sx+sw*signFX;
     const artwork=streetSprite(spr,"brightness(.7) saturate(.85)");
     if(b.id==="alley") {
       const width=145,left=b.x-width/2,top=b.y-70;
@@ -1119,17 +1226,6 @@ function drawBuilding(c,b,time){
       spriteCenter=left+width/2;
     } else c.drawImage(artwork,sx,sy,sw,sh);
     c.filter="none";
-    if(b.id==="home"&&isDone('breakfast')){
-      [-64,64].forEach(o=>{
-        const lx=b.doorX+o+26,ly=b.y-148+Math.sin(time/700+o)*2;
-        const g=c.createRadialGradient(lx,ly,4,lx,ly,74);
-        g.addColorStop(0,"rgba(255,190,60,.8)");g.addColorStop(1,"rgba(255,190,60,0)");
-        c.fillStyle=g;c.beginPath();c.arc(lx,ly,74,0,7);c.fill();
-        c.beginPath();c.ellipse(lx,ly,19,23,0,0,7);c.fillStyle="#ffcf3f";c.fill();
-        c.strokeStyle=INK;c.lineWidth=4;c.stroke();
-        c.fillStyle=INK;c.fillRect(lx-8,ly-28,16,6);
-      });
-    }
   }else{
   /* 等角地台 + 硬陰影 */
   poly(c,[[x-w/2-30,y+34],[x+w/2+dx+34,y+34],[x+w/2+dx+2,y-8],[x-w/2+2,y-8]],"rgba(20,20,20,.2)");
@@ -1158,33 +1254,6 @@ function drawBuilding(c,b,time){
       poly(c,[[x+138,y-122],[x+138+dx*.6,y-122+dy*.6],[x+104+dx*.6,y-168+dy*.6],[x+104,y-168]],b.roof2,INK,5);
       c.strokeStyle="rgba(20,20,20,.35)";c.lineWidth=3;
       [-104,104].forEach(px=>{[-96,-64,-32].forEach(py=>{c.beginPath();c.moveTo(x+px-17,y+py);c.lineTo(x+px+17,y+py);c.stroke()})});
-    }else{
-      /* 街道任務路標：兩支燈籠柱與一串紅燈籠 */
-      const spr=SPRITES["deco-lantern"];
-      c.strokeStyle="rgba(122,82,38,.85)";c.lineWidth=3.5;c.lineCap="round";
-      c.beginPath();c.moveTo(x-118,y-196);c.quadraticCurveTo(x,y-158,x+118,y-196);c.stroke();
-      for(let i=0;i<5;i++){
-        const t=i/4,lx=x-118+236*t,ly=y-196+Math.sin(t*Math.PI)*26+24;
-        const on=state.lit>i*3;
-        if(on){const g=c.createRadialGradient(lx,ly,3,lx,ly,46);
-          g.addColorStop(0,"rgba(255,196,64,.8)");g.addColorStop(1,"rgba(255,196,64,0)");
-          c.fillStyle=g;c.beginPath();c.arc(lx,ly,46,0,7);c.fill()}
-        c.strokeStyle="rgba(122,82,38,.8)";c.lineWidth=2.5;
-        c.beginPath();c.moveTo(lx,ly-24);c.lineTo(lx,ly-16);c.stroke();
-        c.beginPath();c.ellipse(lx,ly,16,19,0,0,7);
-        c.fillStyle=on?"#ffcf3f":(state.night?"#8a4a3a":"#e0522e");c.fill();
-        c.strokeStyle="#8a4a26";c.lineWidth=3;c.stroke();
-        c.fillStyle="#f2a93b";c.fillRect(lx-7,ly-22,14,6);c.fillRect(lx-7,ly+16,14,6);
-      }
-      if(spr&&spr.complete&&spr.naturalWidth){
-        const lh=252,lw=lh*272/468;
-        [[-150,1],[150,-1]].forEach(([off,flip])=>{
-          c.save();c.translate(x+off,y+16);c.scale(flip,1);
-          c.drawImage(streetSprite(spr,"brightness(.78) saturate(.9)"),-lw*.39,-lh,lw,lh);
-          c.filter="none";c.restore();
-        });
-      }
-
     }
   }else if(b.type==="park"){
     /* 公園：草坪、涼亭、長椅 */
@@ -1273,21 +1342,6 @@ function drawBuilding(c,b,time){
           i%2?"#fff6df":"#e0522e",INK,3.5);
       }
     }
-    if(b.id==="home"){
-      /* 門口燈籠（完成後點亮） */
-      [-64,64].forEach(o=>{
-        const lx=b.doorX+o,ly=y-dh-34+Math.sin(time/700+o)*2;
-        if(isDone('breakfast')){
-          const g=c.createRadialGradient(lx,ly,4,lx,ly,74);
-          g.addColorStop(0,"rgba(255,190,60,.8)");g.addColorStop(1,"rgba(255,190,60,0)");
-          c.fillStyle=g;c.beginPath();c.arc(lx,ly,74,0,7);c.fill();
-        }
-        c.beginPath();c.ellipse(lx,ly,19,23,0,0,7);
-        c.fillStyle=isDone('breakfast')?"#ffcf3f":(state.night?"#6e6450":"#e60012");c.fill();
-        c.strokeStyle=INK;c.lineWidth=4;c.stroke();
-        c.fillStyle=INK;c.fillRect(lx-8,ly-28,16,6);
-      });
-    }
   }
   }
   /* 斜切招牌 */
@@ -1327,7 +1381,7 @@ function drawPerson(c,p,time,isPlayer){
   const pspr=isPlayer?SPRITES["npc-xiaoke"]:(NPC_SPRITE[p.id]&&SPRITES[NPC_SPRITE[p.id]]);
   if(pspr&&pspr.complete&&pspr.naturalWidth){
     /* 人物組切圖：NPC 與主角小客；主角走路保留上下擺動，往左走鏡像 */
-    const ph=isPlayer?142:NPC_SPRITE_H[p.id],pw=ph*pspr.naturalWidth/pspr.naturalHeight;
+    const ph=isPlayer?125:NPC_SPRITE_H[p.id],pw=ph*pspr.naturalWidth/pspr.naturalHeight;
     labelTop=p.y-ph-14-bob;
     c.beginPath();c.ellipse(p.x,p.y+5,pw*.37,7,0,0,7);c.fillStyle="rgba(20,20,20,.20)";c.fill();
     if(state.night)c.filter="brightness(.78) saturate(.9)";
@@ -1407,19 +1461,22 @@ function drawPerson(c,p,time,isPlayer){
     c.font='900 17px "Noto Sans TC",sans-serif';c.textAlign="center";
     const tw=c.measureText(plateName(p.name)).width+26;
     c.save();c.translate(p.x,labelTop);c.transform(1,0,-.18,1,0,0);
-    const _nxt=nextModule(),_guide=_nxt?LOC_NPC[DEF(_nxt.id).loc]:null;
+    const _guide=guideId();
     c.fillStyle=p.id===_guide?"#e60012":INK;
     c.fillRect(-tw/2,-14,tw,28);
     c.fillStyle="#fff";c.textBaseline="middle";c.fillText(plateName(p.name),0,1);
     c.restore();
-    if(p.id===_guide){
-      const qy=labelTop-40+Math.sin(time/280)*5;
-      c.beginPath();c.arc(p.x,qy,17,0,7);c.fillStyle="#ffd900";c.fill();
-      c.strokeStyle=INK;c.lineWidth=4;c.stroke();
-      c.fillStyle=INK;c.font='900 24px "Noto Sans TC",sans-serif';c.textBaseline="middle";
-      c.fillText("!",p.x,qy+1);
-    }
+    if(p.id===_guide)drawGuideMark(c,p.x,labelTop,time);
   }
+}
+/* 下一關由誰帶：名牌變紅、頭上有驚嘆號 */
+function guideId(){const n=nextModule();return n?LOC_NPC[n.loc]:null}
+function drawGuideMark(c,x,labelTop,time){
+  const qy=labelTop-40+Math.sin(time/280)*5;
+  c.beginPath();c.arc(x,qy,17,0,7);c.fillStyle="#ffd900";c.fill();
+  c.strokeStyle=INK;c.lineWidth=4;c.stroke();
+  c.fillStyle=INK;c.font='900 24px "Noto Sans TC",sans-serif';c.textBaseline="middle";
+  c.fillText("!",x,qy+1);
 }
 function drawMascot(c,m,time){
   const spr=SPRITES[m.sprite];
@@ -1439,9 +1496,11 @@ function drawMascot(c,m,time){
   c.font='900 17px "Noto Sans TC",sans-serif';c.textAlign="center";
   const tw=c.measureText(m.name).width+26;
   c.save();c.translate(m.x,m.y-m.h-18+hover);c.transform(1,0,-.18,1,0,0);
-  c.fillStyle="#c9502e";c.fillRect(-tw/2,-14,tw,28);
+  const guiding=m.id===guideId();
+  c.fillStyle=guiding?"#e60012":"#c9502e";c.fillRect(-tw/2,-14,tw,28);
   c.fillStyle="#fff";c.textBaseline="middle";c.fillText(m.name,0,1);
   c.restore();
+  if(guiding)drawGuideMark(c,m.x,m.y-m.h-18+hover,time);
 }
 let streetZoomFactor=1;
 function streetZoom() {
@@ -1588,11 +1647,11 @@ function interact(){
     const n=nearTarget.npc;
     const b=BUILDINGS.find(v=>v.id===n.home);
     const choices=[];
-    if(b&&b.modules.length)choices.push({label:"看看"+b.name+"的關卡",main:true,
+    if(b&&b.modules.length&&!n.chat)choices.push({label:"看看"+b.name+"的關卡",main:true,
       fn:()=>{closeDialogue();openLocMenu(b)}});
     if(n.id==="ming")choices.push({label:"打開收藏冊換裝飾",main:true,
       fn:()=>{closeDialogue();openPanel("collect")}});
-    choices.push({label:"好喔",fn:closeDialogue});
+    choices.push({label:"好喔",main:!choices.length,fn:closeDialogue});
     showDialogue(n.name,n.lines.join(""),choices,NPC_SPRITE[n.id]);
   }
 }
@@ -1604,7 +1663,7 @@ function openLocMenu(b){
   const menu=$("#loc-menu");
   const portrait=NPC_SPRITE[LOC_NPC[b.id]];
   menu.innerHTML=`
-   ${portrait?`<div class="portrait-bust"><img class="lm-portrait" src="${npcPortraitUrl(portrait)}" alt=""></div>`:""}
+   ${portrait?`<div class="portrait-bust" style="${bustStyle(portrait)}"><img class="lm-portrait" src="${npcPortraitUrl(portrait)}" alt=""></div>`:""}
    <div class="lm-box slant${portrait?" has-portrait":""}">
     <div class="lm-name slant-sm">${plateName(npc.name)}</div>
     <p class="lm-greet">${npc.greet}這裡有 ${b.modules.length} 個關卡，選一個玩吧。</p>
@@ -1635,7 +1694,7 @@ function closeLocMenu(){
 function showDialogue(name,text,choices,portrait){
   state.talking=true;player.target=null;
   const dlg=$("#dialogue"),img=$("#dlg-portrait");
-  if(portrait){img.src=npcPortraitUrl(portrait);dlg.classList.add("has-portrait")}
+  if(portrait){img.src=npcPortraitUrl(portrait);img.parentElement.style.cssText=bustStyle(portrait);dlg.classList.add("has-portrait")}
   else dlg.classList.remove("has-portrait");
   $("#dlg-name").textContent=plateName(name);
   $("#dlg-text").textContent=text;
@@ -1798,17 +1857,6 @@ function renderCollect(body){
           <button class="info-btn" data-info aria-label="蒐集說明">i</button></div>
       </div>
     </div>
-    <h3 class="sec">詞卡<button class="info-btn" data-info aria-label="蒐集說明">i</button></h3>
-    <div class="word-grid">
-      ${MODULE_DEFS.map(m=>{
-        const has=state.wordCards.has(m.id);
-        return `<button class="word-card ${has?"":"locked"}" data-word="${m.id}" ${has?"":"disabled"}>
-          <div class="wc-art">${m.food?foodSVG("飯"):`<svg viewBox="0 0 100 80"><ellipse cx="50" cy="38" rx="24" ry="29" fill="${has?"#ffcf3f":"#d8cdb2"}" stroke="#141414" stroke-width="4"/><rect x="38" y="3" width="24" height="8" fill="#141414"/><path d="M50 67v9" stroke="#e60012" stroke-width="4"/></svg>`}</div>
-          <b>${m.word}</b>
-          <span>${has?m.name+"・點了聽示範":"完成「"+m.name+"」拿到"}</span>
-        </button>`}).join("")}
-    </div>
-    ${treasureRecordHTML()}
     <h3 class="sec">換裝飾<button class="info-btn" data-info aria-label="蒐集說明">i</button></h3>
     <div class="shop-grid">
       ${SHOP.map(it=>{
@@ -1822,6 +1870,17 @@ function renderCollect(body){
             ${locked?"還沒找到":owned?(wearing?icon("check")+"使用中":"換上這個"):icon("lantern")+it.price+" 燈籠兌換"}
           </button></div>`;
       }).join("")}
+    </div>
+    ${treasureRecordHTML()}
+    <h3 class="sec">詞卡<button class="info-btn" data-info aria-label="蒐集說明">i</button></h3>
+    <div class="word-grid">
+      ${MODULE_DEFS.map(m=>{
+        const has=state.wordCards.has(m.id);
+        return `<button class="word-card ${has?"":"locked"}" data-word="${m.id}" ${has?"":"disabled"}>
+          <div class="wc-art">${m.food?foodSVG("飯"):`<svg viewBox="0 0 100 80"><ellipse cx="50" cy="38" rx="24" ry="29" fill="${has?"#ffcf3f":"#d8cdb2"}" stroke="#141414" stroke-width="4"/><rect x="38" y="3" width="24" height="8" fill="#141414"/><path d="M50 67v9" stroke="#e60012" stroke-width="4"/></svg>`}</div>
+          <b>${m.word}</b>
+          <span>${has?m.name+"・點了聽示範":"完成「"+m.name+"」拿到"}</span>
+        </button>`}).join("")}
     </div>`;
   body.querySelector("#collection-player-name").textContent=playerName.textContent;
   body.querySelector("#char-card img").alt=playerName.textContent;
@@ -1850,8 +1909,8 @@ function renderCollect(body){
   }));
 }
 function renderMap(body){
-  /* 畫布尺寸與世界同比例（1860×3800 的一半），CSS 再等比縮放 */
-  body.innerHTML=`<div class="map-viewport" style="overflow:auto;max-height:66dvh"><canvas id="big-map" width="930" height="1900"></canvas></div>
+  /* 畫布尺寸與世界同比例（2020×3800 的一半），CSS 再等比縮放 */
+  body.innerHTML=`<div class="map-viewport" style="overflow:auto;max-height:66dvh"><canvas id="big-map" width="1010" height="1900"></canvas></div>
     <p class="map-note">點建築會直接到門口，並打開那個地點的關卡選單。</p>`;
   const c=$("#big-map");
   const viewport=c.parentElement;
@@ -1932,12 +1991,19 @@ function renderBook(body){
 function renderSettings(body){
   body.innerHTML=`
     <div class="set-rows">
-      <div class="set-row"><div><b>音效</b><span>按鈕和答對的聲音</span></div><div class="spacer"></div>
-        <button class="switch" id="set-sound" aria-checked="${state.sound}"><i></i></button></div>
+      ${[["sfx","音效","按鈕和答對的聲音"],["bgm","背景音樂","進關卡會自動變小聲"]].map(([k,name,note])=>`
+      <div class="set-row"><div><b>${name}</b><span>${note}</span></div><div class="spacer"></div>
+        <input class="vol" type="range" min="0" max="100" step="5" value="${audio[k]}" data-vol="${k}" aria-label="${name}音量" style="--v:${audio[k]}%">
+        <output class="vol-num">${audio[k]}</output></div>`).join("")}
       <div class="set-row"><div><b>夜晚街道</b><span>看燈籠亮了幾盞最清楚</span></div><div class="spacer"></div>
         <button class="switch" id="set-night" aria-checked="${state.night}"><i></i></button></div>
-      <div class="set-row"><div><b>換人練習</b><span>燈籠、經驗和裝飾全部重來</span></div><div class="spacer"></div>
+      <div class="set-row"><div><b>換人練習</b><span>進度全部重來，換一個新名字</span></div><div class="spacer"></div>
         <button class="gbtn slant-sm" id="set-reset" style="min-height:48px;padding:8px 24px">清除紀錄</button></div>
+    </div>
+    <h3 class="sec">進度說明</h3>
+    <div class="controls-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+      <div><b>自動儲存</b>進度只存在這台裝置的這個瀏覽器，換電腦、換瀏覽器或清掉瀏覽資料就會不見喔。</div>
+      <div><b>共用電腦換人玩</b>先按上面的「清除紀錄」，進度會重來，也會換一個新的角色名字。清除後就救不回來了喔。</div>
     </div>
     <h3 class="sec">操作方式</h3>
     <div class="controls-grid">
@@ -1946,19 +2012,33 @@ function renderSettings(body){
       <div><b>點地面</b>角色自己走過去</div>
       <div><b>手機搖桿＋互動鈕</b>左下移動、右下互動</div>
     </div>`;
-  $("#set-sound").addEventListener("click",e=>{
-    state.sound=!state.sound;e.currentTarget.setAttribute("aria-checked",state.sound);sClick();
+  body.querySelectorAll("[data-vol]").forEach(el=>{
+    el.addEventListener("input",()=>{
+      setVolume(el.dataset.vol,+el.value);
+      el.style.setProperty("--v",el.value+"%");el.nextElementSibling.textContent=el.value;
+    });
+    el.addEventListener("change",()=>{if(el.dataset.vol==="sfx")sGood()});
   });
   $("#set-night").addEventListener("click",e=>{
     state.night=!state.night;e.currentTarget.setAttribute("aria-checked",state.night);sClick();refreshHUD();
   });
-  $("#set-reset").addEventListener("click",()=>{
+  let resetArmed=0;
+  $("#set-reset").addEventListener("click",e=>{
+    /* 清掉就救不回來，要按第二次才執行 */
+    if(!resetArmed){
+      const btn=e.currentTarget;
+      sClick();btn.textContent="再按一次確定";
+      resetArmed=setTimeout(()=>{resetArmed=0;btn.textContent="清除紀錄"},4000);
+      return;
+    }
+    clearTimeout(resetArmed);
     state.lit=0;state.bank=0;state.xp=0;state.plays=0;state.done.clear();state.spoken.clear();state.wordCards.clear();
     state.owned.clear();state.equipped={cap:false,charm:false,bg:"",gold:false,fest:false};
     LANTERNS.forEach(l=>l.lit=false);
     hideTreasures();
+    playerName.textContent=newPlayerName();
     sClick();refreshHUD(true);closePanel();
-    toast("紀錄清好了，換你從頭開始吧。");
+    toast("紀錄清好了，這次你叫「"+playerName.textContent+"」喔。");
   });
 }
 
@@ -1982,7 +2062,7 @@ function transition(sub,title,midFn,doneFn){
 /* ===== 模組引擎（全部模組共用） ===== */
 const quiz={def:null,idx:0,correct:0,answered:false,holding:false,holdStart:0,scores:[],attempts:0};
 const SCENE_SPRITE={home:"bld-home",hall:"bld-hall",store:"bld-store",school:"bld-school",
-  radio:"bld-radio",park:"bld-park",test:"bld-test",yard:"bld-yard",alley:"bld-alley",street:"deco-lantern"};
+  radio:"bld-radio",park:"bld-park",test:"bld-test",yard:"bld-yard",alley:"bld-alley",street:"bld-street"};
 function sceneSVG(m){
   const main=SCENE_SPRITE[m.loc]||"bld-home";
   return `<div class="scene-art" role="img" aria-label="${m.where}場景"
@@ -1990,7 +2070,7 @@ function sceneSVG(m){
     <div class="sa-ground"></div>
     <img class="sa-tree" src="assets/template-preview/deco-tree.webp" alt="">
     <img class="sa-main" src="assets/template-preview/${main}.webp" alt="">
-    ${m.loc==="street"?"":'<img class="sa-lantern" src="assets/template-preview/deco-lantern.webp" alt="">'}
+    <img class="sa-lantern" src="assets/template-preview/deco-groundlamp.webp" alt="">
     <span class="sa-where">${m.where}</span>
   </div>`;
 }
@@ -1998,7 +2078,7 @@ function enterModule(id){
   if(state.inModule)return;
   const m=DEF(id);if(!m)return;
   transition(m.where+"・"+m.group,m.name,()=>{
-    state.inModule=true;
+    state.inModule=true;applyVolume();
     quiz.def=m;quiz.idx=0;quiz.correct=0;quiz.scores=[];
     buildModule(m);
     $("#module-screen").classList.add("open");
@@ -2130,13 +2210,13 @@ function setWave(mode){
 function playDemo(){
   if(quiz.holding)return;
   const m=quiz.def,q=m.qs[quiz.idx];
-  sClick();setWave("playing");
+  sClick();setWave("playing");muteBgm(true);
   beep(523,.14,"triangle",.055);
   setTimeout(()=>beep(659,.14,"triangle",.055),180);
   setTimeout(()=>beep(784,.2,"triangle",.055),360);
   toast(m.food?("示範："+q.food+"。聽清楚了嗎，換你講吧。")
               :("示範音播放中（示意）。聽清楚了嗎，換你了喔。"));
-  setTimeout(()=>{if(!quiz.holding)setWave("")},950);
+  setTimeout(()=>{if(!quiz.holding){setWave("");muteBgm(false)}},950);
 }
 function startHold(){
   if(quiz.answered||quiz.holding||quiz.def.mode!=="speak")return;
@@ -2144,7 +2224,7 @@ function startHold(){
   const hold=$("#hold-btn");
   hold.classList.add("recording");
   $("#hold-label").textContent="講吧，我在聽……放開就送出";
-  setWave("recording");
+  setWave("recording");muteBgm(true);
   beep(880,.09,"sine",.05);
 }
 function endHold(){
@@ -2153,7 +2233,7 @@ function endHold(){
   const held=(performance.now()-quiz.holdStart)/1000;
   const hold=$("#hold-btn");
   hold.classList.remove("recording");
-  setWave("");
+  setWave("");muteBgm(false);
   const npc=NPC_LINES[quiz.def.npc];
   /* 模擬判分：講太短判沒講完；講滿約 0.7 秒以上算講完 */
   if(held<0.55){
@@ -2189,7 +2269,7 @@ function exitToStreet(night,line){
   player.x=b.doorX;player.y=b.doorY+86;player.target=null;player.autoDoor=false;
 
   transition(night?"夜晚的客庄":"來上客客庄",b.name,()=>{
-    state.inModule=false;
+    state.inModule=false;muteBgm(false);
     const ms=$("#module-screen");if(ms)ms.classList.remove("open");
     const st=$("#settle");if(st)st.classList.remove("open");
   },()=>{
@@ -2254,12 +2334,27 @@ function finishQuiz(){
   });
 }
 
-const PLAYER_NAME_KEY="hakka-phaser-player-name";
+const PLAYER_NAME_KEY="hakka-phaser-player-name",USED_NAMES_KEY="hakka-phaser-used-names";
+/* 隨機預設名字：形容詞＋客庄事物＋兩位數（28,800 種）；這台裝置發過的名字不再發 */
+const NAME_ADJ="開心 愛笑 勇敢 活潑 熱情 好奇 認真 溫柔 聰明 快樂 元氣 閃亮 可愛 幸運 機靈 樂天".split(" ");
+const NAME_NOUN="柿餅 桐花 擂茶 藍衫 紙傘 花布 稻穗 柑橘 燈籠 湯圓 麻糬 白鷺 蜻蜓 青蛙 竹筍 蘿蔔 仙草 茶葉 松鼠 蝴蝶".split(" ");
+let usedNames=[];
+try{const saved=JSON.parse(localStorage.getItem(USED_NAMES_KEY));if(Array.isArray(saved))usedNames=saved}catch{}
+function newPlayerName(){
+  const pick=list=>list[Math.floor(Math.random()*list.length)];
+  let name;
+  do{name=pick(NAME_ADJ)+pick(NAME_NOUN)+(10+Math.floor(Math.random()*90))}while(usedNames.includes(name));
+  usedNames=[...usedNames,name].slice(-1000);
+  try{
+    localStorage.setItem(USED_NAMES_KEY,JSON.stringify(usedNames));
+    localStorage.setItem(PLAYER_NAME_KEY,name);
+  }catch{}
+  return name;
+}
 const playerName=$("#player-name"), nameInput=$("#player-name-input"), editName=$("#edit-player-name");
-try {
-  const saved=localStorage.getItem(PLAYER_NAME_KEY);
-  if(saved?.trim()) playerName.textContent=saved.trim().slice(0,12);
-} catch {}
+let savedName="";
+try {savedName=(localStorage.getItem(PLAYER_NAME_KEY)||"").trim().slice(0,12)} catch {}
+playerName.textContent=savedName||newPlayerName();
 let cancelNameEdit=false;
 editName.addEventListener("click",()=>{
   cancelNameEdit=false;
@@ -2282,7 +2377,7 @@ document.addEventListener("pointerdown",event=>{
 },true);
 nameInput.addEventListener("blur",()=>{
   if(!cancelNameEdit){
-    const name=nameInput.value.trim()||"小客";
+    const name=nameInput.value.trim()||newPlayerName();
     playerName.textContent=name;
     const cardName=$("#collection-player-name"), portrait=$("#char-card img");
     if(cardName)cardName.textContent=name;

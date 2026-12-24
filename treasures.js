@@ -25,7 +25,7 @@ function randomBetween(min, max) {
 /* 空草地：離石板路、建築、燈籠和人物都有一段距離 */
 function isOpenGrass(x, y) {
   if (Math.abs(x - roadX(y)) < 170) return false;
-  if (BUILDINGS.some(b => Math.abs(x - b.x - 26) < (b.sw || b.w) / 2 + 40 && y > b.y - 380 && y < b.y + 90)) return false;
+  if (BUILDINGS.some(b => Math.abs(x - b.x - 26) < (b.sw || b.w) / 2 + 40 && y > b.y - 560 && y < b.y + 90)) return false;
   return ![...LANTERNS, ...NPCS, ...MASCOTS].some(p => Math.abs(x - p.x) < 80 && y > p.y - 210 && y < p.y + 50);
 }
 
@@ -68,6 +68,7 @@ function searchGrass(point) {
   if (distance <= Math.max(42, 24 / streetZoom())) {
     treasures.found.set(SECRET_ID, "草地裡");
     treasures.secretFoundAt = performance.now();
+    saveProgress();
     player.target = null;
     sFanfare();
     toast("找到藏在草地裡的幸運草了！專屬裝飾「幸運草光環」解鎖，去收藏冊免費領吧。");
@@ -140,3 +141,4 @@ function drawStars(c, time) {
 }
 
 hideTreasures();
+loadProgress();
