@@ -1,0 +1,184 @@
+/* 開口說：錄音 → 評分。方式照 demo_v2：題目有拼音用發音評分（60 分過關），沒有拼音用客語辨識再轉拼音比對。
+   後端仍是 demo_v2 的 API */
+const HakkaSpeak=(()=>{
+  const API="https://speaking-scenarios-v2.vercel.app/api/",PASS=60,DOWN="客語辨識服務暫停中，請稍後再試。";
+  const chars=t=>[...String(t||"")].filter(c=>HakkaASR.CJK.test(c));
+  /* 四縣腔調號 → 調值：ˊ24 ˇ11 ˋ31 無號55；入聲 ˋ2、無號5 */
+  const tones=p=>String(p||"").replace(/[，。！？、；：,.!?;:「」『』（）()…—"'⁺]/g," ").split(/\s+/).map(s=>{
+    if(/\d$/.test(s))return s.toLowerCase();
+    const mark=/[ˊˇˋ]$/.test(s)?s.slice(-1):"",base=s.replace(/[ˊˇˋ]+$/,"").toLowerCase();
+    if(!/^[a-z]+$/.test(base))return "";
+    return base+(/[bdg]$/.test(base)&&!/ng$/.test(base)?mark==="ˋ"?"2":"5":{"ˊ":"24","ˇ":"11","ˋ":"31"}[mark]||"55");
+  }).filter(Boolean).join(" ");
+  async function post(url,opt,ms){
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+    try{const r=await fetch(url,{method:"POST",...opt,signal:c.signal});return {ok:r.ok,d:await r.json().catch(()=>({}))}}
+    finally{clearTimeout(t)}
+  }
+  async function score(wav,pinyin,text){
+    try{
+      const {ok,d}=await post(API+"score?"+new URLSearchParams({pinyin:tones(pinyin),accentId:"1",text}),{headers:{"Content-Type":"audio/wav"},body:wav},25000);
+      if(ok&&typeof d.score==="number")return {pass:d.score>=PASS,score:Math.round(d.score)};
+      if(/沒有任何語音/.test(d.detail||""))return {silent:true};
+      console.warn("[發音評分]",d.error||d.detail);
+    }catch(e){console.warn("[發音評分]",e.message)}
+    return {down:true};
+  }
+  /* 漢字 → 音節（去聲調）；同音錯別字也算對 */
+  const cache=new Map();
+  async function syllables(text){
+    const w=chars(text).join("");if(!w)return [];
+    if(cache.has(w))return cache.get(w);
+    try{
+      const {ok,d}=await post(API+"translate",{headers:{"Content-Type":"application/json"},body:JSON.stringify({text:w,mode:"hakka_hk_py"})},8000);
+      if(!ok||d.ok===false)return null;
+      const s=String(d.output??d.hakka??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[ˊˇˋˆ⁺^+]/g," ").toLowerCase().split(/[^a-z]+/).filter(Boolean);
+      if(!s.length)return null;
+      cache.set(w,s);return s;
+    }catch(e){return null}
+  }
+  function match(A,B){ /* 編輯距離對齊，回傳 A 的每一項有沒有對到 */
+    const n=A.length,m=B.length,D=Array.from({length:n+1},(_,x)=>Array.from({length:m+1},(_,y)=>x?y?0:x:y));
+    for(let x=1;x<=n;x++)for(let y=1;y<=m;y++)D[x][y]=Math.min(D[x-1][y-1]+(A[x-1]===B[y-1]?0:1),D[x-1][y]+1,D[x][y-1]+1);
+    const hit=new Array(n).fill(false);
+    for(let x=n,y=m;x&&y;){
+      const same=A[x-1]===B[y-1];
+      if(D[x][y]===D[x-1][y-1]+(same?0:1)){hit[x-1]=same;x--;y--}else if(D[x][y]===D[x-1][y]+1)x--;else y--;
+    }
+    return hit;
+  }
+  async function judge(want,got){
+    const A=chars(want),B=chars(got),out=hit=>{const ok=hit.filter(Boolean).length;return {hit,ok,n:A.length,ratio:A.length?ok/A.length:0,pass:!!A.length&&ok===A.length}};
+    const plain=out(match(A,B));
+    if(plain.pass||!B.length)return plain;
+    const [a,b]=await Promise.all([syllables(want),syllables(got)]);
+    if(!a||!b)return plain;
+    const hit=match(a,b);
+    return out(a.length===A.length?hit:new Array(A.length).fill(hit.every(Boolean)));
+  }
+  /* 句子裡有沒有唸到某個詞 */
+  async function contains(word,got){
+    const w=chars(word).join(""),g=chars(got).join("");
+    if(!w||!g)return false;if(g.includes(w))return true;
+    const [a,b]=await Promise.all([syllables(word),syllables(got)]);
+    return !!a&&!!b&&(" "+b.join(" ")+" ").includes(" "+a.join(" ")+" ");
+  }
+  /* 收音 → 16k 單聲道 WAV */
+  function recorder(stream){
+    const C=window.AudioContext||window.webkitAudioContext,ac=new C(),src=ac.createMediaStreamSource(stream),node=ac.createScriptProcessor(4096,1,1),parts=[];
+    node.onaudioprocess=e=>parts.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+    src.connect(node);node.connect(ac.destination);
+    const close=()=>{node.onaudioprocess=null;try{src.disconnect();node.disconnect()}catch(e){}if(ac.state!=="closed")ac.close().catch(()=>{})};
+    return {abort:close,stop(){
+      close();
+      const all=new Float32Array(parts.reduce((n,p)=>n+p.length,0));let o=0;parts.forEach(p=>{all.set(p,o);o+=p.length});
+      const k=ac.sampleRate/16000,n=Math.floor(all.length/k),v=new DataView(new ArrayBuffer(44+n*2)),str=(i,s)=>[...s].forEach((c,j)=>v.setUint8(i+j,c.charCodeAt(0)));
+      str(0,"RIFF");v.setUint32(4,36+n*2,true);str(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+      v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,"data");v.setUint32(40,n*2,true);
+      for(let i=0;i<n;i++){
+        const a=Math.floor(i*k),b=Math.max(a+1,Math.min(all.length,Math.floor((i+1)*k)));let s=0;for(let j=a;j<b;j++)s+=all[j];
+        s=Math.max(-1,Math.min(1,s/(b-a)));v.setInt16(44+i*2,s<0?s*0x8000:s*0x7fff,true);
+      }
+      return new Blob([v],{type:"audio/wav"});
+    }};
+  }
+  /* 麥克風鈕：點一下開始、再點一下送出；也可以按住說、放開送出。
+     target() → {text, pinyin, accept?(文字)→布林或 Promise, live?:true 聽到對的就先收}
+     target 回 {parts:[{text,pinyin}]} 時照 v2 早餐：每樣都要發音及格，而且辨識文字裡有唸到，才算對。
+     結果都附上 wav，可以給學生重聽自己的聲音。
+     onState("rec"|"judging"|"denied"|"live", 內容)；onResult({pass,score,hit,ok,n,got}|{silent}|{down}) */
+  function mic(btn,{target,sec=12,count=false,idle="開始唸",stop="送出",onState=()=>{},onResult}){
+    let ses=null,tok=0,timer=0,holdT=0,held=false,opening=false,letGo=false;
+    const label=t=>{btn.innerHTML=icon("mic")+`<span>${t}</span>`};
+    const off=()=>{clearInterval(timer);btn.classList.remove("on");btn.disabled=false;label(idle)};
+    function drop(){if(!ses)return;const s=ses;ses=null;s.eng?.abort();s.rec?.abort();s.stream.getTracks().forEach(t=>t.stop());muteBgm(false)}
+    function abort(){tok++;opening=false;clearTimeout(holdT);held=false;drop();off()}
+    async function begin(){
+      if(ses||opening||btn.disabled)return;
+      const my=++tok,t=target();opening=true;letGo=false;stopVoice();btn.disabled=true;
+      let stream;
+      try{stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}})}
+      catch(e){if(my===tok){opening=false;off();onState("denied","無法開啟麥克風，請確認瀏覽器已允許權限。")}return}
+      if(my!==tok||!btn.isConnected){stream.getTracks().forEach(x=>x.stop());return}
+      opening=false;btn.disabled=false;muteBgm(true);
+      ses={my,t,stream,eng:null,ending:false};
+      ses.rec=recorder(stream);
+      if(t.parts){const s=ses;s.heard=new Promise(ok=>{s.eng=HakkaASR.listen(stream,got=>ok(got),got=>{s.part=got;if(my===tok)onState("live",got)})})}
+      else if(!tones(t.pinyin))ses.eng=HakkaASR.listen(stream,got=>heard(my,got),got=>{
+        if(my!==tok||!ses||ses.ending)return;
+        onState("live",got);
+        if(t.live&&t.accept&&got&&t.accept(got)===true)heard(my,got);
+      });
+      let left=sec;btn.classList.add("on");
+      const show=()=>label(count?`${stop}（${left}）`:stop);show();
+      timer=setInterval(()=>{left--;show();if(left<=0)end()},1000);
+      onState("rec");
+      if(letGo)end();
+    }
+    async function end(){
+      if(!ses||ses.ending)return;
+      const s=ses;s.ending=true;clearInterval(timer);
+      btn.classList.remove("on");btn.disabled=true;label("評分中⋯⋯");onState("judging");muteBgm(false);
+      s.wav=s.rec.stop();s.rec=null;
+      if(!s.t.parts&&!tones(s.t.pinyin)){s.eng.stop();return} /* 結果由 heard 收 */
+      s.eng?.stop();
+      const r=s.t.parts?await scoreParts(s):await score(s.wav,s.t.pinyin,s.t.text);
+      if(s.my!==tok)return;
+      s.eng?.abort();s.stream.getTracks().forEach(t=>t.stop());
+      ses=null;off();onResult({...r,wav:s.wav});
+    }
+    async function scoreParts(s){
+      const P=s.t.parts,late=new Promise(ok=>setTimeout(()=>ok(s.part||null),4000));
+      const [R,got]=await Promise.all([Promise.all(P.map(p=>score(s.wav,p.pinyin,p.text))),Promise.race([s.heard,late])]);
+      if(R.some(x=>x.silent))return {silent:true};
+      if(R.some(x=>x.down)||got===null)return {down:true};
+      const ok=await Promise.all(P.map(async(p,i)=>R[i].pass&&await contains(p.text,got))),n=ok.filter(Boolean).length;
+      return {pass:n===P.length,partial:n>0&&n<P.length,unheard:!chars(got).length,got,okParts:ok,score:Math.min(...R.map(x=>x.score))};
+    }
+    async function heard(my,got){
+      if(my!==tok||!ses||ses.done)return;
+      const s=ses;s.done=s.ending=true;clearInterval(timer);btn.classList.remove("on");btn.disabled=true;
+      if(got&&chars(got).length){label("評分中⋯⋯");onState("judging")}
+      s.eng?.abort();s.eng=null;if(s.rec){s.wav=s.rec.stop();s.rec=null}s.stream.getTracks().forEach(t=>t.stop());muteBgm(false);
+      let r;
+      if(got===null)r={down:true};
+      else if(!chars(got).length)r={silent:true};
+      else if(s.t.accept){r=await s.t.accept(got);r=typeof r==="object"?{...r,got}:{pass:!!r,got};if(!r.pass&&!s.t.only){const j=await judge(s.t.text,got);r={...j,pass:j.ratio>=(s.t.ratio||1),got}}}
+      else{const j=await judge(s.t.text,got);r={...j,pass:j.ratio>=(s.t.ratio||1),got}}
+      if(my!==tok)return;
+      ses=null;off();onResult({...r,wav:s.wav});
+    }
+    btn.addEventListener("pointerdown",e=>{if(e.button||ses||opening)return;held=false;clearTimeout(holdT);holdT=setTimeout(()=>{held=true;begin()},320)});
+    const up=()=>{clearTimeout(holdT);if(!held)return;if(ses)end();else if(opening)letGo=true};
+    btn.addEventListener("pointerup",up);btn.addEventListener("pointercancel",up);btn.addEventListener("pointerleave",up);
+    btn.addEventListener("contextmenu",e=>e.preventDefault());
+    btn.addEventListener("click",()=>{if(held){held=false;return}ses?end():begin()});
+    off();
+    return {abort,busy:()=>!!ses||opening};
+  }
+  /* 錄音帶：邊錄邊辨識，錄完可以先聽自己再決定送出。
+     start() 開不了麥克風會丟出錯誤；stop() → {url, text}，text 是 null 表示辨識服務連不上 */
+  function tape({onText=()=>{}}={}){
+    let stream=null,rec=null,asr=null,heard=null,part="",tok=0;
+    const free=()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;muteBgm(false)}};
+    return {
+      get on(){return !!rec},
+      async start(){
+        const my=++tok;stopVoice();part="";
+        const s=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
+        if(my!==tok){s.getTracks().forEach(t=>t.stop());return false}
+        stream=s;muteBgm(true);rec=recorder(s);
+        heard=new Promise(ok=>{asr=HakkaASR.listen(s,ok,t=>{part=t;if(my===tok)onText(t)})});
+        return true;
+      },
+      async stop(){
+        if(!rec)return null;
+        const my=tok,blob=rec.stop();rec=null;asr.stop();
+        const text=await heard;if(my!==tok)return null;
+        free();return {url:URL.createObjectURL(blob),text:text===null?part||null:text||part};
+      },
+      abort(){tok++;asr?.abort();asr=null;rec?.abort();rec=null;free()}
+    };
+  }
+  return {mic,tape,judge,contains,tones,chars,DOWN,PASS,API};
+})();

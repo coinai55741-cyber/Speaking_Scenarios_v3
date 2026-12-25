@@ -14,10 +14,12 @@
 :root{
   --ink:#141414;--yellow:#ffd900;--yellow2:#ffb800;--red:#e60012;--paper:#fffdf4;
   --cream:#fff6df;--mut:#5c5648;--line:#e3d5b3;--leaf:#2e9e4f;--sky:#79c7e3;
-  --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --font:"HakkaExt","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
   --safe-b:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
 }
 html,body{height:100%}
+/* 只補系統字型常缺的客語用字（𠊎、𢯭、𤐰），取自源石黑體（SIL OFL） */
+@font-face{font-family:"HakkaExt";src:url("assets/fonts/hakka-ext.woff2") format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+3400-4DBF,U+20000-2FFFF}
 body{margin:0;font-family:var(--font);color:var(--ink);background:#a3d65c;height:100dvh;overflow:hidden;user-select:none}
 button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;padding:0}
 .icon{width:22px;height:22px;flex:none}
@@ -314,6 +316,13 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
 .controls-grid div{background:#fff;border:2.5px dashed #cbbd97;padding:11px 15px;font-weight:700}
 .controls-grid b{display:block;margin-bottom:3px}
 
+.set-dialect{flex-direction:column;align-items:stretch;gap:11px;margin-bottom:11px}
+.dialect-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}
+.dialect-grid button{min-height:46px;padding:4px 6px;background:var(--paper);border:3px solid var(--ink);font-weight:900;font-size:16px;white-space:nowrap}
+.dialect-grid button[aria-checked=true]{background:var(--yellow)}
+.dialect-grid button[aria-checked=true]::before{content:"✓ "}
+.dialect-grid button:disabled{background:#e2ddd0;border-color:#b5ad9c;color:#756d5e;cursor:not-allowed}
+@media(max-width:760px){.dialect-grid{grid-template-columns:repeat(3,1fr)}.dialect-grid button{font-size:15px}}
 button.set-row{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
 button.set-row:hover{background:var(--yellow)}
 button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
@@ -469,6 +478,9 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
   .portrait-bust{--bw:84px;--bl:-9px;--ba:84/105}
 }
 </style>
+<link rel="stylesheet" href="games/games.css">
+<link rel="stylesheet" href="games/games2.css">
+<link rel="stylesheet" href="games/games3.css">
 </head>
 <body>
 <div id="game">
@@ -486,6 +498,7 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
     <div class="xp-track"><div class="xp-fill" id="xp-fill"></div></div>
     <div class="xp-note" id="xp-note">經驗 0 / 60</div>
     <div class="hud-coins">
+      <span class="coin-chip dialect-chip" id="hud-dialect" title="目前練習的腔調">四縣腔</span>
       <span class="coin-chip" id="chip-lit"></span>
       <span class="coin-chip" id="chip-bank"></span>
     </div>
@@ -545,6 +558,11 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
   padding:5px 22px 5px 17px;z-index:1;white-space:nowrap}
 .mod-leave{z-index:1;background:var(--paper);border:3px solid var(--ink);font-weight:900;padding:8px 18px;
   box-shadow:3px 3px 0 var(--ink);white-space:nowrap}
+.embed .mod-leave{margin:0}.embed .mod-leave:first-of-type{margin-left:auto}.embed .mod-leave[hidden]{display:none}.embed .em-done[hidden]+.mod-leave{margin-left:auto}.embed .em-done{margin-left:auto;background:var(--red);color:#fff}
+@media(max-width:760px),(max-height:560px){.embed .mod-head{padding:7px 10px 7px 16px;gap:8px}.embed .mod-sub,.embed .grade-badge{display:none}.embed .mod-head h2{font-size:20px;letter-spacing:.03em;white-space:nowrap}.embed .mod-leave{padding:5px 12px;font-size:14px;min-height:42px}}
+.em-body{position:relative;flex:1;min-height:0;background:#fff8e8}
+.em-body p{position:absolute;inset:40% 0 auto;margin:0;text-align:center;font-weight:900;font-size:18px;color:var(--ink)}
+.em-body iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .mod-leave:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 .mod-progress{display:flex;gap:6px;padding:8px 22px 0;flex:none}
 .mod-progress i{flex:1;height:10px;background:#3a3a3a;transform:skewX(-18deg)}
@@ -556,15 +574,6 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
   background:#f7ecd2;flex:none;container-type:inline-size;overflow:hidden}
 .scene-wrap>img.scene-base{width:100%;height:100%;display:block;object-fit:cover;object-position:50% 35%}
 .scene-wrap>.scene-svg{width:100%;height:100%;display:block;aspect-ratio:auto}
-.scene-art{position:absolute;inset:0;overflow:hidden}
-.scene-art .sa-ground{position:absolute;left:-6%;right:-6%;bottom:-16%;height:44%;border-radius:50%;
-  background:radial-gradient(ellipse at 50% 30%,#b9e07a,#93cc52 72%)}
-.scene-art img{position:absolute;pointer-events:none;filter:drop-shadow(0 8px 7px rgba(96,58,24,.25))}
-.scene-art .sa-main{left:50%;bottom:9%;height:80%;max-width:86%;object-fit:contain;object-position:50% 100%;transform:translateX(-50%)}
-.scene-art .sa-tree{left:1.5%;bottom:22%;height:52%;max-width:40%;object-fit:contain;object-position:0 100%}
-.scene-art .sa-lantern{right:4%;bottom:4%;height:20%;max-width:15%;object-fit:contain;object-position:100% 100%}
-.scene-art .sa-where{position:absolute;right:16px;top:14px;background:#fff8e6;color:#5b3a1a;
-  border:3px solid #8a5a2b;border-radius:99px;padding:3px 20px;font-weight:900;font-size:19px}
 .bubble{position:absolute;left:10.5%;top:13%;width:30%;min-height:17%;display:grid;place-items:center;text-align:center;
   font-weight:900;font-size:clamp(17px,3.2vw,33px);color:#1d3a5f;letter-spacing:.04em;padding:4px 10px;text-shadow:0 0 8px #fff6df,0 0 8px #fff6df,2px 2px 0 #fff6df}
 .mod-controls{width:var(--mod-w);min-width:min(100%,320px);margin-top:12px;background:var(--paper);border:4px solid var(--ink);
@@ -603,7 +612,7 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
 .mod-feedback .score{float:right;background:var(--ink);color:var(--yellow);font-weight:900;padding:2px 16px;font-size:17px}
 
 /* ===== 情境口說頁（.story）：滿版場景，操作集中在底部對話框，跟街道同一套外觀 ===== */
-#module-screen.story{--lift:0px;--sh:max(66.667vw,calc(100dvh - var(--lift)));--gap:.31;--gx:calc(var(--sh)*.93*var(--gap));--ctl:205px;--top:196px;background:#bc5518;
+#module-screen.story,#settle.story{--lift:0px;--sh:max(66.667vw,calc(100dvh - var(--lift)));--gap:.31;--gx:calc(var(--sh)*.93*var(--gap));--ctl:205px;--top:196px;background:#bc5518;
   /* 寬螢幕場景比畫面高時往下移，但食物不能被對話框蓋住 */
   --drop:max(0px,min(calc(var(--sh) + var(--lift) - 100dvh),calc(var(--sh)*.24 - var(--ctl))));
   --h:min(calc(var(--sh)*.41),calc(100dvh - var(--lift) + var(--drop) - var(--sh)*.34 - var(--top)))}
@@ -625,8 +634,8 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
 /* 桌子後緣在圖高 66%：人物站在桌子後面，下半身由裁切框擋住 */
 .st-cast{position:absolute;left:0;right:0;top:-40%;bottom:34%;overflow:hidden;pointer-events:none}
 .st-who{position:absolute;bottom:0;height:var(--h)}
-.st-who img{display:block;width:auto;height:calc(var(--h)*1.62);filter:drop-shadow(0 4px 0 rgba(80,45,15,.18))}
-.st-npc{left:calc(50% - var(--gx));transform:translateX(-50%) scaleX(-1)}
+.st-who img{display:block;width:auto;height:calc(var(--h)*var(--k,1.62));filter:drop-shadow(0 4px 0 rgba(80,45,15,.18))}
+.st-npc{left:calc(50% - var(--gx));transform:translateX(-50%) scaleX(var(--flip,-1))}
 .st-me{left:calc(50% + var(--gx));transform:translateX(-50%)}
 .st-food{position:absolute;left:50%;bottom:calc(34% - var(--sh)*.1);height:calc(var(--sh)*.19);transform:translateX(-50%);display:flex;align-items:flex-end;gap:calc(var(--sh)*.012);pointer-events:none}
 .st-food img{height:100%;width:auto;filter:drop-shadow(0 7px 3px rgba(80,40,10,.32))}
@@ -685,7 +694,7 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
 .story #skip-btn{order:3;min-height:64px;background:transparent;border-color:transparent;box-shadow:none;text-decoration:underline;padding:8px 10px;font-size:16px}
 .story #skip-btn:hover{border-color:var(--ink)}
 @media(max-width:760px){
-  #module-screen.story{--lift:80px;--gap:.165}
+  #module-screen.story,#settle.story{--lift:80px;--gap:.165}
   .story .mod-head{left:9px;top:9px;min-width:0;padding:8px 24px 28px 16px;gap:10px}
   .story .mod-head h2{font-size:19px}
   .story .mod-head .grade-badge{display:none}
@@ -702,11 +711,11 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
 }
 /* 直式和接近方形的畫面：泡泡在頭頂正上方、箭頭朝下 */
 @media(max-aspect-ratio:7/5){
-  #module-screen.story{--gap:.27}
+  #module-screen.story,#settle.story{--gap:.27}
   .st-bubble{font-size:26px;padding:7px 18px 9px}
 }
 @media(max-aspect-ratio:23/20){
-  #module-screen.story{--top:190px}
+  #module-screen.story,#settle.story{--top:190px}
   .st-npc-say,.st-me-say{bottom:calc(34% + var(--h) + 24px);translate:-50% 0}
   .st-npc-say{right:auto;left:calc(50% - var(--gx))}
   .st-me-say{left:calc(50% + var(--gx))}
@@ -715,11 +724,11 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
   .hinting .st-npc-say{visibility:hidden}
   .st-think{bottom:calc(34% + var(--h) + 26px)}
 }
-@media(max-aspect-ratio:1/1) and (min-width:761px){#module-screen.story{--gap:.26}}
-@media(max-width:760px){#module-screen.story{--gap:.165}.st-bubble{font-size:19px;padding:4px 14px 6px}
+@media(max-aspect-ratio:1/1) and (min-width:761px){#module-screen.story,#settle.story{--gap:.26}}
+@media(max-width:760px){#module-screen.story,#settle.story{--gap:.165}.st-bubble{font-size:19px;padding:4px 14px 6px}
   .st-think{font-size:21px;padding:10px 24px 12px}.st-think div{gap:12px}}
 @media(max-height:560px) and (min-width:761px){
-  #module-screen.story{--ctl:112px;--top:12px;--gap:.36}
+  #module-screen.story,#settle.story{--ctl:112px;--top:12px;--gap:.36}
   .story .mod-head{left:9px;top:8px;min-width:0;padding:5px 22px 5px 16px}
   .story .mod-head h2{font-size:18px}.story .mod-head .grade-badge,.story .mod-progress{display:none}
   .story .mod-leave{top:8px;min-height:44px}
@@ -732,35 +741,196 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
   .story .mod-btns button{min-height:46px!important}
 }
 
-/* 結算 */
+/* 前景桌面蓋在人物上 */
+.st-fg{position:absolute;left:0;bottom:0;width:100%;height:auto;pointer-events:none}
+/* 泡泡句子長時換行，寬度不超過畫面邊 */
+.st-bubble.long{white-space:normal;width:max-content;text-wrap:balance;font-size:clamp(18px,calc(var(--sh)*.028),27px)}
+.st-npc-say.long{max-width:max(120px,calc(50vw - var(--gx) - var(--h)*.36 - 24px))}
+.st-me-say.long{max-width:max(120px,calc(50vw - var(--gx) - var(--h)*.39 - 24px))}
+.st-bubble small{margin-top:2px}
+.st-think.long{white-space:normal;width:max-content;max-width:min(430px,calc(100vw - 2*var(--gx)));font-size:clamp(20px,calc(var(--sh)*.028),27px);text-wrap:balance}
+.st-think.col div{flex-direction:column;gap:2px}
+.st-think.col p+p{font-size:1.05em}
+/* 桌上的圖卡、繪本、喇叭 */
+.st-card,.st-book{height:128%;background:#fff;border:4px solid var(--ink);box-shadow:5px 6px 0 rgba(60,30,8,.34)}
+.st-card{padding:5px;transform:rotate(-1.2deg)}
+.st-card img,.st-book img{filter:none;display:block}
+.st-book{height:150%;padding:7px 7px 7px 15px;background:linear-gradient(90deg,#e60012 9px,#141414 9px 11px,#fff 11px);transform:rotate(1deg)}
+.st-food.flip{animation:stFlip .5s cubic-bezier(.3,1.2,.5,1);transform-origin:0 50%}
+@keyframes stFlip{from{transform:translateX(-50%) perspective(700px) rotateY(-80deg);opacity:.2}}
+.st-play{pointer-events:auto;height:118%;aspect-ratio:1;border-radius:50%;background:var(--red);color:#fff;border:5px solid var(--ink);box-shadow:0 7px 0 var(--ink),0 0 0 9px rgba(255,255,255,.75);display:grid;place-items:center;margin-bottom:5%}
+.st-play .icon{width:54%;height:54%}
+.st-play:hover{background:#ff2437}.st-play:active{transform:translateY(5px);box-shadow:0 2px 0 var(--ink),0 0 0 9px rgba(255,255,255,.75)}
+.st-play.playing{animation:stPlay .7s ease-in-out infinite alternate}
+@keyframes stPlay{to{box-shadow:0 7px 0 var(--ink),0 0 0 20px rgba(255,255,255,.6)}}
+.sc-studio .st-food:empty{display:none}
+.st-credit{position:absolute;right:36px;top:16px;font-size:12px;font-weight:700;white-space:nowrap}
+/* 選擇題：四個答案排在對話框裡；面板比較高，桌上的東西往桌子後緣放，不被蓋住 */
+#module-screen.story.mode-choice{--ctl:262px}
+.mode-choice .st-food,.reading .st-food{bottom:max(calc(34% - var(--sh)*.1),calc(var(--ctl) - var(--lift) + var(--drop) + 6px))}
+.story .choice-grid{margin-top:12px;gap:12px}
+.story .choice-btn{min-height:58px;font-size:22px;line-height:1.25;font-weight:900}
+.story.mode-choice .mod-feedback{min-height:27px;margin-top:10px}
+.story.mode-choice .mod-btns{justify-content:flex-end}
+.story.mode-choice #replay-btn,.story.mode-choice #skip-btn{flex:0 0 auto;min-height:46px}
+.story.mode-choice #replay-btn{margin-right:auto}
+.story.mode-choice #next-btn{flex:0 1 300px;min-height:52px}
+.story #replay-btn[hidden]{display:none}
+/* 字磚拼拼樂：斜切大色塊的問答畫面 */
+#module-screen.story.tiles{--ctl:60px;--h:min(60dvh,40vw);--npcx:17vw}
+.tiles .st-me,.tiles .st-food,.tiles .st-bubble,.tiles .st-think,.tiles .st-name,.tiles .mod-ask{display:none!important}
+.tiles .st-npc{left:calc(50% - 50vw + var(--npcx))}
+.tl-rays{position:absolute;left:50%;top:50%;width:260vmax;height:260vmax;margin:-130vmax;pointer-events:none;
+  background:repeating-conic-gradient(rgba(255,217,0,.5) 0 6deg,rgba(255,255,255,.12) 6deg 12deg);animation:tlRays 60s linear infinite}
+@keyframes tlRays{to{transform:rotate(360deg)}}
+.tl-slab{position:absolute;left:calc(50% - 50vw - 60px);width:calc(100vw + 120px);top:calc(var(--sh) + var(--lift) - var(--drop) - 100dvh + 104px);
+  padding:10px 0 15px calc(36vw + 60px);background:var(--ink);color:#fff;transform:rotate(-3deg);
+  box-shadow:0 -9px 0 var(--red),0 9px 0 var(--yellow)}
+.tl-slab.in{animation:tlSlab .45s cubic-bezier(.2,1.2,.4,1) backwards}
+@keyframes tlSlab{from{transform:translateX(-105vw) rotate(-3deg)}}
+.tl-slab small{display:inline-block;background:var(--red);color:#fff;font-weight:900;font-size:18px;padding:1px 20px;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.tl-slab p{margin:2px 0 0;display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;font-weight:900;font-size:27px;line-height:1.2}
+.tl-slab b{font-size:52px;font-weight:900;color:var(--yellow);letter-spacing:.03em}
+.tl-slab.solved{background:var(--yellow);color:var(--ink);box-shadow:0 -9px 0 var(--ink),0 9px 0 var(--red)}
+.tl-slab.solved b{color:var(--ink)}
+.story.tiles .mod-controls{position:absolute;right:3vw;bottom:0;width:60vw;background:none;clip-path:none;padding:0 0 4px}
+.tl-mid{display:flex;align-items:center;gap:30px}
+.tl-pic{position:relative;flex:none}
+.tl-pic .st-card{height:clamp(120px,25dvh,220px);transform:rotate(-4deg)}
+.tl-pic .st-card img{height:100%;width:auto}
+.tl-pic .st-play{position:absolute;right:-22px;bottom:-14px;margin:0;height:66px;border-width:4px;box-shadow:0 4px 0 var(--ink)}
+.tl-pic .st-play:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.tl-pic .st-play.playing{animation:none;background:#ff5a4a}
+.tl-slots{display:flex;gap:12px;flex:1;transform:rotate(-2deg)}
+.tl-slot{--s:clamp(66px,min(13dvh,8vw),116px);width:var(--s);height:var(--s);background:rgba(20,20,20,.72);border:4px dashed #fff;color:var(--ink);font-weight:900;font-size:calc(var(--s)*.62);line-height:1;transform:skewX(-7deg)}
+.tl-slot.next{border-color:var(--yellow);box-shadow:0 0 0 4px var(--ink)}
+.tl-slot.on{background:#fff6dd;border:4px solid var(--ink);box-shadow:6px 6px 0 var(--red);animation:tlDrop .22s cubic-bezier(.3,1.7,.5,1)}
+@keyframes tlDrop{from{transform:skewX(-7deg) scale(1.55) rotate(9deg)}}
+.tl-slots.bad .tl-slot{background:#f6c4bb;animation:shake .35s ease}
+.tl-slots.ok{gap:0;animation:tlJoin .5s cubic-bezier(.3,1.7,.4,1)}
+.tl-slots.ok .tl-slot{background:var(--yellow);animation:none;border-left-width:0;box-shadow:0 7px 0 var(--ink)}
+.tl-slots.ok .tl-slot:first-child{border-left-width:4px}
+@keyframes tlJoin{0%{gap:26px}55%{gap:0;transform:rotate(-2deg) scale(1.16)}}
+.story .choice-grid.tl-tray{display:flex;gap:14px;margin:26px 0 0;padding:14px 26px 16px;background:var(--ink);clip-path:polygon(22px 0,100% 7%,calc(100% - 22px) 100%,0 94%);justify-content:center}
+.tl-tile{--s:clamp(56px,min(11dvh,7.6vw),94px);width:var(--s);height:var(--s);background:#fff6dd;border:4px solid var(--ink);box-shadow:inset 0 -7px 0 #e3c98f,0 0 0 3px #fff;font-weight:900;font-size:calc(var(--s)*.58);line-height:1;transform:rotate(var(--r));transition:transform .12s,background .12s;animation:tlDeal .35s cubic-bezier(.3,1.5,.5,1) var(--d) backwards}
+@keyframes tlDeal{from{transform:translateY(120px) rotate(30deg);opacity:0}}
+.tl-tile:hover:not(:disabled),.tl-tile:focus-visible{background:var(--red);color:#fff;box-shadow:inset 0 -7px 0 #a8000d,0 0 0 3px #fff;transform:rotate(0) scale(1.16)}
+.tl-tile.used{opacity:.22;transform:rotate(var(--r)) scale(.86)}
+.tl-tile.glow{background:var(--yellow);animation:tlGlow .5s ease-in-out infinite alternate}
+@keyframes tlGlow{to{box-shadow:inset 0 -7px 0 #d6a400,0 0 0 10px rgba(255,217,0,.65);transform:rotate(0) scale(1.1)}}
+.story.tiles #skip-btn{background:var(--paper);border:3px solid var(--ink);text-decoration:none;padding:6px 20px}
+.story.tiles .mod-feedback{background:var(--paper)!important;border:4px solid var(--ink);padding:7px 18px;margin-top:10px}
+.tl-cut{position:absolute;inset:0;z-index:9;overflow:hidden;pointer-events:none}
+.tl-cut[hidden]{display:none}
+.tl-cut i{position:absolute;left:-20vw;width:140vw;top:30%;height:40%;background:var(--ink);transform:rotate(-8deg);animation:tlBand 1.1s cubic-bezier(.2,.9,.3,1) both}
+.tl-cut i:first-child{background:var(--red);top:26%;height:48%;animation-delay:.05s;animation-duration:1.05s}
+@keyframes tlBand{0%{transform:translateX(-130vw) rotate(-8deg)}28%,72%{transform:rotate(-8deg)}100%{transform:translateX(130vw) rotate(-8deg)}}
+.tl-cut img{position:absolute;left:14vw;top:24%;height:58%;clip-path:inset(-20% -20% 26% -20%);animation:tlFace 1.1s ease both}
+@keyframes tlFace{0%{transform:translateX(-70vw) scaleX(-1)}26%{transform:scaleX(-1)}74%{transform:translateX(3vw) scaleX(-1)}100%{transform:translateX(120vw) scaleX(-1)}}
+.tl-cut b{position:absolute;left:44vw;top:50%;translate:0 -50%;color:var(--yellow);font-size:clamp(52px,11vw,150px);font-weight:900;letter-spacing:.04em;white-space:nowrap;text-shadow:7px 7px 0 var(--red);animation:tlWord 1.1s ease both}
+@keyframes tlWord{0%{transform:translateX(90vw) rotate(-8deg)}28%{transform:rotate(-8deg)}74%{transform:translateX(-2vw) rotate(-8deg)}100%{transform:translateX(-140vw) rotate(-8deg)}}
+@media(max-aspect-ratio:1/1){
+  #module-screen.story.tiles{--h:min(23dvh,46vw);--lift:34dvh;--npcx:26vw}
+  .tl-slab{padding-left:74px;top:calc(var(--sh) + var(--lift) - var(--drop) - 100dvh + 100px)}
+  .tl-slab p{font-size:21px}.tl-slab b{font-size:38px}
+  .story.tiles .mod-controls{right:4vw;width:92vw}
+  .tl-mid{flex-direction:column;align-items:stretch;gap:20px}
+  .tl-pic{align-self:flex-end;margin-right:22px}.tl-pic .st-card{height:clamp(110px,19dvh,230px);transform:rotate(4deg)}
+  .tl-slots{justify-content:center}.tl-slot{--s:clamp(58px,min(11dvh,18vw),120px)}
+  .story .choice-grid.tl-tray{margin-top:18px;gap:min(2.4vw,16px);padding:12px 16px 14px}.tl-tile{--s:clamp(42px,min(9.5dvh,12.4vw),100px);border-width:3px}
+}
+@media(max-height:560px) and (min-width:761px){
+  .tl-slab{top:calc(var(--sh) + var(--lift) - var(--drop) - 100dvh + 52px);padding-top:4px;padding-bottom:7px}.tl-slab b{font-size:32px}.tl-slab p{font-size:19px}.tl-slab small{font-size:14px}
+  .tl-pic .st-card{height:96px}.tl-pic .st-play{height:50px}.tl-slot{--s:60px}.story .choice-grid.tl-tray{margin-top:10px;padding:7px 20px 9px}.tl-tile{--s:50px}
+}
+/* 讀稿區 */
+.read-text{background:var(--paper);border:3.5px solid var(--ink);margin-top:10px;padding:8px 22px 10px;font-weight:900;font-size:30px;line-height:1.35;text-align:center}
+.read-text[hidden]{display:none}
+.read-text p{margin:0}
+.read-text ruby{ruby-align:center;margin:0 .06em}
+.read-text rt{font-size:.46em;font-weight:700;color:var(--red);visibility:hidden}
+.read-text.hint rt{visibility:visible}
+.read-text small{display:none;font-size:.62em;color:var(--mut);font-weight:700}
+.read-text.hint small{display:block}
+.read-text.page{font-size:22px;display:grid;grid-template-columns:1fr 1fr;gap:3px 18px;text-align:left}
+#module-screen.story.reading{--ctl:268px}
+#module-screen.story.reading:has(.read-text.page){--ctl:300px}
+.reading .mod-controls:has(.mod-feedback.show) .mod-feedback{margin-bottom:2px}
+@media(max-width:760px){
+  .story .choice-grid{grid-template-columns:1fr 1fr;gap:9px}.story .choice-btn{min-height:52px;font-size:18px;padding:5px 8px}
+  #module-screen.story.mode-choice:not(.tiles){--lift:170px}
+  #module-screen.story.reading{--lift:130px}#module-screen.story.reading:has(.read-text.page){--lift:240px}
+  .story.mode-choice #next-btn{flex:1;order:3;min-height:46px;font-size:19px}
+  .story.mode-choice .mod-feedback{font-size:15.5px;min-height:24px;margin-top:8px}.story .mod-feedback .score{font-size:15px}
+  .read-text.page small{display:block;visibility:hidden}.read-text.page.hint small{visibility:visible}
+  .st-bubble.long{font-size:17px}.st-bubble.xlong{font-size:15px;padding:3px 10px 5px}
+  .read-text{font-size:23px;padding:5px 10px 8px}.read-text.page{font-size:17.5px;grid-template-columns:1fr;text-align:center;gap:1px}
+  .st-card{height:112%}.st-book{height:130%}
+  .st-credit{font-size:9.5px;right:18px;top:15px}
+}
+@media(max-aspect-ratio:23/20){
+  .st-npc-say.long,.st-me-say.long{max-width:calc(50vw - 14px);translate:none}
+  .st-npc-say.long{left:calc(50% - 50vw + 8px)}
+  .st-me-say.long{left:auto;right:calc(50% - 50vw + 8px)}
+  .st-npc-say.long::after{left:calc(50vw - var(--gx) - 20px)!important}
+  .st-me-say.long::after{left:auto!important;right:calc(50vw - var(--gx) - 20px)!important}
+  .st-think.long{left:calc(50% - 50vw + 10px);translate:none;max-width:72vw}
+  .hinting:has(.st-think.long) .st-me-say:has(.st-dots){visibility:hidden}
+}
+@media(max-aspect-ratio:23/20) and (min-width:761px){.st-think:not(.long){left:max(calc(50% - var(--gx)),calc(50% - 50vw + 160px))}}
+@media(max-height:560px) and (min-width:761px){
+  #module-screen.story.mode-choice:not(.tiles){--ctl:158px}#module-screen.story.reading,#module-screen.story.reading:has(.read-text.page){--ctl:150px}
+  .st-card{height:105%}.st-book{height:112%}.story.tiles .mod-feedback{display:none}
+  .story.mode-choice .mod-feedback{margin-top:4px;font-size:15px;min-height:20px}
+  .story .choice-grid{margin-top:5px;gap:8px}.story .choice-btn{min-height:44px;font-size:17px;padding:2px 8px}
+  .story.mode-choice .mod-btns button{min-height:44px!important}
+  .read-text{margin-top:4px;padding:2px 14px 4px;font-size:21px}.read-text.page{font-size:16px}
+  .st-bubble.long,.st-think.long{font-size:15px;padding:3px 10px 5px}.st-bubble.xlong{font-size:13px}
+}
+
+/* 結算：同一個場景，角色一起慶祝 */
+#settle.story{--ctl:235px;background:#bc5518;padding:0;overflow:hidden}
+.se-top{position:absolute;left:50%;top:18px;translate:-50% 0;z-index:3;background:var(--yellow);padding:12px 62px 16px;text-align:center;
+  clip-path:polygon(20px 0,100% 0,calc(100% - 20px) 100%,0 100%);animation:seTop .4s cubic-bezier(.25,1.3,.4,1)}
+@keyframes seTop{from{transform:translateX(-60vw) skewX(-12deg)}}
+.se-top p{margin:0;font-weight:900;font-size:15px}
+.se-top h2{margin:0;font-size:38px;font-weight:900;letter-spacing:.08em;line-height:1.2;white-space:nowrap}
+.se-top .settle-stars{margin:4px 0 0}
+.se-top .settle-stars svg{width:50px;height:50px;color:#c9a200}
+.se-top .settle-stars svg.on{color:var(--red)}
+#settle.story .se-box{position:absolute;left:50%;bottom:0;translate:-50% 0;padding:16px 40px 18px 44px}
+.se-score{margin:0;display:flex;align-items:baseline;gap:16px;font-weight:700;font-size:15.5px}
+.se-score b{font-size:22px;font-weight:900}
+.se-row{display:flex;gap:10px;margin:12px 0 14px}
+.se-chip{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:1px 7px;background:var(--paper);border:3px solid var(--ink);padding:7px 11px;font-weight:700;font-size:14.5px;white-space:nowrap}
+.se-chip .icon,.se-chip img{width:26px;height:26px;color:var(--red);object-fit:contain}
+.se-chip b{font-size:20px;font-weight:900;color:var(--red);margin-left:auto}
+.se-chip small{flex:1 0 100%;font-size:12px;color:var(--mut);text-align:right}
+.se-box .gbtn{width:100%;min-height:60px;font-size:22px}
+.st-stage.happy .st-who img{animation:stHop .62s ease-in-out infinite alternate}
+.st-stage.happy .st-me img{animation-delay:.3s}
+@keyframes stHop{to{transform:translateY(-5%)}}
+.st-food.glow{height:calc(var(--sh)*.25)}
+.st-food.glow::before{content:"";position:absolute;inset:-45% -90%;background:radial-gradient(closest-side,rgba(255,226,110,.85),rgba(255,226,110,0));z-index:-1}
+@media(max-width:760px){
+  #settle.story{--lift:150px;--top:228px}
+  .se-top{padding:9px 40px 12px;top:10px}.se-top h2{font-size:28px}.se-top .settle-stars svg{width:38px;height:38px}
+  #settle.story .se-box{padding:13px 20px 12px 24px}
+  .se-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:9px 0 11px}
+}
+@media(max-height:560px) and (min-width:761px){
+  .se-top{top:0;padding:4px 34px 7px}.se-top h2{font-size:23px}.se-top .settle-stars svg{width:28px;height:28px}
+  #settle.story .se-box{padding:8px 30px 9px 34px}.se-row{margin:6px 0 7px}.se-chip{padding:3px 9px}.se-box .gbtn{min-height:44px;font-size:18px}
+}
 #settle{position:absolute;inset:0;z-index:64;display:none;align-items:center;justify-content:center;padding:18px;
   background:rgba(10,12,30,.34)}
 #settle.open{display:flex}
-.settle-card{background:var(--paper);border:5px solid var(--ink);box-shadow:10px 10px 0 rgba(0,0,0,.65);
-  width:min(640px,100%);max-height:92dvh;overflow-y:auto;animation:panelIn .35s cubic-bezier(.25,1.3,.4,1)}
-.settle-head{background:var(--yellow);border-bottom:5px solid var(--ink);padding:15px 30px 13px;position:relative;overflow:hidden}
-.settle-head::after{content:"";position:absolute;right:-24px;top:0;bottom:0;width:200px;
-  background-image:radial-gradient(rgba(20,20,20,.2) 1.7px,transparent 1.8px);background-size:11px 11px}
-.settle-head h2{margin:0;font-size:34px;font-weight:900;letter-spacing:.1em;line-height:1.2}
-.settle-head p{margin:6px 0 0;font-weight:900;font-size:15px;line-height:1.45}
-.settle-body{padding:19px 26px calc(24px + var(--safe-b))}
 .settle-stars{display:flex;justify-content:center;gap:13px;margin:2px 0 6px}
 .settle-stars svg{width:62px;height:62px;color:#d8cdb2}
 .settle-stars svg.on{color:var(--yellow2);animation:starPop .55s cubic-bezier(.3,1.6,.5,1) both}
 .settle-stars svg.on:nth-child(2){animation-delay:.16s}
 .settle-stars svg.on:nth-child(3){animation-delay:.32s}
 @keyframes starPop{from{transform:scale(0) rotate(-40deg)}}
-.reward-rows{display:flex;flex-direction:column;gap:10px;margin:16px 0}
-.reward-row{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid var(--ink);
-  padding:11px 17px;box-shadow:4px 4px 0 var(--ink);font-weight:700}
-.reward-row .icon{width:29px;height:29px;color:var(--red)}
-.reward-row b{font-size:19px}
-.reward-row .amt{margin-left:auto;font-size:23px;font-weight:900;color:var(--red);font-variant-numeric:tabular-nums}
-.settle-word{display:flex;align-items:center;gap:16px;background:var(--cream);border:3px dashed #c99a3f;padding:12px 18px;margin-bottom:19px}
-.settle-word svg{height:58px;width:auto}
-.settle-word b{font-size:22px;display:block}
-.settle-word span{color:var(--mut);font-weight:700;font-size:14.5px}
-.settle-card .gbtn{width:100%;min-height:62px;font-size:21px}
 
 /* 直式平板／窄視窗：場景比例收回接近原圖，仍佔主要高度 */
 @media(min-width:761px) and (max-aspect-ratio:1/1){
@@ -837,6 +1007,7 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const ICONS={
+  keyboard:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 15h10"/>',
   lantern:'<path d="M12 2v2.5"/><path d="M8.5 4.5h7"/><ellipse cx="12" cy="12" rx="6.5" ry="6"/><path d="M12 6c-2 1.8-2 10.2 0 12M12 6c2 1.8 2 10.2 0 12"/><path d="M8.5 19.5h7"/><path d="M12 19.5V22"/>',
   star:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8Z"/>',
   mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
@@ -875,70 +1046,31 @@ const NPC_LINES={
 };
 /* 名牌只放名字：「阿婆・秀英」顯示「秀英」 */
 const plateName=name=>name.split("・").pop();
-const sp=(t,ask)=>({t,ask});
-const ch=(t,ask,options,ans)=>({t,ask,options,ans});
+const ck=(say,more,ask,options,ans)=>({say,ask,options,ans,...more});
+const LS=n=>"assets/lesson/"+n+".webp",BF=n=>"assets/template-preview/breakfast-"+n+".webp";
+/* 示範音跟 demo_v2 用同一批檔案（四縣腔） */
+const VF="https://dn9mvjhbyvvpc.cloudfront.net/files/";
+const VT="https://d3vbrku2h1b6nu.cloudfront.net/storage/app/public/files/";
+const VS=n=>"https://d1b8el2rvgr6a8.cloudfront.net/ihakka/public/media/scene_game/1-2/"+encodeURIComponent("四縣腔/1-2四縣腔-"+n).replace("%2F","/")+".wav";
+/* 連鎖生活任務（chain-quest/）和分級測驗（level-test/）是從 demo_v2 整頁複製過來的，用 iframe 打開 */
 const MODULE_DEFS=[
- {id:"scene",name:"客語互動場景",group:"基礎學習",loc:"home",where:"家",stage:1,grade:"1–2 年級",npc:"ama",mode:"speak",word:"招呼",sky:"#ffe9a8",ground:"#f2cf6b",prop:"家門口",
-  qs:[sp("打招呼","阿婆在門口等你，先跟她打聲招呼吧。"),sp("介紹自己","跟阿婆說說你是誰、幾年級吧。"),sp("說謝謝","阿婆拿點心給你，跟她說謝謝吧。"),sp("說再見","要回家了，跟阿婆說再見吧。")]},
- {id:"breakfast",name:"我要吃早餐",group:"基礎學習",loc:"home",where:"家",stage:1,grade:"1 年級",npc:"ama",mode:"speak",word:"飯",food:true,
-  /* 食物的客語用字、拼音與圖都照 demo_v2 的「我要吃早餐」 */
-  qs:[{food:"飯",py:"fan",zh:"白飯",imgs:["rice"]},{food:"卵包",py:"lonˋ bauˊ",zh:"荷包蛋",imgs:["egg"]},
-      {food:"蘿蔔粄",py:"loˇ ped banˋ",zh:"蘿蔔糕",imgs:["radish-cake"]},{food:"豆乳",py:"teu nen",zh:"豆漿",imgs:["soy-milk"]},
-      {food:"麵包、牛乳",py:"mien bauˊ、ngiuˇ nen",zh:"麵包和牛奶",imgs:["bread","milk"],
-       ask:"這次桌上有兩樣，都講給阿婆聽吧。"}]},
- {id:"outing",name:"戶外教學趣",group:"基礎學習",loc:"hall",where:"公廳",stage:2,grade:"2–3 年級",npc:"bird",mode:"choice",word:"稻田",sky:"#aee3f5",ground:"#8fd45e",prop:"公廳前禾埕",
-  qs:[ch("戶外教學","老師指著一大片綠綠的田，這是什麼呢？",["池塘","稻田","曬穀場","巷口"],1),
-      ch("戶外教學","水面上映著天空、還有鴨子在游，這是什麼呢？",["大榕樹","禾埕","池塘","公廳"],2),
-      ch("戶外教學","樹下好涼快，大家在這裡休息，這是什麼樹呢？",["大榕樹","香蕉樹","竹子","檳榔樹"],0),
-      ch("戶外教學","公廳前面圓圓的、曬著穀子的地方叫什麼呢？",["操場","曬穀場","菜園","停車場"],1)]},
- {id:"listen1",name:"聽音辨字 1",group:"基礎學習",loc:"school",where:"學校",stage:2,grade:"3 年級",npc:"qing",mode:"choice",word:"太陽",sky:"#dff3fb",ground:"#f7ecd2",prop:"教室",
-  qs:[ch("聽音辨字","聽示範音，選出你聽到的詞吧。（題目示意）",["月亮","太陽","星星","雲朵"],1),
-      ch("聽音辨字","聽示範音，選出你聽到的詞吧。（題目示意）",["小狗","小貓","小鳥","小魚"],2),
-      ch("聽音辨字","聽示範音，選出你聽到的詞吧。（題目示意）",["蘋果","香蕉","西瓜","葡萄"],0),
-      ch("聽音辨字","聽示範音，選出你聽到的詞吧。（題目示意）",["鉛筆","書包","課本","尺"],1)]},
- {id:"tiles",name:"字磚拼拼樂",group:"基礎學習",loc:"yard",where:"曬穀場",stage:2,grade:"3–4 年級",npc:"skink",mode:"choice",word:"客庄",sky:"#ffe9a8",ground:"#f2cf6b",prop:"曬穀場",
-  qs:[ch("字磚拼拼樂","把字磚排好，哪一個是「客庄」呢？",["庄—客","客—庄","客—村","庄—村"],1),
-      ch("字磚拼拼樂","把字磚排好，哪一個是「燈籠」呢？",["籠—燈","燈—火","燈—籠","火—籠"],2),
-      ch("字磚拼拼樂","把字磚排好，哪一個是「學校」呢？",["校—學","學—校","學—生","校—園"],1),
-      ch("字磚拼拼樂","把字磚排好，哪一個是「早餐」呢？",["餐—早","早—上","晚—餐","早—餐"],3)]},
- {id:"listen2",name:"聽音辨字 2",group:"基礎學習",loc:"school",where:"學校",stage:2,grade:"4 年級",npc:"qing",mode:"choice",word:"學校",sky:"#dff3fb",ground:"#f7ecd2",prop:"教室",
-  qs:[ch("聽音辨字","聽示範音，選出你聽到的詞吧。（題目示意）",["老師","同學","學校","教室"],2),
-      ch("聽音辨字","聽示範音，選出你聽到的詞吧。（題目示意）",["操場","圖書館","食堂","校門"],1),
-      ch("聽音辨字","聽示範音，選出你聽到的詞吧。（題目示意）",["功課","考試","放假","上課"],0),
-      ch("聽音辨字","聽示範音，選出你聽到的詞吧。（題目示意）",["朋友","家人","鄰居","客人"],3)]},
- {id:"pinyin",name:"拼音磚",group:"基礎學習",loc:"school",where:"學校",stage:3,grade:"5–6 年級",npc:"qing",mode:"choice",word:"拼音",sky:"#dff3fb",ground:"#f7ecd2",prop:"教室黑板",
-  qs:[ch("拼音磚","聽示範音，選出正確的拼音磚吧。（拼音示意）",["ha","ka","pa","ta"],0),
-      ch("拼音磚","聽示範音，選出正確的拼音磚吧。（拼音示意）",["mi","ni","li","si"],2),
-      ch("拼音磚","聽示範音，選出正確的拼音磚吧。（拼音示意）",["gong","kong","hong","tong"],1),
-      ch("拼音磚","聽示範音，選出正確的拼音磚吧。（拼音示意）",["fan","van","pan","tan"],0)]},
- {id:"radio",name:"客庄廣播電台",group:"課堂互動測驗",loc:"radio",where:"廣播電台",stage:3,grade:"5–6 年級",npc:"jialing",mode:"speak",word:"廣播",sky:"#bfe6f2",ground:"#a8d65e",prop:"錄音室",
-  qs:[sp("廣播開場","對著麥克風，先跟聽眾打招呼吧。"),sp("天氣提醒","提醒大家今天天氣怎麼樣吧。"),sp("活動消息","跟大家說週末有什麼活動吧。"),sp("廣播結尾","節目要結束了，跟聽眾說再見吧。")]},
- {id:"story",name:"繪本朗讀",group:"課堂互動測驗",loc:"school",where:"學校",stage:3,grade:"4–6 年級",npc:"qing",mode:"speak",word:"繪本",sky:"#dff3fb",ground:"#f7ecd2",prop:"教室閱讀角",
-  qs:[sp("繪本第 1 頁","照著繪本這一頁，慢慢唸出來吧。"),sp("繪本第 2 頁","翻到下一頁，繼續唸吧。"),sp("繪本第 3 頁","主角遇到朋友了，把這段唸出來吧。"),sp("繪本最後一頁","故事結束了，把最後一句唸完吧。")]},
- {id:"wherehome",name:"你家在哪",group:"情境應用",loc:"alley",where:"巷口",stage:4,grade:"國小高年級",npc:"firefly",mode:"speak",word:"巷口",sky:"#ffe3c2",ground:"#e8dcc0",prop:"巷口",
-  qs:[sp("你家在哪","火焰蟲問你家在哪，講給牠聽吧。"),sp("家附近有什麼","說說你家附近有什麼地方吧。"),sp("怎麼走回家","從巷口怎麼走回你家，講講看吧。"),sp("邀朋友來玩","邀火焰蟲週末來你家玩吧。")]},
- {id:"holiday",name:"休假日",group:"情境應用",loc:"park",where:"公園",stage:4,grade:"國中",npc:"azhe",mode:"speak",word:"公園",sky:"#aee3f5",ground:"#5cb84a",prop:"公園涼亭",
-  qs:[sp("休假日","阿哲問你休假日都做什麼，講講看吧。"),sp("最喜歡的地方","說說休假最喜歡去哪裡吧。"),sp("跟誰一起去","說說你都跟誰一起出去玩吧。"),sp("下次的計畫","下次休假想做什麼，講給阿哲聽吧。")]},
- {id:"chain",name:"連鎖生活任務",group:"情境應用",loc:"street",where:"街道",stage:4,grade:"國中",npc:"lion",mode:"speak",word:"街道",sky:"#ffe9a8",ground:"#e8dcc0",prop:"石板街道",
-  qs:[sp("任務 1／4","先去雜貨店，跟阿明伯說你要買什麼吧。"),sp("任務 2／4","再到公廳，跟阿啾箭說一聲你來了。"),sp("任務 3／4","接著去公園，找阿哲說句話吧。"),sp("任務 4／4","最後回到家門口，跟阿婆說你回來了。")]},
- {id:"internet",name:"網路世界",group:"課堂互動測驗",loc:"school",where:"學校",stage:4,grade:"國中",npc:"qing",mode:"choice",word:"網路",sky:"#dff3fb",ground:"#f7ecd2",prop:"電腦教室",
-  qs:[ch("網路世界","在網路上留言，怎麼做比較好呢？",["罵人沒關係","有禮貌地留言","亂貼別人的照片","用假名字騙人"],1),
-      ch("網路世界","哪些資料不可以公開在網路上呢？",["喜歡的顏色","家裡住址","喜歡的食物","興趣"],1),
-      ch("網路世界","查資料查到奇怪的網站，應該怎麼辦呢？",["馬上下載東西","先問老師或大人","把密碼打進去","傳給所有同學"],1),
-      ch("網路世界","同學傳了不舒服的訊息給你，怎麼做呢？",["跟著一起傳","自己忍著不說","告訴老師或家人","回罵回去"],2)]},
- {id:"guide",name:"巷口帶路",group:"課堂互動測驗",loc:"alley",where:"巷口",stage:4,grade:"國中",npc:"firefly",mode:"choice",word:"帶路",sky:"#ffe3c2",ground:"#e8dcc0",prop:"巷口路標",
-  qs:[ch("巷口帶路","從巷口去學校，要先怎麼走呢？",["往左轉","往右轉","往回走","原地不動"],0),
-      ch("巷口帶路","走到大榕樹旁邊，接下來呢？",["跳過去","直直往前走","往右轉","爬上樹"],2),
-      ch("巷口帶路","看到池塘以後，學校在哪裡呢？",["池塘裡面","過了池塘就到","要游過去","在山上"],1),
-      ch("巷口帶路","朋友迷路了，你會怎麼跟他說呢？",["自己想辦法","在巷口等我，我帶你去","不要來了","隨便走"],1)]},
- {id:"reading",name:"課文朗誦",group:"客語認證模擬評分",loc:"radio",where:"廣播電台",stage:5,grade:"認證",npc:"jialing",mode:"speak",word:"課文",sky:"#bfe6f2",ground:"#a8d65e",prop:"錄音室",
-  qs:[sp("課文第 1 句","照著課文，逐句慢慢唸吧。"),sp("課文第 2 句","唸下一句，注意停頓喔。"),sp("課文第 3 句","這一句比較長，慢慢來就好。"),sp("課文第 4 句","最後一句，唸完就完成囉。")]},
- {id:"leveltest",name:"分級測驗",group:"客語認證模擬評分",loc:"test",where:"評測站",stage:5,grade:"認證",npc:"system",mode:"choice",word:"測驗",sky:"#ffe3c2",ground:"#f2cf6b",prop:"評測站",
-  qs:[ch("分級測驗","聽示範音，選出你聽到的詞吧。（題目示意）",["早餐","午餐","晚餐","點心"],0),
-      ch("分級測驗","把字磚排好，哪一個是「燈籠」呢？",["籠—燈","燈—籠","燈—火","火—籠"],1),
-      ch("分級測驗","在巷口迷路了，應該先怎麼辦呢？",["亂走","找大人或看路標","大哭","躲起來"],1),
-      ch("分級測驗","聽示範音，選出正確的拼音磚吧。（拼音示意）",["ha","ka","pa","ta"],1),
-      ch("分級測驗","完成一個模組，街道上會發生什麼事呢？",["下雨","一盞燈籠亮起來","房子不見","天黑了"],1)]}
+ /* 題目、客語用字、拼音、示範音和圖都照 demo_v2 同名單元；q.w 客語、q.py 拼音、q.zh 華語、q.au 示範音 */
+ {id:"scene",game:"scene",name:"客語互動場景",group:"基礎學習",loc:"home",where:"家",stage:1,grade:"1–2 年級",npc:"ama",mode:"speak",how:"玩遊戲、跟著唸",word:"果子",card:LS("fruit-banana"),qs:[]},
+ {id:"breakfast",game:"breakfast",name:"我要吃早餐",group:"基礎學習",loc:"home",where:"家",stage:1,grade:"1 年級",npc:"ama",mode:"speak",word:"飯",food:true,card:BF("rice"),say:"你好食麼个？",qs:[]},
+ {id:"outing",game:"outing",name:"戶外教學趣",group:"基礎學習",loc:"hall",where:"公廳",stage:2,grade:"2–3 年級",npc:"bird",mode:"speak",how:"聽一聽、講看啊",word:"公廳",card:"assets/outing/q1.webp",qs:[]},
+ {id:"listen1",game:"listen",gradeKey:"3年",name:"聽音辨字 1",group:"基礎學習",loc:"school",where:"學校",stage:2,grade:"3 年級",npc:"qing",mode:"choice",how:"打客語字",listen:true,word:"豆腐",card:LS("w-tofu"),say:"仔細聽喔！",qs:[]},
+ {id:"tiles",game:"tiles",name:"字磚拼拼樂",group:"基礎學習",loc:"yard",where:"曬穀場",stage:2,grade:"3–4 年級",npc:"skink",mode:"choice",how:"拼字磚",word:"粄圓",card:"assets/tiles/7d0838016421.webp",qs:[]},
+ {id:"listen2",game:"listen",gradeKey:"4年",name:"聽音辨字 2",group:"基礎學習",loc:"school",where:"學校",stage:2,grade:"4 年級",npc:"qing",mode:"choice",how:"打客語字",listen:true,word:"月餅",card:LS("w-mooncake"),say:"仔細聽喔！",qs:[]},
+ {id:"pinyin",game:"pinyin",name:"拼音磚",group:"基礎學習",loc:"school",where:"學校",stage:3,grade:"5–6 年級",npc:"qing",mode:"speak",how:"拼拼音、開口唸",word:"翕相",card:"assets/pinyin/d4c684f2af44.webp",qs:[]},
+ {id:"radio",game:"radio",name:"客庄廣播電台",group:"課堂互動測驗",loc:"radio",where:"廣播電台",stage:3,grade:"5–6 年級",npc:"jialing",mode:"choice",how:"拖拼音修廣播",word:"廣播",card:"assets/radio/253481b7f14e.jpg",qs:[]},
+ {id:"story",game:"story",name:"繪本朗讀",group:"課堂互動測驗",loc:"school",where:"學校",stage:3,grade:"4–6 年級",npc:"qing",mode:"speak",how:"大聲唸繪本",word:"繪本",card:"assets/story/01.jpg",qs:[]},
+ {id:"wherehome",game:"wherehome",name:"你家在哪",group:"情境應用",loc:"alley",where:"巷口",stage:4,grade:"國小高年級",npc:"firefly",mode:"speak",how:"打電話問朋友",word:"巷口",qs:[]},
+ {id:"holiday",game:"holiday",name:"休假日",group:"情境應用",loc:"park",where:"公園",stage:4,grade:"國中",npc:"azhe",mode:"speak",how:"看情境、說客語",word:"公園",qs:[]},
+ {id:"chain",embed:"chain-quest/index.html",name:"連鎖生活任務",group:"情境應用",loc:"street",where:"街道",stage:4,grade:"國中",npc:"lion",mode:"speak",word:"街道",qs:[]},
+ {id:"internet",game:"networld",name:"網路世界",group:"課堂互動測驗",loc:"school",where:"學校",stage:4,grade:"國中",npc:"qing",mode:"speak",how:"看圖說想法",word:"網路",card:"assets/networld/cover.webp",qs:[]},
+ {id:"guide",game:"walk",name:"巷口帶路",group:"課堂互動測驗",loc:"alley",where:"巷口",stage:5,grade:"高中",npc:"firefly",mode:"speak",how:"走讀客莊說客語",word:"帶路",card:"assets/walk/cover.webp",qs:[]},
+ {id:"reading",game:"reading",name:"課文朗誦",group:"客語認證模擬評分",loc:"radio",where:"廣播電台",stage:5,grade:"認證",npc:"jialing",mode:"speak",how:"照著課文唸",word:"課文",qs:[]},
+ {id:"leveltest",embed:"level-test/index.html",name:"分級測驗",group:"客語認證模擬評分",loc:"test",where:"評測站",stage:5,grade:"認證",npc:"system",mode:"choice",word:"測驗",qs:[]}
 ];
 const DEF=id=>MODULE_DEFS.find(m=>m.id===id);
 const REC_ORDER=["scene","breakfast","outing","listen1","tiles","listen2","pinyin","radio","story","wherehome","holiday","chain","internet","guide","reading","leveltest"];
@@ -968,6 +1100,17 @@ const state={
 };
 
 /* ===== 聲音：音效與背景音樂各自的音量（0–100），自動存在 localStorage ===== */
+/* 腔調：目前只有四縣腔有題目和示範音，其他先列出來不能選；開放時把 on 改成 true */
+const DIALECTS=[["sixian","四縣腔",true],["hailu","海陸腔"],["dapu","大埔腔"],["raoping","饒平腔"],["zhaoan","詔安腔"],["southSixian","南四縣腔"]]
+  .map(([id,name,on])=>({id,name,on:!!on}));
+const DIALECT_KEY="hakka-phaser-dialect";
+let dialect=DIALECTS[0];
+try{dialect=DIALECTS.find(d=>d.on&&d.id===localStorage.getItem(DIALECT_KEY))||dialect}catch{}
+function setDialect(id){
+  const d=DIALECTS.find(v=>v.id===id);if(!d?.on)return;
+  dialect=d;$("#hud-dialect").textContent=d.name;
+  try{localStorage.setItem(DIALECT_KEY,d.id)}catch{}
+}
 const AUDIO_KEY="hakka-phaser-audio";
 const audio={sfx:50,bgm:40};
 try{
@@ -1824,7 +1967,7 @@ function openLocMenu(b){
       return `<button class="lm-row slant-sm" data-mod="${id}">
         <span class="key-cap">${i+1}</span>
         <span class="lm-main"><span class="m-title"><b>${m.name}</b><span class="grade-badge slant-sm">${m.grade.replace(" ","")}</span></span>
-        <span class="lm-meta">${m.group}・第 ${m.stage} 階・${m.mode==="speak"?"按住說話":"點選作答"}</span></span>
+        <span class="lm-meta">${m.group}・第 ${m.stage} 階・${m.how||(m.mode==="speak"?"按住說話":"點選作答")}</span></span>
         ${rec?'<span class="lm-tag rec slant-sm">推薦</span>':""}
         <span class="lm-tag ${done?"done":"todo"} slant-sm">${done?"已完成":"未完成"}</span>
       </button>`}).join("")}
@@ -2125,7 +2268,7 @@ function renderBook(body){
       ${g.items.map(m=>`
         <button class="module-row ${isDone(m.id)?"done-row":""}" data-module="${m.id}">
           <div class="m-main"><span class="m-title"><b>${m.name}</b><span class="grade-badge slant-sm">${m.grade.replace(" ","")}</span>${nxt&&nxt.id===m.id?'<span class="lm-tag rec slant-sm">推薦</span>':""}</span>
-          <span class="m-meta">${m.where}・${m.mode==="speak"?"按住說話":"點選作答"}</span></div>
+          <span class="m-meta">${m.where}・${m.how||(m.mode==="speak"?"按住說話":"點選作答")}</span></div>
           <span class="m-tag">${CROSS_STAGE.has(m.id)?"跨階段":"第 "+m.stage+" 階"}</span>
           <span class="lm-tag ${isDone(m.id)?"done":"todo"} slant-sm">${isDone(m.id)?"已完成":"未完成"}</span>
           <span class="m-go slant-sm">${isDone(m.id)?"再練一次":"開始練習"}</span>
@@ -2150,8 +2293,9 @@ const ABOUT_HTML=`
     <h3>使用素材</h3>
     <ul>
       <li>遊戲引擎：Phaser（MIT 授權）</li>
-      <li>字型：Noto Sans TC（SIL OFL 授權）</li>
+      <li>字型：Noto Sans TC、源石黑體（SIL OFL 授權）</li>
       <li>圖像：部分圖像以 AI 工具生成，再由人工挑選修整</li>
+      <li>繪本〈𠊎中意讀書〉：文 LettaMachoga，圖 Wiehan de Jager，African Storybook Initiative（CC BY 4.0）</li>
     </ul>
     <h3>聯絡我們</h3>
     <p><a href="mailto:youthhakkaservice@gmail.com">youthhakkaservice@gmail.com</a></p>
@@ -2202,6 +2346,9 @@ function renderDoc(body,html){
 }
 function renderSettings(body){
   body.innerHTML=`
+    <div class="set-row set-dialect"><div><b>腔調</b><span>現在可以練四縣腔，其他腔調還在準備喔</span></div>
+      <div class="dialect-grid" role="radiogroup" aria-label="腔調">${DIALECTS.map(d=>
+        `<button class="slant-sm" role="radio" data-dialect="${d.id}" aria-checked="${d===dialect}"${d.on?"":" disabled"}>${d.name}</button>`).join("")}</div></div>
     <div class="set-rows">
       ${[["sfx","音效","按鈕和答對的聲音"],["bgm","背景音樂","進關卡會自動變小聲"]].map(([k,name,note])=>`
       <div class="set-row"><div><b>${name}</b><span>${note}</span></div><div class="spacer"></div>
@@ -2229,6 +2376,10 @@ function renderSettings(body){
       <button class="set-row" data-doc="about"><div><b>關於遊戲</b><span>設計、素材和版權</span></div><div class="spacer"></div><span class="go">打開</span></button>
       <button class="set-row" data-doc="privacy"><div><b>隱私權說明</b><span>玩遊戲時會用到哪些資料</span></div><div class="spacer"></div><span class="go">打開</span></button>
     </div>`;
+  body.querySelectorAll("[data-dialect]").forEach(b=>b.addEventListener("click",()=>{
+    sClick();setDialect(b.dataset.dialect);
+    body.querySelectorAll("[data-dialect]").forEach(v=>v.setAttribute("aria-checked",v.dataset.dialect===dialect.id));
+  }));
   body.querySelectorAll("[data-doc]").forEach(b=>b.addEventListener("click",()=>{sClick();openPanel(b.dataset.doc)}));
   body.querySelectorAll("[data-vol]").forEach(el=>{
     el.addEventListener("input",()=>{
@@ -2279,19 +2430,6 @@ function transition(sub,title,midFn,doneFn){
 
 /* ===== 模組引擎（全部模組共用） ===== */
 const quiz={def:null,idx:0,correct:0,answered:false,holding:false,holdStart:0,scores:[],attempts:0};
-const SCENE_SPRITE={home:"bld-home",hall:"bld-hall",store:"bld-store",school:"bld-school",
-  radio:"bld-radio",park:"bld-park",test:"bld-test",yard:"bld-yard",alley:"bld-alley",street:"bld-street"};
-function sceneSVG(m){
-  const main=SCENE_SPRITE[m.loc]||"bld-home";
-  return `<div class="scene-art" role="img" aria-label="${m.where}場景"
-      style="background:linear-gradient(180deg,${m.sky} 0%,#fff3d6 82%)">
-    <div class="sa-ground"></div>
-    <img class="sa-tree" src="assets/template-preview/deco-tree.webp" alt="">
-    <img class="sa-main" src="assets/template-preview/${main}.webp" alt="">
-    <img class="sa-lantern" src="assets/template-preview/deco-groundlamp.webp" alt="">
-    <span class="sa-where">${m.where}</span>
-  </div>`;
-}
 function enterModule(id){
   if(state.inModule)return;
   const m=DEF(id);if(!m)return;
@@ -2300,15 +2438,74 @@ function enterModule(id){
     quiz.def=m;quiz.idx=0;quiz.correct=0;quiz.scores=[];
     buildModule(m);
     $("#module-screen").classList.add("open");
-    showQuestion();
+    if(!m.embed&&!m.game)showQuestion();
   });
 }
-const foodImg=n=>"assets/template-preview/breakfast-"+n+".webp";
+/* 情境關卡：淡背景＋人物＋前景桌面三層，題目的圖放在桌上 */
+const SCENE_OF={home:"kitchen",hall:"hall",yard:"hall",school:"classroom",test:"classroom",radio:"studio",park:"park",alley:"alley",street:"alley"};
+const SCENE_ALT={kitchen:"客庄老屋的廚房",hall:"公廳前的禾埕",classroom:"學校教室",studio:"廣播電台錄音室",park:"公園草地",alley:"庄裡的巷口"};
+/* 站在桌子後面時的大小：吉祥物身形矮，圖高倍數另外給；flip 為 1 表示原圖就朝右 */
+const CAST={"mascot-firefly":[1.32],"mascot-bird":[1.3,1],"mascot-skink":[1.45],"mascot-lion":[1.4,1]};
+function stageHTML(m){
+  const k=SCENE_OF[m.loc]||"kitchen",sprite=NPC_SPRITE[m.npc],c=CAST[sprite]||[1.62],dir="assets/template-preview/scene-"+k;
+  return `<div class="st-stage sc-${k}">
+          <img class="st-bg" src="${dir}-bg.webp" alt="${SCENE_ALT[k]}">
+          <div class="st-cast">
+            ${sprite?`<div class="st-who st-npc" style="--k:${c[0]};--flip:${c[1]||-1}"><img src="${npcPortraitUrl(sprite)}" alt="${plateName(NPC_LINES[m.npc].name)}"></div>`:""}
+            <div class="st-who st-me"><img src="${npcPortraitUrl("npc-xiaoke")}" alt=""></div>
+          </div>
+          <img class="st-fg" src="${dir}-fg.webp" alt="">
+          <div class="st-food" id="food-layer"></div>
+          <div class="st-bubble st-npc-say" id="mod-bubble"></div>
+          <div class="st-bubble st-me-say" id="me-bubble" hidden></div>
+          <div class="st-think" id="hint-cloud" aria-live="polite" hidden></div>
+        </div>`;
+}
+/* 示範音：一次只放一個，音量跟著「音效」走 */
+let voice=null;
+function stopVoice(){
+  if(!voice)return;
+  voice.onended=voice.onerror=null;voice.pause();voice=null;
+  $("#st-play")?.classList.remove("playing");setWave("");muteBgm(false);
+}
+function playVoice(url){
+  stopVoice();if(!url)return;
+  const a=voice=new Audio(url),end=()=>{if(voice===a)stopVoice()};
+  a.volume=audio.sfx/100;
+  a.onended=end;
+  const fail=e=>{if(voice!==a||e?.name==="AbortError")return;stopVoice();
+    if(e?.name!=="NotAllowedError")toast("示範音暫時放不出來，等一下再試試看喔。")};
+  a.onerror=()=>fail();
+  $("#st-play")?.classList.add("playing");muteBgm(true);
+  a.play().catch(fail);
+}
+function buildEmbed(m){
+  $("#module-root").innerHTML=`
+  <section id="module-screen" class="embed">
+    <div class="mod-head">
+      <div><div class="mod-sub">${m.group}・在${m.where}</div><div class="mod-title"><h2>${m.name}</h2><span class="grade-badge slant-sm">${m.grade}</span></div></div>
+      <button class="mod-leave slant-sm em-done" id="em-done" hidden>去點燈籠</button>
+      <button class="mod-leave slant-sm" id="mod-leave">先離開</button>
+    </div>
+    <div class="em-body"><p>正在打開${m.name}，等一下喔…</p>
+      <iframe id="em-frame" src="${m.embed}" title="${m.name}" allow="microphone; autoplay"></iframe></div>
+  </section>
+  <div id="settle"></div>`;
+  $("#mod-leave").addEventListener("click",leaveModule);
+  $("#em-done").addEventListener("click",()=>{sClick();finishQuiz()});
+}
+/* 裡面的頁面完成時會通知過來，這時才出現「去點燈籠」 */
+window.addEventListener("message",e=>{
+  if(e.origin===location.origin&&e.data?.type==="embed-complete"&&e.source===$("#em-frame")?.contentWindow){$("#em-done").hidden=false}
+});
+function closeEmbed(){$("#em-frame")?.remove()} /* 離開時關掉，聲音和麥克風才會停 */
 function buildModule(m){
   const npc=NPC_LINES[m.npc];
-  if(m.food)m.qs.flatMap(q=>q.imgs).forEach(n=>{const i=new Image();i.src=foodImg(n)});
+  if(m.embed){buildEmbed(m);return}
+  if(m.game){GAMES[m.game].build(m);return}
+  m.qs.flatMap(q=>[...(q.imgs||[]),q.pic,q.book]).filter(Boolean).forEach(n=>{const i=new Image();i.src=n});
   $("#module-root").innerHTML=`
-  <section id="module-screen" class="${m.mode==="choice"?"mode-choice":"mode-speak"}${m.food?" story":""}">
+  <section id="module-screen" class="${m.mode==="choice"?"mode-choice":"mode-speak"} story${m.read?" reading":""}${m.tiles?" tiles":""}">
     <div class="mod-head">
       <div><div class="mod-sub">${m.group}・在${m.where}</div><div class="mod-title"><h2>${m.name}</h2><span class="grade-badge slant-sm">${m.grade.replace(" ","")}</span></div></div>
       <div class="mod-qcount slant-sm" id="mod-qcount"></div>
@@ -2317,29 +2514,21 @@ function buildModule(m){
     <div class="mod-progress" id="mod-progress">${m.qs.map(()=>"<i></i>").join("")}</div>
     <div class="mod-body">
       <div class="scene-wrap">
-        ${m.food?`<div class="st-stage">
-          <img class="st-bg" src="assets/template-preview/scene-kitchen.webp" alt="客庄老屋的廚房">
-          <div class="st-cast">
-            <div class="st-who st-npc"><img src="${npcPortraitUrl(NPC_SPRITE[m.npc])}" alt="${plateName(npc.name)}"></div>
-            <div class="st-who st-me"><img src="${npcPortraitUrl("npc-xiaoke")}" alt=""></div>
-          </div>
-          <div class="st-food" id="food-layer"></div>
-          <div class="st-bubble st-npc-say" id="mod-bubble"></div>
-          <div class="st-bubble st-me-say" id="me-bubble" hidden></div>
-          <div class="st-think" id="hint-cloud" aria-live="polite" hidden></div>
-        </div>`:sceneSVG(m)+'<div class="bubble" id="mod-bubble" style="left:4%;top:16%;width:34%"></div>'}
+        ${stageHTML(m)}
       </div>
       <div class="mod-controls">
-        ${m.food?`<div class="st-name slant-sm">${plateName(npc.name)}</div>`:""}
+        <div class="st-name slant-sm">${plateName(npc.name)}</div>
         <div class="mod-ask">
           <div class="ask-main"><b id="mod-ask-title"></b><span id="mod-ask-sub"></span></div>
           <div class="wave" id="mod-wave">${"<i></i>".repeat(22)}</div>
         </div>
+        ${m.tiles?`<div class="tl-mid"><div class="tl-pic"><div class="st-card" id="tl-pic"></div><button class="st-play" id="st-play" aria-label="播放示範音">${icon("volume")}</button></div><div class="tl-slots" id="tl-slots"></div></div>`:""}
+        <div class="read-text" id="read-text" hidden></div>
         <div class="choice-grid" id="choice-grid"></div>
         <div class="mod-feedback" id="mod-feedback"></div>
         <div class="mod-btns">
           <button class="hold-btn slant-sm" id="hold-btn">${icon("mic")}<span id="hold-label">按住說話</span></button>
-          <button class="mod-btn slant-sm" id="replay-btn">${icon("volume")}<span id="replay-label">${m.food?"提示":"重念"}</span></button>
+          <button class="mod-btn slant-sm" id="replay-btn">${icon("volume")}<span id="replay-label">提示</span></button>
           <button class="mod-btn next slant-sm" id="next-btn" disabled>下一題</button>
           <button class="mod-btn slant-sm" id="skip-btn">跳過</button>
         </div>
@@ -2352,11 +2541,17 @@ function buildModule(m){
   $("#next-btn").addEventListener("click",nextQuestion);
   $("#skip-btn").addEventListener("click",()=>{
     if(quiz.answered)return;
-    sClick();quiz.scores.push(0);
+    stopVoice();sClick();quiz.scores.push(0);
     if(quiz.idx>=quiz.def.qs.length-1)finishQuiz();
     else{quiz.idx++;showQuestion()}
   });
   const hold=$("#hold-btn");
+  if(m.tiles){
+    $(".st-bg").insertAdjacentHTML("afterend",'<div class="tl-rays"></div><div class="tl-slab" id="tl-slab" aria-live="polite"></div>');
+    $("#module-screen").insertAdjacentHTML("beforeend",'<div class="tl-cut" id="tl-cut" aria-hidden="true" hidden></div>');
+    $("#st-play").addEventListener("click",()=>playVoice(m.qs[quiz.idx].au));
+  }
+  if(m.credit)$(".mod-controls").insertAdjacentHTML("beforeend",`<div class="st-credit">${m.credit}</div>`);
   hold.addEventListener("pointerdown",e=>{e.preventDefault();startHold()});
   hold.addEventListener("pointerup",endHold);
   hold.addEventListener("pointerleave",()=>{if(quiz.holding)endHold()});
@@ -2374,24 +2569,19 @@ function showQuestion(){
   $("#next-btn").disabled=true;
   $("#next-btn").textContent=quiz.idx>=m.qs.length-1?"看結算":"下一題";
   $("#skip-btn").disabled=false;
-  setWave("");
+  stopVoice();setWave("");
   const grid=$("#choice-grid");
-  if(m.food){
-    const fl=$("#food-layer");
-    fl.innerHTML=q.imgs.map(n=>`<img src="${foodImg(n)}" alt="">`).join("");
-    fl.setAttribute("role","img");fl.setAttribute("aria-label",q.zh);
-    fl.classList.remove("pop","cheer");void fl.offsetWidth;fl.classList.add("pop");
-    $("#mod-bubble").innerHTML="<b>你好食麼个？</b>";meSay(ST_DOTS);hintCloud(null);
-    $("#replay-label").textContent="提示";
-    $("#mod-ask-title").textContent=q.ask||"阿婆問你喜歡吃什麼，看看桌上，用客語回答吧。";
-    $("#mod-ask-sub").textContent="";
-  }else{
-    $("#mod-bubble").textContent=q.t;
-    $("#mod-ask-title").textContent=q.ask;
-    $("#mod-ask-sub").textContent=m.mode==="speak"
-      ? npc.name+"先示範，聽完按住紅鈕講，講完放開。"
-      : "先聽「重念」，再點一個答案吧。";
-  }
+  if(m.tiles){tileQuestion(m,q);return}
+  $("#replay-btn").hidden=false;
+  tableTop(m,q,false);
+  const sayZh=q.sayZh||"",sayT=q.say||m.say;
+  const nb=$("#mod-bubble");nb.innerHTML=`<b>${sayT}</b>${sayZh?`<small>${sayZh}</small>`:""}`;
+  nb.classList.toggle("xlong",sayT.length>14);nb.classList.toggle("long",sayT.length>6||sayZh.length>9);
+  meSay(ST_DOTS);hintCloud(null);readText(m,q,false);
+  $("#replay-label").textContent=m.read?(q.au?"聽示範":"看華語"):"提示";
+  $("#mod-ask-title").textContent=q.ask||m.ask;
+  $("#mod-ask-sub").textContent="";
+  if(m.listen||q.sayAu)setTimeout(()=>{if(state.inModule&&quiz.def===m&&m.qs[quiz.idx]===q&&!quiz.answered&&!quiz.holding&&!voice)playVoice(q.sayAu||q.au)},700);
   if(m.mode==="choice"){
     $("#hold-btn").style.display="none";
     grid.className="choice-grid show";
@@ -2417,6 +2607,9 @@ function answerChoice(i,btn){
     btn.classList.add("correct");
     $$("#choice-grid .choice-btn").forEach(b=>b.disabled=true);
     sGood();
+      hintCloud(null);tableTop(m,q,true);meSay(q.w?wordLines(q,true):`<b>${q.options[q.ans]}</b>`);
+      if(q.au)setTimeout(()=>{if(quiz.def===m&&quiz.answered&&m.qs[quiz.idx]===q&&state.inModule)playVoice(q.au)},450);
+      $("#replay-label").textContent=q.au?"再聽一次":"提示";$("#replay-btn").hidden=!q.au;
     showFeedback(true,score,"<b>"+plateName(npc.name)+"：</b>"+npc.good);
     $("#next-btn").disabled=false;
     $("#skip-btn").disabled=true;
@@ -2429,18 +2622,113 @@ function answerChoice(i,btn){
 /* 情境關卡的泡泡：阿婆固定提問，小客先是點點點、錄音時是聲波、答對才出現單字；
    按「提示」時，單字變成阿婆頭上淡淡的想像雲 */
 const ST_DOTS='<span class="st-dots" role="img" aria-label="換你說"><i></i><i></i><i></i></span>';
-const wordLines=(q,py)=>{const p=q.py.split("、");
-  return q.food.split("、").map((w,i)=>`<p><b>${w}</b>${py?`<small>${p[i]}</small>`:""}</p>`).join("")};
+const wordLines=(q,py)=>{const p=(q.py||"").split("、"),w=p.length>1?q.w.split("、"):[q.w];
+  return w.map((t,i)=>`<p><b>${t}</b>${py&&p[i]?`<small>${p[i]}</small>`:""}</p>`).join("")};
+/* 桌上放什麼：食物等去背圖、情境圖卡、繪本，聽音題先放大喇叭、答對才翻出圖 */
+function tableTop(m,q,solved){
+  const fl=$("#food-layer"),img=(src,alt="")=>`<img src="${src}" alt="${alt}">`;
+  fl.innerHTML=q.imgs?q.imgs.map(n=>img(n)).join("")
+    :q.book?`<div class="st-book">${img(q.book,"繪本插圖")}</div>`
+    :m.listen&&!solved?`<button class="st-play" id="st-play" aria-label="播放示範音">${icon("volume")}</button>`
+    :q.pic?`<div class="st-card">${img(q.pic,"題目圖片")}</div>`:"";
+  if(m.listen&&!solved)$("#st-play").addEventListener("click",()=>{if(!quiz.holding)playVoice(q.au)});
+  fl.classList.remove("pop","cheer","flip");void fl.offsetWidth;fl.classList.add(q.book?"flip":"pop");
+}
+/* ===== 字磚拼拼樂：山狗太在曬穀場出題，聽音看圖把字磚照順序排好 ===== */
+function tileSlab(q,solved){
+  const el=$("#tl-slab");
+  el.className="tl-slab"+(solved?" solved":"");void el.offsetWidth;el.classList.add("in");
+  el.innerHTML=solved?`<small>${quiz.combo>1?`連對 ${quiz.combo} 題！`:"拼對了！"}</small><p><b>${q.w}</b><span>${q.py}</span></p>`
+    :`<small>第 ${quiz.idx+1} 問</small><p><b>「${q.zh}」</b><span>客語怎麼拼？</span></p>`;
+}
+function tileQuestion(m,q){
+  const want=[...q.w],pool=[...want,...q.ex].map((c,i)=>({c,i}));
+  if(quiz.idx===0)quiz.combo=0;
+  quiz.placed=[];quiz.hinted=false;
+  do{for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}}
+  while(want.every((c,i)=>pool[i].c===c));
+  $("#hold-btn").style.display="none";$("#replay-label").textContent="提示";$("#replay-btn").hidden=false;
+  $("#tl-pic").innerHTML=`<img src="${q.pic}" alt="${q.zh}">`;
+  tileSlab(q,false);
+  const slots=$("#tl-slots");slots.className="tl-slots n"+want.length;
+  slots.innerHTML=want.map((_,i)=>`<button class="tl-slot" data-slot="${i}" aria-label="第 ${i+1} 格"></button>`).join("");
+  slots.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+    if(quiz.answered||quiz.locked||quiz.placed.length<=+b.dataset.slot)return;
+    sClick();quiz.placed.splice(+b.dataset.slot,1);tileDraw();
+  }));
+  const grid=$("#choice-grid"),tilt=[-6,4,-3,6,-4,3];
+  grid.className="choice-grid show tl-tray";
+  grid.innerHTML=pool.map((t,i)=>`<button class="tl-tile" data-tile="${t.i}" data-c="${t.c}" style="--r:${tilt[i%6]}deg;--d:${i*.05}s">${t.c}</button>`).join("");
+  grid.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+    if(quiz.answered||quiz.locked||quiz.placed.length>=want.length)return;
+    beep(440+quiz.placed.length*110,.08,"triangle",.06);
+    quiz.placed.push(b);tileDraw();
+    if(quiz.placed.length===want.length)tileCheck(m,q);
+  }));
+  quiz.locked=false;tileDraw();
+  const cut=$("#tl-cut");
+  cut.innerHTML=`<i></i><i></i><img src="${npcPortraitUrl(NPC_SPRITE[m.npc])}" alt=""><b>第 ${quiz.idx+1} 問</b>`;
+  cut.hidden=true;void cut.offsetWidth;cut.hidden=false;
+  clearTimeout(quiz.cutTimer);quiz.cutTimer=setTimeout(()=>{cut.hidden=true},1150);
+  setTimeout(()=>{if(state.inModule&&quiz.def===m&&m.qs[quiz.idx]===q&&!quiz.answered&&!voice)playVoice(q.au)},1200);
+}
+function tileDraw(){
+  $$("#tl-slots .tl-slot").forEach((s,i)=>{
+    const b=quiz.placed[i],c=b?b.dataset.c:"";
+    if(s.textContent!==c){s.textContent=c;s.classList.toggle("on",!!b)}
+    s.classList.toggle("next",i===quiz.placed.length&&!quiz.answered);
+  });
+  $$("#choice-grid .tl-tile").forEach(b=>{b.classList.toggle("used",quiz.placed.includes(b));b.disabled=quiz.placed.includes(b);b.classList.remove("glow")});
+}
+function tileCheck(m,q){
+  const slots=$("#tl-slots"),npc=NPC_LINES[m.npc],name="<b>"+plateName(npc.name)+"：</b>";
+  quiz.attempts++;
+  if(quiz.placed.map(b=>b.dataset.c).join("")===q.w){
+    const first=quiz.attempts===1&&!quiz.hinted,score=first?100:70;
+    quiz.answered=true;quiz.scores.push(score);
+    if(first){quiz.correct++;quiz.combo++}else quiz.combo=0;
+    slots.classList.add("ok");tileDraw();tileSlab(q,true);sGood();
+    showFeedback(true,score,name+npc.good);
+    $("#next-btn").disabled=false;$("#skip-btn").disabled=true;$("#replay-btn").hidden=true;
+    setTimeout(()=>{if(state.inModule&&quiz.def===m&&quiz.answered&&m.qs[quiz.idx]===q)playVoice(q.au)},500);
+  }else{
+    quiz.locked=true;quiz.combo=0;slots.classList.add("bad");sBad();
+    showFeedback(false,null,name+npc.bad);
+    setTimeout(()=>{if(quiz.def!==m||m.qs[quiz.idx]!==q)return;slots.classList.remove("bad");quiz.placed=[];quiz.locked=false;tileDraw()},620);
+  }
+}
+/* 提示：放一次示範音，下一塊該選的字磚會亮起來 */
+function tileHint(q){
+  if(quiz.answered||quiz.locked)return;
+  const want=[...q.w];
+  while(quiz.placed.length&&quiz.placed.some((b,i)=>b.dataset.c!==want[i]))quiz.placed.pop();
+  tileDraw();quiz.hinted=true;
+  $$("#choice-grid .tl-tile").find(b=>!b.disabled&&b.dataset.c===want[quiz.placed.length])?.classList.add("glow");
+  playVoice(q.au);
+}
+/* 讀稿區：每個字上方對拼音，按「聽示範」才出現；繪本一頁有好幾句 */
+function readText(m,q,hint){
+  const box=$("#read-text");box.hidden=!m.read;if(!m.read)return;
+  box.className="read-text"+(hint?" hint":"")+(q.lines?" page":"");
+  if(q.lines)box.innerHTML=q.lines.map((t,i)=>`<p>${t}<small>${q.zhs[i]}</small></p>`).join("");
+  else{
+    const py=q.py?q.py.split(" "):null;let i=0;
+    box.innerHTML="<p>"+[...q.w].map(c=>py&&/\p{Script=Han}/u.test(c)?`<ruby>${c}<rt>${py[i++]||""}</rt></ruby>`:c).join("")+"</p>";
+  }
+}
 function hintCloud(q){
   const c=$("#hint-cloud");c.hidden=true;
   $(".st-stage").classList.toggle("hinting",!!q);
   if(!q)return;
-  c.innerHTML=`<svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M38 88C14 92 2 74 14 60C-2 44 12 22 34 26C42 6 72 2 86 14C102 0 134 0 144 16C168 8 190 24 184 44C204 56 194 84 168 82C156 98 130 98 120 88C104 100 80 100 70 90C60 98 44 98 38 88Z"/></svg><div>${wordLines(q,true)}</div><i></i><i></i>`;
+  const lines=q.mode==="zh"?`<p><b>${q.zh}</b></p>`:wordLines(q,true)+(q.py?"":`<p><small>${q.zh}</small></p>`);
+  c.classList.toggle("col",!q.py);
+  c.classList.toggle("long",q.mode!=="zh"&&(q.w||"").length>6);
+  c.innerHTML=`<svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M38 88C14 92 2 74 14 60C-2 44 12 22 34 26C42 6 72 2 86 14C102 0 134 0 144 16C168 8 190 24 184 44C204 56 194 84 168 82C156 98 130 98 120 88C104 100 80 100 70 90C60 98 44 98 38 88Z"/></svg><div>${lines}</div><i></i><i></i>`;
   void c.offsetWidth;c.hidden=false;
 }
 function meSay(html){
   const b=$("#me-bubble");if(!b)return;
-  b.hidden=!html;b.innerHTML=html;
+  b.hidden=!html;b.innerHTML=html;b.classList.toggle("long",(b.querySelector("b")?.textContent.length||0)>5);
 }
 function setWave(mode){
   const w=$("#mod-wave");if(!w)return;
@@ -2450,22 +2738,30 @@ function setWave(mode){
 function playDemo(){
   if(quiz.holding)return;
   const m=quiz.def,q=m.qs[quiz.idx];
-  sClick();setWave("playing");muteBgm(true);
+  sClick();
+  if(m.tiles){tileHint(q);return}
+    if(m.read)readText(m,q,true);
+    else if(m.mode==="choice"){
+      /* 選擇題的提示只給華語意思，不直接講答案；沒有客語詞的題目就由角色提醒 */
+      if(!quiz.answered){if(q.w)hintCloud({zh:q.zh,mode:"zh"});else toast("想一想，哪個做法最安全、最有禮貌呢？")}
+    }else hintCloud(q);
+    if(q.au&&(m.mode!=="choice"||m.listen||quiz.answered)){playVoice(q.au);return}
+    if(m.mode==="choice"||m.read)return;
+  setWave("playing");muteBgm(true);
   beep(523,.14,"triangle",.055);
   setTimeout(()=>beep(659,.14,"triangle",.055),180);
   setTimeout(()=>beep(784,.2,"triangle",.055),360);
-  if(m.food)hintCloud(q);
-  else toast("示範音播放中（示意）。聽清楚了嗎，換你了喔。");
   setTimeout(()=>{if(!quiz.holding){setWave("");muteBgm(false)}},950);
 }
 function startHold(){
   if(quiz.answered||quiz.holding||quiz.def.mode!=="speak")return;
+  stopVoice();
   quiz.holding=true;quiz.holdStart=performance.now();
   const hold=$("#hold-btn");
   hold.classList.add("recording");
   $("#hold-label").textContent="講吧，講完就放開";
   setWave("recording");muteBgm(true);
-  if(quiz.def.food)meSay(`<span class="st-wave">${"<i></i>".repeat(7)}</span>`);
+  meSay(`<span class="st-wave">${"<i></i>".repeat(7)}</span>`);
   beep(880,.09,"sine",.05);
 }
 function endHold(){
@@ -2478,7 +2774,7 @@ function endHold(){
   const npc=NPC_LINES[quiz.def.npc];
   /* 模擬判分：講太短判沒講完；講滿約 0.7 秒以上算講完 */
   if(held<0.55){
-    if(quiz.def.food)meSay(ST_DOTS);
+    meSay(ST_DOTS);
     sBad();
     showFeedback(false,null,"<b>"+plateName(npc.name)+"：</b>"+npc.bad+"<br>剛剛好像還沒講完，按住久一點，慢慢講完再放開喔。");
     $("#hold-label").textContent="再按住說一次";
@@ -2487,8 +2783,9 @@ function endHold(){
   const score=Math.min(98,Math.round(80+Math.min(held,2.2)*7+Math.random()*5));
   quiz.answered=true;quiz.correct++;quiz.scores.push(score);
   sGood();
-  if(quiz.def.food){meSay(wordLines(quiz.def.qs[quiz.idx]));$("#food-layer").classList.add("cheer");
-    hintCloud(null);$("#replay-label").textContent="重念"}
+    const q=quiz.def.qs[quiz.idx];
+    meSay(quiz.def.read?"<b>唸好了！</b>":wordLines(q));$("#food-layer").classList.add("cheer");
+    hintCloud(null);if(!quiz.def.read)$("#replay-label").textContent="重念";
   showFeedback(true,score,"<b>"+plateName(npc.name)+"：</b>"+npc.good);
   hold.disabled=true;
   $("#hold-label").textContent="講完了";
@@ -2506,7 +2803,7 @@ function nextQuestion(){
   quiz.idx++;showQuestion();
 }
 function exitToStreet(night,line){
-  const m=quiz.def;
+  const m=quiz.def;stopVoice();GAMES[m.game]?.stop();
   const b=BUILDINGS.find(v=>v.id===m.loc);
   if(night)state.night=true;
   refreshHUD();
@@ -2514,7 +2811,7 @@ function exitToStreet(night,line){
 
   transition(night?"夜晚的客庄":"來上客客庄",b.name,()=>{
     state.inModule=false;muteBgm(false);
-    const ms=$("#module-screen");if(ms)ms.classList.remove("open");
+    closeEmbed();const ms=$("#module-screen");if(ms)ms.classList.remove("open");
     const st=$("#settle");if(st)st.classList.remove("open");
   },()=>{
     if(line)showDialogue(NPC_LINES[m.npc].name,line,[{label:"好喔",main:true,fn:closeDialogue}],NPC_SPRITE[m.npc]);
@@ -2525,16 +2822,16 @@ function leaveModule(){
   exitToStreet(false,"還沒講完喔，想繼續的時候再進來吧。");
 }
 function finishQuiz(){
-  const m=quiz.def;
+  const m=quiz.def,total=m.game?quiz.total:m.qs.length;
   const first=!isDone(m.id);
-  const stars=quiz.correct>=m.qs.length?3:quiz.correct>=Math.ceil(m.qs.length*.6)?2:quiz.correct>=1?1:0;
+  const stars=m.embed?1:quiz.correct>=total?3:quiz.correct>=Math.ceil(total*.6)?2:quiz.correct>=1?1:0;
   const litBefore=state.lit;
   if(first)state.done.add(m.id);
   state.lit=Math.min(TOTAL_LIT,state.done.size);
   const litGain=state.lit-litBefore;
   const reward=first?{bank:10,xp:30}:{bank:2,xp:5};
   /* 口說達標：平均分數到標準就加經驗，每個模組只給一次 */
-  const average=quiz.scores.reduce((sum,score)=>sum+score,0)/m.qs.length;
+  const average=m.embed?0:quiz.scores.reduce((sum,score)=>sum+score,0)/total;
   const spokenBonus=m.mode==="speak"&&average>=SPOKEN_PASS&&!state.spoken.has(m.id)?SPOKEN_XP:0;
   if(spokenBonus)state.spoken.add(m.id);
   state.plays++;
@@ -2551,26 +2848,33 @@ function finishQuiz(){
   }
   refreshHUD(true);
   sFanfare();
-  const settle=$("#settle");
+  stopVoice();GAMES[m.game]?.stop();
+  closeEmbed();
+  const settle=$("#settle"),q0=m.qs[0]||{},card=m.card||q0.imgs?.[0]||q0.pic||q0.book;
+  settle.className="story";
   settle.innerHTML=`
-    <div class="settle-card">
-      <div class="settle-head"><p>${m.name}・結算</p><h2>${litGain?"燈籠點亮了！":first?"完成了！":"講完了！"}</h2></div>
-      <div class="settle-body">
-        <div class="settle-stars">${[0,1,2].map(i=>starSVG(i<stars)).join("")}</div>
-        <p style="text-align:center;font-weight:900;font-size:18px;margin:4px 0 0">
-          ${m.mode==="choice"?"一次答對":"答對"} ${quiz.correct} / ${m.qs.length} 題・已完成 ${state.done.size} / ${MODULE_DEFS.length} 個模組</p>
-        <div class="reward-rows">
-          ${litGain?`<div class="reward-row">${icon("lantern")}<b>點亮燈籠</b><span class="amt">+${litGain} 盞（${state.lit} / ${TOTAL_LIT}）</span></div>`:""}
-          <div class="reward-row">${icon("lantern")}<b>可用燈籠</b><span class="amt">+${reward.bank}</span></div>
-          <div class="reward-row">${icon("spark")}<b>經驗</b><span class="amt">+${reward.xp}</span></div>
-          ${spokenBonus?`<div class="reward-row">${icon("mic")}<b>口說達標</b><span class="amt">經驗 +${spokenBonus}</span></div>`:""}
-        </div>
-        <div class="settle-word">${m.food?foodSVG("飯"):`<svg viewBox="0 0 100 80"><ellipse cx="50" cy="38" rx="24" ry="29" fill="#ffcf3f" stroke="#141414" stroke-width="4"/><rect x="38" y="3" width="24" height="8" fill="#141414"/><path d="M50 67v9" stroke="#e60012" stroke-width="4"/></svg>`}
-          <div><b>詞卡「${m.word}」${first?"入手":""}</b><span>放進收藏冊了，點詞卡可以聽示範複習喔。</span></div>
-        </div>
-        <button class="gbtn gbtn-red slant-sm" id="settle-back">回街道看燈籠</button>
+    ${stageHTML(m).replace(/ id="[^"]*"/g,"")}
+    <div class="se-top">
+      <p>${m.name}・結算</p>
+      <h2>${litGain?"燈籠點亮了！":first?"完成了！":"講完了！"}</h2>
+      ${m.embed?"":`<div class="settle-stars">${[0,1,2].map(i=>starSVG(i<stars)).join("")}</div>`}
+    </div>
+    <div class="mod-controls se-box">
+      <p class="se-score"><b>${m.embed?m.name+"完成":`${m.mode==="choice"&&m.game!=="listen"?"一次答對":"答對"} ${quiz.correct}／${total} ${m.game==="radio"?"段":"題"}`}</b><span>已完成 ${state.done.size}／${MODULE_DEFS.length} 個練習</span></p>
+      <div class="se-row">
+        ${litGain?`<div class="se-chip">${icon("lantern")}<span>點亮燈籠</span><b>${state.lit}／${TOTAL_LIT}</b></div>`:""}
+        <div class="se-chip">${icon("lantern")}<span>可用燈籠</span><b>+${reward.bank}</b></div>
+        <div class="se-chip">${icon("spark")}<span>經驗</span><b>+${reward.xp+spokenBonus}</b>${spokenBonus?"<small>含口說達標</small>":""}</div>
+        <div class="se-chip se-word">${card?`<img src="${card}" alt="">`:icon("book")}<span>詞卡${first?"入手":""}</span><b>${m.word}</b></div>
       </div>
+      <button class="gbtn gbtn-red slant-sm" id="settle-back">回街道看燈籠</button>
     </div>`;
+  settle.querySelector(".st-stage").classList.add("happy");
+  settle.querySelector(".st-food").innerHTML=`<img src="assets/template-preview/deco-groundlamp${stars?"":"-off"}.webp" alt="">`;
+  settle.querySelector(".st-food").classList.add("pop","glow");
+  const cheer=settle.querySelector(".st-npc-say");
+  if(NPC_SPRITE[m.npc]){cheer.innerHTML=`<b>${stars>2?"全部都對，好厲害喔！":stars?"完成了喔，做得很好啊！":"沒關係，下次再來練喔！"}</b>`;cheer.classList.add("long")}
+  else cheer.hidden=true;
   settle.classList.add("open");
   $("#settle-back").addEventListener("click",()=>{
     sClick();
@@ -2633,10 +2937,34 @@ nameInput.addEventListener("blur",()=>{
   playerName.classList.remove("hidden");
   editName.classList.remove("hidden");
 });
+setDialect(dialect.id);
 refreshHUD();
 setTimeout(()=>toast("沿著石板路走，到家門口按 F，選一個關卡玩吧。"),600);
 
 </script>
+<script src="games/shell.js"></script>
+<script src="games/hakka-keyboard.js"></script>
+<script src="games/asr.js"></script>
+<script src="games/speak.js"></script>
+<script src="games/listen-data.js"></script>
+<script src="games/listen.js"></script>
+<script src="games/radio-data.js"></script>
+<script src="games/radio.js"></script>
+<script src="games/tiles-data.js"></script>
+<script src="games/tiles.js"></script>
+<script src="games/pinyin-data.js"></script>
+<script src="games/pinyin.js"></script>
+<script src="games/outing.js"></script>
+<script src="games/breakfast.js"></script>
+<script src="games/scene-data.js"></script>
+<script src="games/scene.js"></script>
+<script src="games/story.js"></script>
+<script src="games/reading-data.js"></script>
+<script src="games/reading.js"></script>
+<script src="games/wherehome.js"></script>
+<script src="games/holiday.js"></script>
+<script src="games/exam-data.js"></script>
+<script src="games/exam.js"></script>
 <script src="vendor/phaser.min.js"></script>
 <script src="phaser-street.js"></script>
 <script src="treasures.js"></script>
