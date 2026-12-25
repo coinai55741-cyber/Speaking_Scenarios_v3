@@ -5,8 +5,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>分級測驗｜來上客客庄</title>
-  <!-- 從 demo_v2 的 speaking-exam.html 複製而來；辨識和評分仍由 demo_v2 的後端處理 -->
-  <script>window.SPEECH_API_BASE_URL = "https://speaking-scenarios-v2.vercel.app";</script>
+  <!-- 從 demo_v2 的 speaking-exam.html 複製而來；辨識和評分由 v3 自己的 /api 處理 -->
+  <script src="../api-base.js"></script>
+  <script>window.SPEECH_API_BASE_URL = window.HK_API_BASE;</script>
   <script src="./speech-api-config.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -574,7 +575,7 @@
     function getBackendApiUrl(path) {
       if (window.SPEECH_API_BASE_URL) return `${window.SPEECH_API_BASE_URL.replace(/\/+$/, '')}${path}`;
       if (location.hostname.endsWith('vercel.app')) return `${location.origin}${path}`;
-      return `https://speaking-scenarios-v2.vercel.app${path}`;
+      return `${window.HK_API_BASE}${path}`;
     }
     const SCORING_API_PATH = '/api/score';
     const JUDGE_API_PATH = '/api/judge';

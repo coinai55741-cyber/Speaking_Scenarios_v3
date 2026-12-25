@@ -1,7 +1,7 @@
 /* 開口說：錄音 → 評分。方式照 demo_v2：題目有拼音用發音評分（60 分過關），沒有拼音用客語辨識再轉拼音比對。
-   後端仍是 demo_v2 的 API */
+   後端是 v3 自己的 /api */
 const HakkaSpeak=(()=>{
-  const API="https://speaking-scenarios-v2.vercel.app/api/",PASS=60,DOWN="客語辨識服務暫停中，請稍後再試。";
+  const API=window.HK_API_BASE+"/api/",PASS=60,DOWN="客語辨識服務暫停中，請稍後再試。";
   const chars=t=>[...String(t||"")].filter(c=>HakkaASR.CJK.test(c));
   /* 四縣腔調號 → 調值：ˊ24 ˇ11 ˋ31 無號55；入聲 ˋ2、無號5 */
   const tones=p=>String(p||"").replace(/[，。！？、；：,.!?;:「」『』（）()…—"'⁺]/g," ").split(/\s+/).map(s=>{

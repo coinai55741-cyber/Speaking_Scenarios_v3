@@ -6,8 +6,8 @@
  * 「真實 Web Speech API 語音識別還原」與「開發者模式分支直接切換」之客語情境教學系統。
  */
 
-/* 從 demo_v2 的 chain-quest-prototype 複製而來；辨識、翻譯、評分仍由 demo_v2 的後端處理 */
-const API_BASE = "https://speaking-scenarios-v2.vercel.app";
+/* 從 demo_v2 的 chain-quest-prototype 複製而來；辨識、翻譯、評分由 v3 自己的 /api 處理 */
+const API_BASE = window.HK_API_BASE;
 
 // ==========================================
 // 1. 聲音合成特效 (Web Audio API)

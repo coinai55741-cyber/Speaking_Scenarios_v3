@@ -4,7 +4,7 @@ const HakkaKB=(()=>{
   const API="https://api.iformosa.com.tw/dictionary/3/pinyin-to-text";
   const IME_WIN="https://www.hakka.gov.tw/chhakka/app/data/view?module=downloadSpace&id=235&serno=47362";
   const IME_IOS="https://apps.apple.com/tw/app/hakka%E5%AE%A2%E8%AA%9E%E8%BC%B8%E5%85%A5%E6%B3%95/id6633414048";
-  const IME_VIDEO="https://speaking-scenarios-v2.vercel.app/assets/video/hakka-ime-install-20261204b.mp4";
+  const IME_VIDEO="assets/video/hakka-ime-install-20261204b.mp4";
   /* 實體鍵盤的數字鍵可以打聲調，對應和 v2 一樣 */
   const TONE_KEY={"3":"ˇ","4":"ˋ","2":"ˊ","6":"ˊ","5":"ˆ","7":"ˆ","8":"⁺","+":"⁺"};
   const TONES=["ˋ","ˇ","ˆ","ˊ","⁺"],FULL=[..."。，：；？！（）…「」、─"],HALF=[...".,:;?!()'\""];

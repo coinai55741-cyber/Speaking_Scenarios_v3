@@ -1,7 +1,7 @@
-/* 客語即時辨識：流程照 demo_v2（取票 → WebSocket → 逐字比對），後端仍是 demo_v2 的 API。
+/* 客語即時辨識：流程照 demo_v2（取票 → WebSocket → 逐字比對），後端是 v3 自己的 /api。
    先開始收音、邊等連線邊把聲音存著，所以不用等連上才開口 */
 const HakkaASR=(()=>{
-  const TICKET="https://speaking-scenarios-v2.vercel.app/api/realtime-ticket";
+  const TICKET=window.HK_API_BASE+"/api/realtime-ticket";
   const CJK=/[\u3400-\u9fff\uf900-\ufaff\u{20000}-\u{2fa1f}]/u;
   function down(f32,rate){ /* 轉成 16k 單聲道 */
     const k=rate/16000,n=Math.floor(f32.length/k),out=new Int16Array(n);

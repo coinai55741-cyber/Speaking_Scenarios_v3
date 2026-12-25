@@ -1,8 +1,8 @@
 (function () {
   const DEFAULT_BASE_URL = "http://localhost:5000";
   const DEFAULT_REALTIME_TICKET_URL = `${DEFAULT_BASE_URL}/ticket`;
-  const VERCEL_REALTIME_TICKET_URL = "https://speaking-scenarios-v2.vercel.app/ticket";
-  const VERCEL_BASE_URL = "https://speaking-scenarios-v2.vercel.app";
+  const VERCEL_REALTIME_TICKET_URL = window.HK_API_BASE + "/ticket";
+  const VERCEL_BASE_URL = window.HK_API_BASE;
   const ENDPOINTS = {
     recognize: "/api/speech/recognize",
     legacyRecognize: "/recognize",
