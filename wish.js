@@ -14,9 +14,10 @@ const VOTE_GROUPS=[
   ["基礎學習","基礎內容",[["口說詞彙卡",["客語互動場景","戶外教學趣","拼音磚","課文朗誦"]],["聽音辨字"],["我要吃早餐"],["字磚拼拼樂"]]],
   ["課堂互動測驗","課堂互動測驗",[["客庄廣播電台"],["繪本朗讀"],["網路世界"],["巷口帶路"]]],
   ["客語認證模擬評分","客語認證模擬評分",[["分級測驗"]]],
-  ["情境遊戲","情境遊戲",[["休假日"],["你家在哪"],["連鎖生活任務",["動物園連鎖","客家美食點餐","校外教學打包","搭車與街頭問路","健康中心求助","今日天氣與出門穿搭"]]]]
+  ["情境遊戲","情境遊戲",[["休假日"],["你家在哪"],["連鎖生活任務",["動物園連鎖","客家美食點餐","校外教學打包","搭車與街頭問路","健康中心求助","今日天氣與出門穿搭"]]]],
+  ["收藏冊","收藏冊",[["卡片裝飾"],["稱號"]]]
 ];
-/* 沒玩過也看得懂：[圖, 怎麼玩, 可以先去玩的關卡] */
+/* 沒玩過也看得懂：[圖, 怎麼玩, 可以先去玩的關卡（「collect:分頁」＝打開收藏冊）] */
 const VOTE_INFO={
   "客語互動場景":["scene","玩捉迷藏、逛果子攤、看醫生，邊玩邊跟著唸客語。","scene"],
   "戶外教學趣":["outing","跟同學去看公廳，聽完客語，自己說一次。","outing"],
@@ -37,7 +38,9 @@ const VOTE_INFO={
   "校外教學打包":["pack","整理背包，把要帶的東西準備好。","chain"],
   "搭車與街頭問路":["bus","問公車路線，確認站牌和方向。","chain"],
   "健康中心求助":["health","說出哪裡不舒服，聽護理師怎麼說。","chain"],
-  "今日天氣與出門穿搭":["weather","看看今天的天氣，選適合的衣服。","chain"]
+  "今日天氣與出門穿搭":["weather","看看今天的天氣，選適合的衣服。","chain"],
+  "卡片裝飾":["cardwear","用燈籠跟阿明伯換裝飾，把角色卡打扮成自己的樣子。","collect:"],
+  "稱號":["title","過關拿經驗就會升級，換上新的稱號。","collect:badge"]
 };
 /* 勾到一半先去玩，回來還在 */
 const voteDraft=new Set();
@@ -110,12 +113,16 @@ function renderWish(body){
     }
   });
   form.addEventListener("submit",e=>{e.preventDefault();sendWish(form)});
-  form.querySelectorAll("[data-try]").forEach(b=>b.addEventListener("click",()=>{const from=backFrom("wish");sClick();closePanel();enterModule(b.dataset.try,from)}));
+  form.querySelectorAll("[data-try]").forEach(b=>b.addEventListener("click",()=>{
+    const [to,tab]=b.dataset.try.split(":");sClick();
+    if(to==="collect"){openPanel("collect");if(tab)$(`[data-ct="${tab}"]`).click();return}
+    const from=backFrom("wish");closePanel();enterModule(to,from);
+  }));
 }
 const voteInput=(g,item,sub)=>{const v=[g,item,sub].join("|");return `<input type="checkbox" name="vote" value="${v}" data-g="${g}" data-i="${item}" data-s="${sub}"${voteDraft.has(v)?" checked":""}>`};
 function voteCard(g,item,sub=""){
   const name=sub||item,[img,how,mod]=VOTE_INFO[name];
-  return `<div class="wi-card"><label>${voteInput(g,item,sub)}<img src="assets/wish/${img}.webp" alt="" width="640" height="360" loading="lazy"><b>${name}</b><span>${how}</span></label>${mod?`<button type="button" data-try="${mod}" aria-label="先去玩玩看：${name}">先玩玩看</button>`:""}</div>`;
+  return `<div class="wi-card"><label>${voteInput(g,item,sub)}<img src="assets/wish/${img}.webp" alt="" width="640" height="360" loading="lazy"><b>${name}</b><span>${how}</span></label>${mod?`<button type="button" data-try="${mod}" aria-label="${mod.startsWith("collect")?"打開收藏冊看看":"先去玩玩看"}：${name}">${mod.startsWith("collect")?"去看看":"先玩玩看"}</button>`:""}</div>`;
 }
 /* 幾個遊戲：「都要」不另外算 */
 const sendLabel=()=>{
@@ -212,8 +219,9 @@ function bindCollectTabs(body){
 }
 function renderBadges(body){
   const now=levelOf(state.xp);
-  body.innerHTML=collectTabs(true)+`<h3 class="lv-h">等級稱號<small>完成關卡拿經驗，現在有 ${state.xp}</small></h3>
+  body.innerHTML=collectTabs(true)+`<h3 class="lv-h">等級稱號<small>現在的經驗 ${state.xp}</small>${infoBtn("level","等級")}</h3>
   <ol class="lv-list">${LEVELS.map(([xp,t],i)=>`<li class="${i+1<now?"ok":i+1===now?"now":""}"><i>Lv.${i+1}</i><b>${t}</b><small>${i+1===now?"現在的稱號":i+1<now?"拿過了":`經驗 ${xp}`}</small></li>`).join("")}</ol>
   <h3 class="lv-h">成就</h3><div class="badge-grid">${BADGES.map(b=>`<div class="badge-card${b.ok()?" ok":""}"><i>${icon(b.ic)}</i><b>${b.name}</b><span>${b.ok()?"拿到了":b.how}</span></div>`).join("")}</div>`;
+  bindInfo(body);
   bindCollectTabs(body);
 }

@@ -26,10 +26,14 @@ class StreetScene extends Phaser.Scene {
       { x: POOL.x, y: POOL.y, kind: "pool", label: "去許願" }
     ];
     const camera = this.cameras.main;
-    camera.setBounds(-3000, -40, WORLD.w + 6000, WORLD.h + 80);
+    camera.setBounds(-3000, -GROUND_TOP + 40, WORLD.w + 6000, WORLD.h + GROUND_TOP);
     camera.centerOn(streetFocusX(), player.y);
     camera.startFollow(this.followTarget, false, .09, .09);
-    const zoom = () => camera.setZoom(streetZoom());
+    const zoom = () => {
+      camera.setZoom(streetZoom());
+      /* 手機直拿：上面有資訊和任務卡，主角站低一點，建築和招牌才不會躲在框後面 */
+      camera.setFollowOffset(0, VW < 760 && VH > VW ? VH * .13 / streetZoom() : 0);
+    };
     this.scale.on("resize", zoom);
     zoom();
     this.game.canvas.addEventListener("wheel", event => {

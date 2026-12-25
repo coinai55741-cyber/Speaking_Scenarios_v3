@@ -325,7 +325,7 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
   font-size:14.5px;line-height:1.7;display:none}
 #info-tip.show{display:block;animation:tipIn .18s ease}
 @keyframes tipIn{from{opacity:0;transform:translateY(6px)}}
-#info-tip b{color:var(--red)}
+#info-tip b{display:block;color:var(--red);font-size:16px}#info-tip b:not(:first-child){margin-top:6px}
 
 /* 地圖 */
 /* 世界是直式 2020×3800，地圖依原始比例縮放，不拉伸變形 */
@@ -1156,11 +1156,14 @@ const ICONS={
   talk:'<path d="M4 5h16v11h-9l-5 4v-4H4Z"/><path d="M8 9h8M8 12h5"/>',
   go:'<path d="M4 12h15M13 6l6 6-6 6"/>',
   keyboard:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 15h10"/>',
-  lantern:'<path d="M12 2v2.5"/><path d="M8.5 4.5h7"/><ellipse cx="12" cy="12" rx="6.5" ry="6"/><path d="M12 6c-2 1.8-2 10.2 0 12M12 6c2 1.8 2 10.2 0 12"/><path d="M8.5 19.5h7"/><path d="M12 19.5V22"/>',
+  /* 燈籠是實色剪影，顏色跟著文字色；上下蓋和燈身之間留一條縫才認得出來 */
+  lantern:'<g fill="currentColor" stroke="none"><path d="M11 .5h2v2.300h3.200v2.400H7.800V2.800H11z"/><path d="M8 6.300h8c3.300 1.200 5 3.300 5 5.700s-1.700 4.500-5 5.700H8C4.700 16.500 3 14.400 3 12s1.700-4.500 5-5.700Z"/><path d="M7.800 18.800h8.400v2.400H13.200v2.500h-2.400v-2.500H7.800z"/></g>',
   wish:'<path d="M12 3c2.300 2.800 3.400 4.700 3.400 6.300a3.400 3.400 0 0 1-6.800 0C8.600 7.700 9.700 5.800 12 3Z"/><path d="M3 16.500c1.500 0 1.500 1.200 3 1.200s1.500-1.200 3-1.200 1.500 1.200 3 1.200 1.500-1.200 3-1.200 1.500 1.200 3 1.200 1.500-1.200 3-1.200M6 21h12"/>',
   star:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8Z"/>',
   mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   volume:'<path d="M11 5 6 9H3v6h3l5 4Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+  down:'<path d="M12 3v12M6.500 10l5.500 5.500 5.500-5.500M4 20h16"/>',
+  share:'<path d="M12 15V3M7 7.500 12 3l5 4.500M5 12v8.500h14V12"/>',
   x:'<path d="M6 6l12 12M18 6 6 18"/>',
   check:'<path d="m4 12.5 5 5L20 6.5"/>',
   moon:'<path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/>',
@@ -1432,7 +1435,7 @@ const BUILDINGS=[
  {id:"school",name:"學校",sub:"5 個模組在這裡",y:1502,side:1,w:400,h:290,wall:"#fdf3d8",roof:"#d95f33",roof2:"#b34a26",type:"school",sprite:"bld-school",sw:680,door:.33,sign:[.42,.08]},
  {id:"radio",name:"廣播電台",sub:"廣播・課文朗誦",y:1110,side:-1,w:340,h:240,wall:"#fdf0d2",roof:"#d95f33",roof2:"#b34a26",type:"radio",sprite:"bld-radio",sw:580,door:.72,sign:[.63,.27]},
  {id:"park",name:"公園",sub:"休假日",y:657,side:1,w:360,h:150,wall:"#dff2c8",roof:"#e07b2a",roof2:"#b55d1c",type:"park",sprite:"bld-park",sw:540,door:.35,sign:[.46,.13]},
- {id:"test",name:"評測站",sub:"分級測驗",y:480,side:-1,w:330,h:230,wall:"#f3e9f7",roof:"#c9502e",roof2:"#a03e22",type:"gable",sprite:"bld-test",sw:570,door:.68},
+ {id:"test",name:"評測站",sub:"分級測驗",y:480,side:-1,w:330,h:230,wall:"#f3e9f7",roof:"#c9502e",roof2:"#a03e22",type:"gable",sprite:"bld-test",sw:570,door:.68,sign:[.7,.4]},
  {id:"yard",name:"曬穀場",sub:"字磚拼拼樂",x:150,y:2050,side:-1,w:340,h:150,wall:"#ffe9a8",roof:"#c99a3f",roof2:"#a87c2a",type:"yard",sprite:"bld-yard",sw:261},
  {id:"street",name:"街道",sub:"連鎖生活任務",x:190,y:1360,side:-1,w:300,h:150,wall:"#ffe9a8",roof:"#e07b2a",roof2:"#b55d1c",type:"sign",sprite:"bld-street",sw:360},
  {id:"alley",name:"巷口",sub:"你家在哪・巷口帶路",x:1180,y:3260,side:1,w:320,h:170,wall:"#ffe3c2",roof:"#d95f33",roof2:"#b34a26",type:"alley",sprite:"alley-sign",sw:240}
@@ -1555,7 +1558,7 @@ const TEX={grass:new Image(),stone:new Image()};
 TEX.grass.src="assets/template-preview/ground-grass-small-clumps.png";
 TEX.stone.src="assets/template-preview/ground-stone.webp";
 let groundLayer=null,texPatterns=null;
-const GROUND_M=90;
+const GROUND_M=90,GROUND_TOP=820; /* 上方多畫一段石板路，走到最上面時鏡頭才有空間往上 */
 function texPattern(c,img,tile,ox,oy){
   const p=c.createPattern(img,"repeat");
   if(p&&p.setTransform)p.setTransform(new DOMMatrix().translate(ox||0,oy||0).scale(tile/(img.naturalWidth || img.width)));
@@ -1588,18 +1591,18 @@ function smoothGrassTile(image) {
 }
 function roadPath(c){
   c.beginPath();
-  for(let y=WORLD.h+80;y>=-80;y-=40){const x=roadX(y);y===WORLD.h+80?c.moveTo(x,y):c.lineTo(x,y)}
+  for(let y=WORLD.h+80;y>=-GROUND_TOP-80;y-=40){const x=roadX(y);y===WORLD.h+80?c.moveTo(x,y):c.lineTo(x,y)}
   c.lineCap="round";c.lineJoin="round";
 }
 function buildGroundLayer(){
   if(groundLayer||!TEX.grass.complete||!TEX.grass.naturalWidth||!TEX.stone.complete||!TEX.stone.naturalWidth)return;
-  const W=WORLD.w+GROUND_M*2,H=WORLD.h+GROUND_M*2;
+  const W=WORLD.w+GROUND_M*2,H=WORLD.h+GROUND_M+GROUND_TOP;
   const layer=document.createElement("canvas");layer.width=W;layer.height=H;
-  const g=layer.getContext("2d");g.translate(GROUND_M,GROUND_M);
+  const g=layer.getContext("2d");g.translate(GROUND_M,GROUND_TOP);
   const grass = smoothGrassTile(TEX.grass);
   texPatterns={grass:texPattern(g,grass,1120),stone:texPattern(g,TEX.stone,470)};
   /* 草地材質無縫平鋪 */
-  g.fillStyle=texPatterns.grass;g.fillRect(-GROUND_M,-GROUND_M,W,H);
+  g.fillStyle=texPatterns.grass;g.fillRect(-GROUND_M,-GROUND_TOP,W,H);
   /* 暖陽色塊，讓大片草地有明暗呼吸 */
   for(let i=0;i<26;i++){
     const gx=(i*397)%WORLD.w,gy=(i*613)%WORLD.h;
@@ -1610,15 +1613,15 @@ function buildGroundLayer(){
   g.strokeStyle="rgba(150,108,58,.3)";g.lineWidth=168;g.stroke();g.restore();
   /* 石磚材質平鋪後，用道路形狀遮罩裁切（多層描邊做羽化） */
   const road=document.createElement("canvas");road.width=W;road.height=H;
-  const rc=road.getContext("2d");rc.translate(GROUND_M,GROUND_M);
-  rc.filter="saturate(30%)";rc.fillStyle=texPatterns.stone;rc.fillRect(-GROUND_M,-GROUND_M,W,H);rc.filter="none";
+  const rc=road.getContext("2d");rc.translate(GROUND_M,GROUND_TOP);
+  rc.filter="saturate(30%)";rc.fillStyle=texPatterns.stone;rc.fillRect(-GROUND_M,-GROUND_TOP,W,H);rc.filter="none";
   /* 疊一層米白，石磚變成淺米色、縫線變柔和 */
-  rc.fillStyle="rgba(255,245,232,.54)";rc.fillRect(-GROUND_M,-GROUND_M,W,H);
+  rc.fillStyle="rgba(255,245,232,.54)";rc.fillRect(-GROUND_M,-GROUND_TOP,W,H);
   const roadMask=document.createElement("canvas");roadMask.width=W;roadMask.height=H;
-  const rm=roadMask.getContext("2d");rm.translate(GROUND_M,GROUND_M);
+  const rm=roadMask.getContext("2d");rm.translate(GROUND_M,GROUND_TOP);
   rm.filter="blur(22px)";roadPath(rm);rm.strokeStyle="#000";rm.lineWidth=152;rm.stroke();
   rc.setTransform(1,0,0,1,0,0);rc.globalCompositeOperation="destination-in";rc.drawImage(roadMask,0,0);
-  g.drawImage(road,-GROUND_M,-GROUND_M);
+  g.drawImage(road,-GROUND_M,-GROUND_TOP);
   groundLayer=layer;
 }
 TEX.grass.onload=buildGroundLayer;
@@ -1628,7 +1631,7 @@ function drawGround(c,view){
   if(groundLayer){
     /* 視野超出世界邊界時，先以草地材質補滿整個 view */
     c.fillStyle=texPatterns.grass;c.fillRect(view.x-40,view.y-40,view.width+80,view.height+80);
-    c.drawImage(groundLayer,-GROUND_M,-GROUND_M);
+    c.drawImage(groundLayer,-GROUND_M,-GROUND_TOP);
   }else{
     /* 材質載入前的暫時底色 */
     c.fillStyle=state.night?"#3c6440":"#a3d65c";c.fillRect(view.x-40,view.y-40,view.width+80,view.height+80);
@@ -2281,7 +2284,9 @@ const PANEL_META={
   about:{title:"關於遊戲",sub:"來上客客庄",ic:"book"},
   privacy:{title:"隱私權說明",sub:"玩遊戲時會用到哪些資料",ic:"book"}
 };
+function hideInfoTip(){$("#card-share")?.close();$("#info-tip")?.classList.remove("show");infoTipBtn=null}
 function openPanel(id){
+  hideInfoTip();
   toolbar.querySelectorAll(".tool-btn").forEach(button=>{
     button.classList.toggle("active",button.dataset.tool===(id==="about"||id==="privacy"?"settings":id));
   });
@@ -2299,7 +2304,7 @@ function openPanel(id){
   $("#panel-close").addEventListener("click",()=>{sClick();closePanel()});
   ({quest:renderQuest,collect:renderCollect,store:renderStore,wish:renderWish,map:renderMap,book:renderBook,settings:renderSettings,about:b=>renderDoc(b,ABOUT_HTML),privacy:b=>renderDoc(b,PRIVACY_HTML)})[id]($("#panel-body"));
 }
-function closePanel(){
+function closePanel(){hideInfoTip();
   toolbar.querySelector(".tool-btn.active")?.classList.remove("active");
   state.panelOpen=false;
   $("#panel-overlay").classList.remove("open");
@@ -2337,19 +2342,27 @@ function renderQuest(body){
 function shopArt(id){return `<img src="assets/collect/${id}.webp" alt="" draggable="false">`}
 /* i 說明浮層 tooltip：浮在按鈕上方（空間不夠才改下方），不改變版面位置 */
 let infoTipBtn=null;
+/* 每個 i 只講自己那一格的事 */
+const INFO={
+  lit:()=>`<b>點亮的燈籠</b>每完成一關，街道就亮 1 盞。有分小關的，要全部通過才能點。<br>同一關只會亮一次，亮了就不會熄掉。${TOTAL_LIT} 盞全亮，就是全部完成了。`,
+  bank:()=>`<b>怎麼拿？</b>第一次完成一關 +10，再練一次 +2。<br>找到一件走失物 +${LOST_REWARD}。每天第一次許願或票選，也會送燈籠。<b>怎麼用？</b>拿去雜貨店找阿明伯換裝飾，換了就會扣掉。`,
+  wear:()=>`<b>怎麼拿？</b>有的跟阿明伯換；「？？？」的要先在街道上找到，再回來這裡領。<b>怎麼用？</b>按按鈕就能戴上或脫下，不用再花燈籠。換上的樣子會出現在上面的角色卡。`,
+  word:()=>`<b>怎麼拿？</b>每完成一關，就拿到那一關的詞卡，一共 ${MODULE_DEFS.length} 張。<br>灰色的是還沒拿到，卡片下面寫著要完成哪一關。`,
+  level:()=>`<b>經驗怎麼來？</b>第一次完成一關 +30，再練一次 +5。<br>口說關卡平均 ${SPOKEN_PASS} 分以上，第一次達標再 +${SPOKEN_XP}。經驗夠了就會升級，換新的稱號。`
+};
+const infoBtn=(k,name)=>`<button class="info-btn" data-info="${k}" aria-label="${name}說明">i</button>`;
+const bindInfo=body=>body.querySelectorAll("[data-info]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();sClick();toggleInfoTip(b)}));
 function toggleInfoTip(btn){
   let tip=$("#info-tip");
   if(!tip){tip=document.createElement("div");tip.id="info-tip";document.body.appendChild(tip)}
   if(infoTipBtn===btn&&tip.classList.contains("show")){tip.classList.remove("show");infoTipBtn=null;return}
   infoTipBtn=btn;
-  tip.innerHTML=`<b>燈籠怎麼來？</b>完成一個關卡，街道上就點亮 1 盞燈籠，另外拿到 10 個可用燈籠、經驗 30 和 1 張詞卡。重複完成同一關，可用燈籠 +2、經驗 +5。口說關卡平均 ${SPOKEN_PASS} 分以上，第一次達標再加經驗 ${SPOKEN_XP}。<br>
-    <b>還有別的拿法嗎？</b>有兩件走失物掉在建築後面，每找到一件可用燈籠 +${LOST_REWARD}，還會解鎖裝飾。<br>
-    <b>點亮的和可用的差在哪？</b>點亮的是通關紀錄，${TOTAL_LIT} 盞全亮就是全部完成，不會被扣掉；可用的是可以花的，拿去雜貨店找阿明伯換裝飾。<br>
-    <b>裝飾換了放哪？</b>小裝飾戴在角色卡上，場景擺設換角色卡背景，稀有的是金色詞卡框和節慶燈籠。都放在收藏冊裡秀，不放首頁街道，街道保持乾淨喔。換到以後可以隨時戴上或脫下，不用再花燈籠。`;
+  tip.innerHTML=INFO[btn.dataset.info]();
   tip.classList.add("show");
-  const r=btn.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;
-  tip.style.left=Math.max(12,Math.min(window.innerWidth-tw-12,r.right-tw))+"px";
-  tip.style.top=(r.top-th-10>=12?r.top-th-10:r.bottom+10)+"px";
+  /* 不出面板左右邊，也不蓋住自己那一格的數字 */
+  const b=btn.getBoundingClientRect(),r=(btn.closest(".lstat")||btn).getBoundingClientRect(),box=$("#panel-body").getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;
+  tip.style.left=Math.max(12,box.left+8,Math.min(innerWidth-tw-12,box.right-tw-14,b.left+b.width/2-tw/2))+"px";
+  tip.style.top=(r.top-th-10>=12?r.top-th-10:Math.min(innerHeight-th-12,r.bottom+10))+"px";
 }
 document.addEventListener("click",e=>{
   const tip=$("#info-tip");
@@ -2397,6 +2410,13 @@ function renderStore(body,say){
   }));
   $("#store-collect").addEventListener("click",()=>{sClick();openPanel("collect")});
 }
+/* 阿明伯的臉朝畫面中線：原圖朝左，格子排在左半邊就翻過來；正中間（手機直拿）維持朝左 */
+function faceMing(){
+  const h=$(".ming-head"),g=h?.closest(".shop-grid");if(!g)return;
+  const r=h.getBoundingClientRect(),b=g.getBoundingClientRect();
+  h.classList.toggle("flip",r.left+r.width/2<b.left+b.width/2-4);
+}
+addEventListener("resize",faceMing);
 function renderCollect(body,tab){
   if(tab==="badge"){renderBadges(body);return}
   body.innerHTML=`
@@ -2404,19 +2424,20 @@ function renderCollect(body,tab){
     <div class="collect-top">
       ${charCardHTML()}
       <div class="lantern-stats">
-        <div class="lstat">${icon("lantern")}<div><b>${state.lit} / ${TOTAL_LIT}</b><br><span>已點亮的燈籠（通關紀錄，不會扣）</span></div>
-          <button class="info-btn" data-info aria-label="蒐集說明">i</button></div>
-        <div class="lstat">${icon("lantern")}<div><b>${state.bank}</b><br><span>可用燈籠（找阿明伯換裝飾）</span></div>
-          <button class="info-btn" data-info aria-label="蒐集說明">i</button></div>
+        <div class="lstat">${icon("lantern")}<div><b>${state.lit} / ${TOTAL_LIT}</b><br><span>點亮的燈籠</span></div>
+          ${infoBtn("lit","點亮的燈籠")}</div>
+        <div class="lstat">${icon("lantern")}<div><b>${state.bank}</b><br><span>可用燈籠</span></div>
+          ${infoBtn("bank","可用燈籠")}</div>
+        <button class="card-save">${icon("share")}下載／分享角色卡</button>
       </div>
     </div>
-    <h3 class="sec">我的裝飾<button class="info-btn" data-info aria-label="蒐集說明">i</button></h3>
+    <h3 class="sec">我的裝飾${infoBtn("wear","裝飾")}</h3>
     <div class="shop-grid">
       ${SHOP.filter(it=>it.treasure||state.owned.has(it.id)).map(it=>shopItemHTML(it)).join("")}
-      <button class="to-store" data-store>${shopArt("festlantern")}<b>${SHOP.some(it=>!it.treasure&&!state.owned.has(it.id))?"去找阿明伯換裝飾":"去雜貨店看看"}</b><span>可用燈籠 ${state.bank} 個</span></button>
+      <button class="to-store" data-store><i class="ming-head" style="background-image:url(${npcPortraitUrl("npc-ming")})"></i><b>${SHOP.some(it=>!it.treasure&&!state.owned.has(it.id))?"去找阿明伯換裝飾":"去雜貨店看看"}</b><span>可用燈籠 ${state.bank} 個</span></button>
     </div>
     ${treasureRecordHTML()}
-    <h3 class="sec">詞卡<button class="info-btn" data-info aria-label="蒐集說明">i</button></h3>
+    <h3 class="sec">詞卡${infoBtn("word","詞卡")}</h3>
     <div class="word-grid">
       ${MODULE_DEFS.map(m=>{
         const has=state.wordCards.has(m.id);
@@ -2429,9 +2450,9 @@ function renderCollect(body,tab){
   bindCollectTabs(body);
   body.querySelector("#collection-player-name").textContent=playerName.textContent;
   body.querySelector("#char-card .char-stage>img").alt=playerName.textContent;
-  body.querySelectorAll("[data-info]").forEach(b=>b.addEventListener("click",e=>{
-    e.stopPropagation();sClick();toggleInfoTip(b);
-  }));
+  bindInfo(body);
+  body.querySelector(".card-save").addEventListener("click",e=>openCardShare(e.currentTarget));
+  faceMing();
   body.querySelectorAll("[data-hero]").forEach(b=>b.addEventListener("click",()=>{
     if(b.dataset.hero===hero)return;
     sClick();setHero(b.dataset.hero);
@@ -3253,6 +3274,7 @@ setTimeout(()=>toast("沿著石板路走，到家門口按 F，選一個關卡�
 <script src="mascot-talk.js"></script>
 <script src="phaser-street.js"></script>
 <script src="wish.js"></script>
+<script src="card-share.js"></script>
 <script src="treasures.js"></script>
 </body>
 </html>
