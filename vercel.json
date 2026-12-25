@@ -1,4 +1,5 @@
 {
+  "regions": ["hnd1"],
   "rewrites": [
     { "source": "/ticket", "destination": "/api/realtime-ticket" }
   ],
