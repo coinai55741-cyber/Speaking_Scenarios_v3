@@ -208,7 +208,11 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
 .char-card.bg-yard{background-image:url(assets/collect/yardbg.webp)}
 .char-card.bg-night{background-image:url(assets/collect/nightbg.webp)}
 .cc-pic{flex:none;width:43%;max-width:230px;display:grid;place-items:end center}
-.char-card.gold-frame{border-color:#e0a100;box-shadow:inset 0 0 0 4px #ffe27a,inset 0 0 0 7px #a86b00,5px 5px 0 var(--ink)}
+/* 金色詞卡框：直接用商店那張竹框圖，四角（含桐花）不變形、只拉長竹子 */
+.char-card.gold-frame{border-color:transparent;background-clip:padding-box;box-shadow:none;overflow:visible;margin:10px;padding:20px 18px 18px}
+.char-card.gold-frame .cc-fest{left:20px;top:10px}
+.char-card.gold-frame::after{content:"";position:absolute;inset:-14px;z-index:3;pointer-events:none;border-style:solid;border-width:47px 60px 47px 55px;
+  border-image:url(assets/collect/goldframe.webp) 130 166 130 152 stretch}
 .cc-info{flex:1;min-width:0;align-self:center;background:rgba(255,253,243,.93);border:3px solid var(--ink);padding:11px 13px;position:relative}
 .cc-name{display:flex;align-items:center;gap:9px}
 .cc-name i{flex:none;font-style:normal;font-weight:900;font-size:15px;background:var(--ink);color:var(--yellow);padding:3px 12px}
@@ -235,25 +239,24 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
 .cc-wear{display:flex;flex-wrap:wrap;gap:4px;min-height:30px;align-items:center}
 .cc-wear span{width:30px;height:30px;border:2px solid var(--ink);background:#fff;display:grid;place-items:center}.cc-wear img{max-width:24px;max-height:24px}
 .cc-wear em{font-style:normal;font-size:13px;font-weight:700;color:var(--mut)}
-.cc-fest{position:absolute;left:14px;top:-6px;width:46px;z-index:2}.cc-fest img{width:100%}
-.char-stage{position:relative;display:inline-block;line-height:0}
-.char-stage>img{height:196px;width:auto}
+.cc-fest{position:absolute;left:14px;top:-6px;width:46px;z-index:1}.cc-fest img{width:100%}
+/* 角色站位＝主角原圖 500×1040；戴帽子、領巾是整張重畫的圖（500×1080，頂端多留帽子的高度），底部對齊 */
+.char-stage{position:relative;display:inline-block;line-height:0;width:94px;height:196px}
+.char-stage>img{position:absolute;left:0;bottom:0;width:100%;height:auto}
 .char-stage .ov{position:absolute;pointer-events:none}
-.char-stage .ov-cap{left:50%;top:-21px;width:90px;transform:translateX(-46%) scaleX(-1) rotate(-9deg)}
-.char-stage .ov-charm{right:-36px;bottom:16px;width:40px}
-.char-stage .ov-fest{right:-42px;top:2px;width:44px}
-.char-stage>img{position:relative}
-.char-card .char-stage,.char-card .char-stage .ov{opacity:1}
 .char-stage .ov img{display:block;width:100%;height:auto}
-.char-stage .ov-scarf{left:51%;top:52px;width:62px;transform:translateX(-50%);clip-path:inset(33% 0 0)}
-.char-stage .ov-umbrella{left:-52px;top:52px;width:74px;transform:rotate(-12deg)}
-.char-stage .ov-halo{left:50%;top:50%;width:210px;height:210px;transform:translate(-50%,-50%);border-radius:50%;
-  background:radial-gradient(circle,rgba(255,240,130,.95),rgba(140,220,90,.5) 50%,transparent 70%)}
-.char-stage .ov-clover{width:42px;animation:cloverFloat 2.6s ease-in-out infinite alternate}
-.char-stage .ov-clover.c1{left:-24px;top:4px}
-.char-stage .ov-clover.c2{right:-20px;top:58px;animation-delay:-.9s}
-.char-stage .ov-clover.c3{left:-28px;bottom:6px;animation-delay:-1.7s}
-@keyframes cloverFloat{from{transform:translateY(-4px) rotate(-8deg)}to{transform:translateY(5px) rotate(10deg)}}
+.char-stage .ov-charm{left:87%;top:44%;width:17%}
+.char-stage .ov-umbrella{left:81.3%;top:14.2%;width:19.7%;transform-origin:50% 61.4%;transform:rotate(20deg)}
+.char-stage .ov-halo{left:50%;top:33%;width:170px;height:170px;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle,rgba(255,236,120,.95) 30%,rgba(255,236,120,.55) 52%,rgba(255,236,120,0) 71%)}
+/* 幸運草排在頭頂外圈、角色後面，不擋臉和手腳 */
+.char-stage .ov-clover{width:22%;filter:drop-shadow(0 0 2px #fffdf0) drop-shadow(0 0 2px #fffdf0);animation:cloverFloat 2.6s ease-in-out infinite alternate}
+.char-stage .ov-clover.c1{left:-24.5%;top:23%}
+.char-stage .ov-clover.c2{left:-16.5%;top:2%;animation-delay:-.9s}
+.char-stage .ov-clover.c3{left:12.5%;top:-13.5%;animation-delay:-1.7s}
+.char-stage .ov-clover.c4{left:56.5%;top:-14.5%;animation-delay:-.5s}
+.char-stage .ov-clover.c5{left:90.5%;top:-4.5%;animation-delay:-2.1s}
+@keyframes cloverFloat{from{transform:translateY(-2px) rotate(-8deg)}to{transform:translateY(2px) rotate(10deg)}}
 .treasure-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .treasure-row{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--ink);padding:10px 14px;box-shadow:4px 4px 0 var(--ink)}
 .treasure-row .tr-art{flex:none;width:64px;line-height:0}.treasure-row .tr-art img{width:100%;height:56px;object-fit:contain}
@@ -289,6 +292,32 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
 .shop-item .buy:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 .shop-item .buy[disabled]{background:#e8dfc6;color:#8a7f6e;box-shadow:2px 2px 0 #b7a888;cursor:not-allowed}
 .shop-item .buy.owned{background:var(--ink);color:var(--yellow)}
+.shop-item .buy.off{background:#fff;color:var(--ink)}
+/* 換到的裝飾：裝備中（黃底）／未使用（灰底）標籤 */
+.shop-item{position:relative;display:flex;flex-direction:column}
+.shop-item .buy{margin-top:auto;flex:none}
+.shop-item.on{background:#fff6c9}
+.si-tag{position:absolute;left:-3.5px;top:-3.5px;z-index:1;display:inline-flex;align-items:center;gap:4px;padding:4px 16px 4px 11px;font-size:13.5px;font-weight:900;background:#ddd5c0;color:#5d5547}
+.shop-item.on .si-tag{background:var(--ink);color:var(--yellow)}
+.si-tag .icon{width:15px;height:15px}
+.shop-item .buy.short{background:#e8dfc6;color:#8a7f6e;box-shadow:2px 2px 0 #b7a888}
+.shop-item .buy.off[disabled]{background:#f3eddc}
+.to-store{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:150px;padding:14px;border:3.5px dashed var(--ink);background:var(--yellow);color:var(--ink);font-family:inherit;cursor:pointer}
+.to-store img{height:62px}.to-store b{font-size:18px;font-weight:900}.to-store span{font-size:14px;font-weight:700}
+.to-store:hover{background:#ffe54d}
+/* 阿明伯的雜貨店 */
+.store-top{display:flex;align-items:flex-end;gap:16px;margin-bottom:18px;border-bottom:4px solid var(--ink)}
+.store-top>img{flex:none;height:128px;width:auto}
+.store-say{position:relative;flex:1;align-self:center;margin:0;padding:13px 18px;background:#fff;border:3px solid var(--ink);font-size:18px;font-weight:900;line-height:1.5}
+.store-say::before{content:"";position:absolute;left:-11px;top:50%;width:15px;height:15px;background:#fff;border:solid var(--ink);border-width:0 0 3px 3px;transform:translateY(-50%) rotate(45deg)}
+.store-bank{flex:none;align-self:center;display:grid;grid-template-columns:auto auto;align-items:center;gap:0 7px;padding:8px 14px;background:var(--yellow);border:3px solid var(--ink)}
+.store-bank .icon{width:24px;height:24px;color:var(--red)}.store-bank b{font-size:25px;font-weight:900;line-height:1.1}.store-bank span{grid-column:1/-1;font-size:13px;font-weight:800}
+.buy-more{display:flex;align-items:center;justify-content:center;gap:9px;margin:20px auto 4px;min-height:52px;padding:9px 30px;background:var(--ink);color:var(--yellow);border:0;font:900 17px/1.2 inherit;font-family:inherit;cursor:pointer}
+.buy-more .icon{width:21px;height:21px}
+@media(max-width:760px){.store-top{gap:12px}.store-top>img{height:96px}.store-say{font-size:16px;padding:10px 12px}.store-bank{padding:6px 9px}.store-bank b{font-size:21px}}
+/* 穿脫時主角輕輕跳一下 */
+.char-card.swap .char-stage{animation:wearHop .38s ease-out}
+@keyframes wearHop{35%{transform:translateY(-9px) scale(1.03)}70%{transform:translateY(0) scale(1.03,.97)}}
 /* i 說明浮層：fixed 定位浮在按鈕上方，出現時不推擠版面 */
 #info-tip{position:fixed;z-index:90;width:min(340px,calc(100vw - 24px));background:var(--cream);
   border:3px solid var(--ink);box-shadow:5px 5px 0 rgba(20,20,20,.85);padding:14px 18px;font-weight:700;
@@ -1142,7 +1171,7 @@ const SHOP=[
  {id:"goldframe",name:"金色詞卡框",kind:"稀有",price:120,desc:"存很久才換得到，秀在角色卡上。"},
  {id:"festlantern",name:"節慶大燈籠",kind:"稀有",price:120,desc:"掛在角色卡邊框的特別款。"},
  {id:"scarf",name:"花布巾",kind:"走失物",price:10,treasure:true,equip:"scarf",desc:"藍底白花，圍在脖子上剛剛好。"},
- {id:"umbrella",name:"油紙傘",kind:"走失物",price:10,treasure:true,equip:"umbrella",desc:"撐在旁邊，下雨出太陽都好看。"},
+ {id:"umbrella",name:"油紙傘",kind:"走失物",price:10,treasure:true,equip:"umbrella",desc:"收好插在書包上，下雨出太陽都帶著。"},
  {id:"clover",name:"幸運草光環",kind:"專屬",price:0,treasure:true,equip:"clover",desc:"在草地裡找到的人才有，會繞著你發光。"}
 ];
 const isDone=id=>state.done.has(id);
@@ -1336,7 +1365,7 @@ const NPCS=[
  {id:"ama",name:"阿婆・秀英",x:0,y:0,home:"home",skin:"#f2c49b",hair:"#cfcfcf",top:"#7a4a9e",pants:"#4a3a5e",bun:true,
   lines:["來了喔。書包放那邊，先坐下吧。"]},
  {id:"ming",name:"阿明伯",home:"store",skin:"#e8b184",hair:"#3a3a3a",top:"#2e7d6b",pants:"#5e4a33",
-  lines:["來了啊，燈籠存多少了呢。","想換裝飾的話，打開收藏冊看看喔。"]},
+  lines:["來了啊，燈籠存多少了呢。","想換裝飾的話，看看我店裡有什麼喔。"]},
  {id:"qing",name:"小晴",home:"school",skin:"#f7cfa5",hair:"#2b2b2b",top:"#e60012",pants:"#2b4c9b",pony:true,
   lines:["我先示範講一次，你聽聽看喔。","學校這裡有好幾個關卡，選一個一起練吧。"]},
  {id:"jialing",name:"佳玲姐",home:"radio",skin:"#f2c49b",hair:"#5e3a22",top:"#ffb800",pants:"#333",pony:true,
@@ -2014,7 +2043,7 @@ function interact(){
     const b=nearTarget.b;
     if(b.modules.length)openLocMenu(b);
     else showDialogue("阿明伯",NPC_LINES.ming.greet,[
-      {label:"打開收藏冊換裝飾",main:true,fn:()=>{closeDialogue();openPanel("collect")}},
+      {label:"用燈籠換裝飾",main:true,fn:()=>{closeDialogue();openPanel("store")}},
       {label:"好喔",fn:closeDialogue}
     ],"npc-ming");
   }else if(nearTarget.kind==="mascot"){
@@ -2025,8 +2054,8 @@ function interact(){
     const choices=[];
     if(b&&b.modules.length&&!n.chat)choices.push({label:"看看"+b.name+"的關卡",main:true,
       fn:()=>{closeDialogue();openLocMenu(b)}});
-    if(n.id==="ming")choices.push({label:"打開收藏冊換裝飾",main:true,
-      fn:()=>{closeDialogue();openPanel("collect")}});
+    if(n.id==="ming")choices.push({label:"用燈籠換裝飾",main:true,
+      fn:()=>{closeDialogue();openPanel("store")}});
     choices.push({label:"好喔",main:!choices.length,fn:closeDialogue});
     showDialogue(n.name,n.lines.join(""),choices,NPC_SPRITE[n.id]);
   }
@@ -2118,13 +2147,20 @@ function foodSVG(food){
 }
 function charCardArt(){
   const eq=state.equipped,ov=(on,cls,id)=>on?`<span class="ov ov-${cls}">${shopArt(id)}</span>`:"";
-  return `<span class="char-stage is-${hero}">${eq.clover?'<span class="ov ov-halo"></span>':""}${ov(eq.umbrella,"umbrella","umbrella")}<img src="${heroUrl("clean")}" alt="小客">
-    ${ov(eq.scarf,"scarf","scarf")}${ov(eq.cap,"cap","cap")}${ov(eq.charm,"charm","charm")}
-    ${[1,2,3].map(n=>ov(eq.clover,"clover c"+n,"clover")).join("")}
+  const wear=[eq.cap&&"cap",eq.scarf&&"scarf"].filter(Boolean).join("-")||"clean";
+  return `<span class="char-stage">${eq.clover?'<span class="ov ov-halo"></span>':""}${ov(eq.umbrella,"umbrella","umbrella-closed")}
+    ${[1,2,3,4,5].map(n=>ov(eq.clover,"clover c"+n,"clover")).join("")}
+    <img src="${heroUrl(wear)}" alt="小客">${ov(eq.charm,"charm","charm")}
   </span>`;
 }
 /* 角色卡：橫幅背景＋角色像框＋等級名牌＋經驗條＋目前換上的裝飾 */
-const wearing=it=>{const eq=state.equipped;return !!(eq[it.equip]||(it.id==="cap"&&eq.cap)||(it.id==="charm"&&eq.charm)||eq.bg===it.id||(it.id==="goldframe"&&eq.gold)||(it.id==="festlantern"&&eq.fest))};
+/* 裝飾 → 角色卡上的欄位；背景只有一格，換一張另一張就自動收起來 */
+const EQUIP_KEY={goldframe:"gold",festlantern:"fest"},isBg=it=>it.id==="yardbg"||it.id==="nightbg";
+const equipKey=it=>it.equip||EQUIP_KEY[it.id]||it.id;
+const wearing=it=>isBg(it)?state.equipped.bg===it.id:!!state.equipped[equipKey(it)];
+const setWear=(it,on)=>{if(isBg(it))state.equipped.bg=on?it.id:"";else state.equipped[equipKey(it)]=on};
+/* 按鈕用詞：帽子領巾「戴上／脫下」，背景外框燈籠「換上／收起來」，其他「帶上／拿下」 */
+const wearWords=it=>isBg(it)||EQUIP_KEY[it.id]?["換上","收起來"]:it.id==="cap"||it.id==="scarf"?["戴上","脫下"]:["帶上","拿下"];
 function charCardHTML(){
   const eq=state.equipped,lv=levelOf(state.xp),next=LV_STEPS[lv]||null,prev=LV_STEPS[lv-1];
   const pct=next?Math.round((state.xp-prev)/(next-prev)*100):100,on=SHOP.filter(wearing);
@@ -2143,6 +2179,7 @@ function charCardHTML(){
 const PANEL_META={
   quest:{title:"任務",sub:"下一步先玩這個就好",ic:"task"},
   collect:{title:"收藏冊",sub:"燈籠、詞卡和裝飾都在這裡",ic:"bag"},
+  store:{title:"阿明伯的雜貨店",sub:"用燈籠換新裝飾",ic:"lantern"},
   map:{title:"地圖",sub:"石板路串起整個客庄，點建築快速移動",ic:"map"},
   book:{title:"課本",sub:"想練哪一課，直接點進去",ic:"book"},
   settings:{title:"設定",sub:"聲音、畫面和操作",ic:"gear"},
@@ -2165,7 +2202,7 @@ function openPanel(id){
     <div class="panel-body" id="panel-body"></div>`;
   $("#panel-overlay").classList.add("open");
   $("#panel-close").addEventListener("click",()=>{sClick();closePanel()});
-  ({quest:renderQuest,collect:renderCollect,map:renderMap,book:renderBook,settings:renderSettings,about:b=>renderDoc(b,ABOUT_HTML),privacy:b=>renderDoc(b,PRIVACY_HTML)})[id]($("#panel-body"));
+  ({quest:renderQuest,collect:renderCollect,store:renderStore,map:renderMap,book:renderBook,settings:renderSettings,about:b=>renderDoc(b,ABOUT_HTML),privacy:b=>renderDoc(b,PRIVACY_HTML)})[id]($("#panel-body"));
 }
 function closePanel(){
   toolbar.querySelector(".tool-btn.active")?.classList.remove("active");
@@ -2212,8 +2249,8 @@ function toggleInfoTip(btn){
   infoTipBtn=btn;
   tip.innerHTML=`<b>燈籠怎麼來？</b>完成一個關卡，街道上就點亮 1 盞燈籠，另外拿到 10 個可用燈籠、經驗 30 和 1 張詞卡。重複完成同一關，可用燈籠 +2、經驗 +5。口說關卡平均 ${SPOKEN_PASS} 分以上，第一次達標再加經驗 ${SPOKEN_XP}。<br>
     <b>還有別的拿法嗎？</b>有兩件走失物掉在建築後面，每找到一件可用燈籠 +${LOST_REWARD}，還會解鎖裝飾。<br>
-    <b>點亮的和可用的差在哪？</b>點亮的是通關紀錄，${TOTAL_LIT} 盞全亮就是全部完成，不會被扣掉；可用的是可以花的，拿來換下面的裝飾。<br>
-    <b>裝飾換了放哪？</b>小裝飾戴在角色卡上，場景擺設換角色卡背景，稀有的是金色詞卡框和節慶燈籠。都放在收藏冊裡秀，不放首頁街道，街道保持乾淨喔。`;
+    <b>點亮的和可用的差在哪？</b>點亮的是通關紀錄，${TOTAL_LIT} 盞全亮就是全部完成，不會被扣掉；可用的是可以花的，拿去雜貨店找阿明伯換裝飾。<br>
+    <b>裝飾換了放哪？</b>小裝飾戴在角色卡上，場景擺設換角色卡背景，稀有的是金色詞卡框和節慶燈籠。都放在收藏冊裡秀，不放首頁街道，街道保持乾淨喔。換到以後可以隨時戴上或脫下，不用再花燈籠。`;
   tip.classList.add("show");
   const r=btn.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;
   tip.style.left=Math.max(12,Math.min(window.innerWidth-tw-12,r.right-tw))+"px";
@@ -2227,6 +2264,44 @@ document.addEventListener("scroll",()=>{
   const tip=$("#info-tip");
   if(tip)tip.classList.remove("show");infoTipBtn=null;
 },true);
+/* 裝飾格。收藏冊（預設）負責穿脫和領取自己找到的；雜貨店（store）只負責兌換 */
+function shopItemHTML(it,store){
+  const owned=state.owned.has(it.id),locked=it.treasure&&!treasures.found.has(it.id),on=owned&&wearing(it),words=wearWords(it);
+  const price=!it.price?"免費領取":icon("lantern")+it.price+" 燈籠"+(it.treasure?"領取":"兌換");
+  const tag=!owned?"":store?icon("check")+"已換到":on?icon("check")+"裝備中":"未使用";
+  return `<div class="shop-item ${locked?"locked":""}${on&&!store?" on":""}">
+    ${tag?`<span class="si-tag slant-sm">${tag}</span>`:""}
+    <div class="si-art">${shopArt(it.id)}</div>
+    <b>${locked?"？？？":it.name}</b><p>${it.kind}・${locked?"先在街道上找到它吧。":it.desc}</p>
+    <button class="buy ${owned?on||store?"off":"owned":!locked&&state.bank<it.price?"short":""}" data-buy="${it.id}" ${owned&&!store?`aria-pressed="${on}" aria-label="${words[+on]}${it.name}"`:""} ${locked||owned&&store?"disabled":""}>
+      ${locked?"還沒找到":owned?store?"在收藏冊裡":words[+on]:price}
+    </button></div>`;
+}
+/* 兌換或領取，換到就直接放上角色卡；燈籠不夠回傳 false */
+function getItem(it){
+  if(state.bank<it.price||it.treasure&&!treasures.found.has(it.id))return false;
+  state.bank-=it.price;state.owned.add(it.id);setWear(it,true);
+  sGood();refreshHUD(true);
+  return true;
+}
+function renderStore(body,say){
+  const ming=NPC_LINES.ming,goods=SHOP.filter(it=>!it.treasure),all=goods.every(it=>state.owned.has(it.id));
+  body.innerHTML=`
+    <div class="store-top">
+      <img src="${npcPortraitUrl("npc-ming")}" alt="">
+      <p class="store-say" aria-live="polite">${say||(all?"店裡的裝飾都被你換走了啊，真厲害喔。":ming.greet)}</p>
+      <div class="store-bank">${icon("lantern")}<b>${state.bank}</b><span>可用燈籠</span></div>
+    </div>
+    <div class="shop-grid">${goods.map(it=>shopItemHTML(it,true)).join("")}</div>
+    <button class="buy-more slant-sm" id="store-collect">${icon("bag")}打開收藏冊穿脫裝飾</button>`;
+  body.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()=>{
+    const it=SHOP.find(s=>s.id===b.dataset.buy),ok=getItem(it),top=body.scrollTop;
+    if(!ok)sBad();
+    renderStore(body,ok?ming.good:ming.bad);body.scrollTop=top;
+    toast(ok?"換到「"+it.name+"」了，已經幫你放上角色卡喔。":"阿明伯："+ming.bad);
+  }));
+  $("#store-collect").addEventListener("click",()=>{sClick();openPanel("collect")});
+}
 function renderCollect(body){
   body.innerHTML=`
     <div class="collect-top">
@@ -2234,22 +2309,14 @@ function renderCollect(body){
       <div class="lantern-stats">
         <div class="lstat">${icon("lantern")}<div><b>${state.lit} / ${TOTAL_LIT}</b><br><span>已點亮的燈籠（通關紀錄，不會扣）</span></div>
           <button class="info-btn" data-info aria-label="蒐集說明">i</button></div>
-        <div class="lstat">${icon("lantern")}<div><b>${state.bank}</b><br><span>可用燈籠（拿來換裝飾）</span></div>
+        <div class="lstat">${icon("lantern")}<div><b>${state.bank}</b><br><span>可用燈籠（找阿明伯換裝飾）</span></div>
           <button class="info-btn" data-info aria-label="蒐集說明">i</button></div>
       </div>
     </div>
-    <h3 class="sec">換裝飾<button class="info-btn" data-info aria-label="蒐集說明">i</button></h3>
+    <h3 class="sec">我的裝飾<button class="info-btn" data-info aria-label="蒐集說明">i</button></h3>
     <div class="shop-grid">
-      ${SHOP.map(it=>{
-        const owned=state.owned.has(it.id);
-        const locked=it.treasure&&!treasures.found.has(it.id);
-        return `<div class="shop-item ${locked?"locked":""}">
-          <div class="si-art">${shopArt(it.id)}</div>
-          <b>${locked?"？？？":it.name}</b><p>${it.kind}・${locked?"先在街道上找到它吧。":it.desc}</p>
-          <button class="buy ${owned?"owned":""}" data-buy="${it.id}" ${locked||!owned&&state.bank<it.price?"disabled":""}>
-            ${locked?"還沒找到":owned?(wearing(it)?icon("check")+"使用中":"換上這個"):icon("lantern")+it.price+" 燈籠兌換"}
-          </button></div>`;
-      }).join("")}
+      ${SHOP.filter(it=>it.treasure||state.owned.has(it.id)).map(it=>shopItemHTML(it)).join("")}
+      <button class="to-store" data-store>${shopArt("festlantern")}<b>${SHOP.some(it=>!it.treasure&&!state.owned.has(it.id))?"去找阿明伯換裝飾":"去雜貨店看看"}</b><span>可用燈籠 ${state.bank} 個</span></button>
     </div>
     ${treasureRecordHTML()}
     <h3 class="sec">詞卡<button class="info-btn" data-info aria-label="蒐集說明">i</button></h3>
@@ -2280,19 +2347,18 @@ function renderCollect(body){
   body.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()=>{
     const it=SHOP.find(s=>s.id===b.dataset.buy);
     if(!state.owned.has(it.id)){
-      if(state.bank<it.price||it.treasure&&!treasures.found.has(it.id))return;
-      state.bank-=it.price;state.owned.add(it.id);
-      toast("換到「"+it.name+"」了，已經幫你放上角色卡喔。");
+      if(!getItem(it)){sBad();toast("可用燈籠還差 "+(it.price-state.bank)+" 個，再去玩一關吧。");return}
+      toast("領到「"+it.name+"」了，已經幫你放上角色卡喔。");
+    }else{
+      const on=!wearing(it);setWear(it,on);on?sGood():sClick();
+      toast("「"+it.name+"」"+wearWords(it)[+!on]+"了。");
     }
-    if(it.id==="cap")state.equipped.cap=!state.equipped.cap||!state.owned.has(it.id)?true:state.equipped.cap;
-    if(it.id==="cap")state.equipped.cap=true;
-    if(it.equip)state.equipped[it.equip]=true;
-    if(it.id==="charm")state.equipped.charm=true;
-    if(it.id==="yardbg"||it.id==="nightbg")state.equipped.bg=it.id;
-    if(it.id==="goldframe")state.equipped.gold=true;
-    if(it.id==="festlantern")state.equipped.fest=true;
-    sGood();refreshHUD(true);renderCollect(body);
+    const top=body.scrollTop;
+    refreshHUD(true);renderCollect(body);body.scrollTop=top;
+    body.querySelector(`[data-buy="${it.id}"]`).focus({preventScroll:true});
+    body.querySelector("#char-card").classList.add("swap");
   }));
+  body.querySelector("[data-store]").addEventListener("click",()=>{sClick();closePanel();goToLocation(BUILDINGS.find(b=>b.id==="store"))});
 }
 function renderMap(body){
   /* 畫布尺寸與世界同比例（2020×3800 的一半），CSS 再等比縮放 */
