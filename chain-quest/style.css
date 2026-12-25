@@ -2454,6 +2454,15 @@ html, body {
 .status-tip[data-kind="asr"] { color: #c0392b; font-weight: 800; }
 .status-tip[data-kind="ai"] { color: #1f5fbf; font-weight: 800; }
 .status-tip[data-kind="info"] { color: #9a6b00; font-weight: 800; }
+/* AI 還在想的時候：主角黑影原地走路 */
+.status-tip.is-waiting { font-weight: 800; }
+.status-tip.is-waiting::before {
+  content: ""; display: inline-block; width: 39px; height: 52px; margin-right: 8px; vertical-align: middle;
+  background: var(--hero) -39px -52px / 273px 156px no-repeat; filter: brightness(0); transform: scaleX(-1);
+  animation: tipWalk .66s steps(6) infinite;
+}
+@keyframes tipWalk { from { background-position: -39px -52px; } to { background-position: -273px -52px; } }
+@media (prefers-reduced-motion: reduce) { .status-tip.is-waiting::before { animation: none; } }
 
 /* =====================================================================
    手機／平板直式（≤ 860px）：桌機是「一個畫面剛好放滿」的三欄固定高度排版，

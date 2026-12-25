@@ -135,6 +135,22 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
 .dlg-choice:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 .dlg-choice.main{background:var(--red);color:#fff}
 .dlg-choice.main:hover{background:var(--ink);color:var(--yellow)}
+/* 吉祥物聊天的話題清單：浮在對話框右上方，選到的變黃，聽過的變暗 */
+.dlg-topics{position:absolute;right:0;bottom:calc(100% + 16px);width:min(370px,64vw);display:flex;flex-direction:column;gap:9px}
+.dlg-topics[hidden]{display:none!important}
+#game:has(#dialogue.show.is-talk) :is(#hud-profile,#hud-right,#toolbar,#tracker,#joystick,#touch-act){visibility:hidden}
+#dialogue.is-talk{bottom:calc(20px + var(--safe-b))}
+.dlg-topic{position:relative;display:flex;align-items:center;gap:11px;min-height:48px;padding:8px 22px 8px 18px;text-align:left;
+  background:rgba(20,20,20,.88);color:#fff;border:2px solid rgba(255,255,255,.5);font-weight:900;font-size:18px;line-height:1.3;transform:skewX(-6deg)}
+.dlg-topic>*{transform:skewX(6deg)}
+.dlg-topic .icon{width:22px;height:22px;flex:none}
+.dlg-topic .key-cap{position:absolute;right:calc(100% + 10px);display:none}
+.dlg-topic.heard{color:#c4c0b6;background:rgba(20,20,20,.66);border-color:rgba(255,255,255,.22)}
+.dlg-topic.on{background:var(--yellow);color:var(--ink);border-color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.dlg-topic:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(hover:hover) and (min-width:761px){.dlg-topic.on .key-cap{display:grid}}
+@media(max-width:760px){.dlg-topic{font-size:16px;min-height:46px;padding:7px 14px;gap:8px}.dlg-topics{gap:7px;bottom:calc(100% + 12px)}}
+@media(max-height:560px){.dlg-topics{display:grid;grid-template-columns:1fr 1fr;width:min(600px,calc(100% - 150px));gap:7px}.dlg-topic{font-size:15px;min-height:44px;padding:5px 12px}}
 
 /* ===== 面板 ===== */
 #panel-overlay{position:absolute;inset:0;z-index:58;background:rgba(16,16,16,.52);display:none;
@@ -198,6 +214,16 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
 .cc-name i{flex:none;font-style:normal;font-weight:900;font-size:15px;background:var(--ink);color:var(--yellow);padding:3px 12px}
 .cc-name b{font-size:21px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cc-title{margin:3px 0 8px;font-size:13.5px;font-weight:700;color:var(--mut)}
+/* 等待評分：主角黑影原地走路（走路圖第二列＝側面，第 1 格是站姿，播後 6 格） */
+.wait-card{position:fixed;left:50%;top:42%;z-index:60;width:min(300px,82vw);padding:14px 22px 13px;transform:translate(-50%,-50%) skewX(-6deg);text-align:center;pointer-events:none;
+  background:var(--yellow);border:4px solid var(--ink);box-shadow:7px 7px 0 var(--ink);animation:waitIn .22s ease-out}
+.wait-card p{margin:9px 0 0;transform:skewX(6deg);font-size:15px;line-height:1.5;font-weight:900;color:var(--ink)}
+.wait-hero{display:block;width:75px;height:100px;margin:0 auto;transform:skewX(6deg) scaleX(-1);background-size:525px 300px;background-position:-75px -100px;filter:brightness(0);animation:waitWalk .66s steps(6) infinite}
+.wait-card::before{content:"";position:absolute;left:24%;right:24%;top:112px;height:4px;background:repeating-linear-gradient(90deg,var(--ink) 0 16px,transparent 16px 26px);animation:waitRoad .44s linear infinite}
+@keyframes waitWalk{from{background-position:-75px -100px}to{background-position:-525px -100px}}
+@keyframes waitRoad{to{background-position:-26px 0}}
+@keyframes waitIn{from{opacity:0;transform:translate(-50%,-40%) skewX(-6deg)}}
+@media (prefers-reduced-motion:reduce){.wait-card,.wait-hero,.wait-card::before{animation:none}}
 .cc-hero{display:flex;margin:0 0 9px;border:2.5px solid var(--ink)}
 .cc-hero button{flex:1;min-height:32px;border:0;background:#fff;color:var(--ink);font:900 14px/1 inherit;font-family:inherit;cursor:pointer}
 .cc-hero button+button{border-left:2.5px solid var(--ink)}
@@ -543,6 +569,7 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
 
   <div id="dialogue">
     <div class="portrait-bust dlg-bust"><img class="dlg-portrait" id="dlg-portrait" alt=""></div>
+    <div class="dlg-topics" id="dlg-topics" role="group" aria-label="想聊什麼" hidden></div>
     <div class="dlg-box slant">
       <div class="dlg-name slant-sm" id="dlg-name">阿婆・秀英</div>
       <p class="dlg-text" id="dlg-text"></p>
@@ -1024,6 +1051,8 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const ICONS={
+  talk:'<path d="M4 5h16v11h-9l-5 4v-4H4Z"/><path d="M8 9h8M8 12h5"/>',
+  go:'<path d="M4 12h15M13 6l6 6-6 6"/>',
   keyboard:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 15h10"/>',
   lantern:'<path d="M12 2v2.5"/><path d="M8.5 4.5h7"/><ellipse cx="12" cy="12" rx="6.5" ry="6"/><path d="M12 6c-2 1.8-2 10.2 0 12M12 6c2 1.8 2 10.2 0 12"/><path d="M8.5 19.5h7"/><path d="M12 19.5V22"/>',
   star:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8Z"/>',
@@ -1115,7 +1144,7 @@ const SPOKEN_PASS=80,SPOKEN_XP=10;
 const LV_STEPS=[0,60,150,300,500,800];
 
 const state={
-  lit:0,bank:0,xp:0,plays:0,done:new Set(),spoken:new Set(),wordCards:new Set(),
+  lit:0,bank:0,xp:0,plays:0,done:new Set(),spoken:new Set(),wordCards:new Set(),heard:new Set(),
   owned:new Set(),equipped:{cap:false,charm:false,bg:"",gold:false,fest:false},
   night:false,inModule:false,panelOpen:false,talking:false,menuOpen:false
 };
@@ -1242,7 +1271,7 @@ function saveProgress(){
   try{
     localStorage.setItem(PROGRESS_KEY,JSON.stringify({
       v:1,bank:state.bank,xp:state.xp,plays:state.plays,night:state.night,
-      done:[...state.done],spoken:[...state.spoken],wordCards:[...state.wordCards],
+      done:[...state.done],spoken:[...state.spoken],wordCards:[...state.wordCards],heard:[...state.heard],
       owned:[...state.owned],equipped:state.equipped,
       lanterns:LANTERNS.flatMap((l,i)=>l.lit?[i]:[]),found:[...treasures.found]
     }));
@@ -1256,7 +1285,7 @@ function loadProgress(){
     const list=v=>Array.isArray(v)?v:[];
     const modules=v=>new Set(list(v).filter(DEF));
     state.bank=num(d.bank);state.xp=num(d.xp);state.plays=num(d.plays);state.night=!!d.night;
-    state.done=modules(d.done);state.spoken=modules(d.spoken);state.wordCards=modules(d.wordCards);
+    state.done=modules(d.done);state.spoken=modules(d.spoken);state.wordCards=modules(d.wordCards);state.heard=new Set(list(d.heard));
     state.owned=new Set(list(d.owned).filter(id=>SHOP.some(it=>it.id===id)));
     state.equipped={cap:false,charm:false,bg:"",gold:false,fest:false,...d.equipped};
     state.lit=Math.min(TOTAL_LIT,state.done.size);
@@ -1972,7 +2001,7 @@ function goToLocation(b){
 $("#minimap").addEventListener("click",()=>openPanel("map"));
 
 function interact(){
-  if(state.talking||state.inModule||state.panelOpen||state.menuOpen||!nearTarget)return;
+  if(state.talking||state.inModule||state.panelOpen||state.menuOpen||!nearTarget||performance.now()-talkClosedAt<300)return;
   sClick();
   if(nearTarget.kind==="building"){
     const b=nearTarget.b;
@@ -1982,11 +2011,7 @@ function interact(){
       {label:"好喔",fn:closeDialogue}
     ],"npc-ming");
   }else if(nearTarget.kind==="mascot"){
-    const m=nearTarget.mascot;
-    const b=BUILDINGS.find(v=>v.id===m.home);
-    const choices=[{label:"好喔，我知道了",main:!b,fn:closeDialogue}];
-    if(b)choices.unshift({label:"看看"+b.name+"的關卡",main:true,fn:()=>{closeDialogue();openLocMenu(b)}});
-    showDialogue(m.name,m.lines,choices,m.sprite);
+    talkTo(nearTarget.mascot);
   }else{
     const n=nearTarget.npc;
     const b=BUILDINGS.find(v=>v.id===n.home);
@@ -2042,6 +2067,8 @@ function showDialogue(name,text,choices,portrait){
   else dlg.classList.remove("has-portrait");
   $("#dlg-name").textContent=plateName(name);
   $("#dlg-text").textContent=text;
+  dlg.classList.remove("is-talk");
+  const topics=$("#dlg-topics");topics.innerHTML="";topics.hidden=true;
   const box=$("#dlg-choices");box.innerHTML="";
   choices.forEach(ch=>{
     const btn=document.createElement("button");
@@ -2457,7 +2484,7 @@ function renderSettings(body){
       return;
     }
     clearTimeout(resetArmed);
-    state.lit=0;state.bank=0;state.xp=0;state.plays=0;state.done.clear();state.spoken.clear();state.wordCards.clear();
+    state.lit=0;state.bank=0;state.xp=0;state.plays=0;state.done.clear();state.spoken.clear();state.wordCards.clear();state.heard.clear();
     state.owned.clear();state.equipped={cap:false,charm:false,bg:"",gold:false,fest:false};
     LANTERNS.forEach(l=>l.lit=false);
     hideTreasures();
@@ -3023,6 +3050,7 @@ setTimeout(()=>toast("沿著石板路走，到家門口按 F，選一個關卡�
 <script src="games/exam-data.js"></script>
 <script src="games/exam.js"></script>
 <script src="vendor/phaser.min.js"></script>
+<script src="mascot-talk.js"></script>
 <script src="phaser-street.js"></script>
 <script src="treasures.js"></script>
 </body>

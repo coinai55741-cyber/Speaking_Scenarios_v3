@@ -57,7 +57,7 @@ const HakkaKB=(()=>{
       if(type==="empty"){noteType=type;note.innerHTML=`<p>查無「${esc(q)}」的客語字，請檢查拼法或聲調。</p>`;note.hidden=false;return}
       if(noteType==="error")return; /* 已經顯示就不重畫，影片才不會中斷 */
       noteType="error";
-      note.innerHTML=`<p><b>查字服務暫時無法使用，請稍後再試。</b></p><p>也可以在電腦安裝「客委會客語輸入法」，直接打出客語字：</p>
+      note.innerHTML=`<p><b>查字服務暫停中，遊戲沒有壞掉，請稍後再試喔。</b></p><p>也可以在電腦安裝「客委會客語輸入法」，直接打出客語字：</p>
         <p class="hkb-acts"><a href="${IME_WIN}" target="_blank" rel="noopener">下載客委會客語輸入法（Windows）</a><button type="button">安裝＋打字教學（82 秒）</button></p>
         <p><small>裝好後請選「教育部客語拼音輸入法」。iPhone／iPad 請下載 <a href="${IME_IOS}" target="_blank" rel="noopener">App Store「Hakka客語輸入法」</a>。</small></p>`;
       note.hidden=false;

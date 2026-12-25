@@ -160,6 +160,7 @@ GAMES.story=(()=>{
     const a=ans[at],my=run;
     if(phase!=="preview"||!a.blob)return;
     stopVoice();sClick();set("submitting","正在整理你的朗讀結果，請稍等。");
+    const calm=HakkaSpeak.wait(t=>{if(my===run&&phase==="submitting")set("submitting",t)});
     const c=ctrl=new AbortController(),t=setTimeout(()=>c.abort(),120000),gone=()=>my!==run||ctrl!==c;
     try{
       let text=await Promise.race([a.pending,new Promise(ok=>c.signal.addEventListener("abort",()=>ok("")))]);
@@ -180,8 +181,8 @@ GAMES.story=(()=>{
     }catch(e){
       if(gone())return;
       /* 服務連不上：鎖住這段，錄音保留，等恢復再送出 */
-      set("preview",e.message==="empty"?"這次沒有取得辨識結果，錄音還在。請稍後重新送出，或重新朗讀。":HakkaSpeak.DOWN+"錄音還在，等服務恢復再送出就好。");
-    }finally{clearTimeout(t);if(ctrl===c)ctrl=null}
+      set("preview",e.message==="empty"?"這次沒有取得辨識結果，錄音還在。請稍後重新送出，或重新朗讀。":"客語辨識服務暫停中，不是你唸錯喔。錄音還在，等服務恢復再送出就好，也可以先去玩別關。");
+    }finally{calm();clearTimeout(t);if(ctrl===c)ctrl=null}
   }
   function feedback(fresh){
     const v=rate(at),box=$("#sy-text");

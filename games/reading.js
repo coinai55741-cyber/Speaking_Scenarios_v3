@@ -42,7 +42,7 @@ GAMES.reading=(()=>{
     mic=HakkaSpeak.mic($("#rg-mic"),{idle:"開始朗讀",stop:"送出",sec:25,target:()=>({text:plain(q().s),ratio:PASS}),
       onState:(k,t)=>{
         const s=$("#module-screen");s.classList.toggle("onair",k==="rec"||k==="live");
-        if(k==="rec")res("","聆聽中⋯⋯唸完請點擊「送出」");else if(k==="judging")res("","評分中⋯⋯");else if(k==="denied")res("bad",t);
+        if(k==="rec")res("","聆聽中⋯⋯唸完請點擊「送出」");else if(k==="judging")res("","評分中⋯⋯");else if(k==="slow")res("",t);else if(k==="denied")res("bad",t);
       },onResult:result});
     start();
   }

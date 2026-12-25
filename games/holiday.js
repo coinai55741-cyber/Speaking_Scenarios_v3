@@ -77,7 +77,7 @@ GAMES.holiday=(()=>{
   async function record(){
     if(st==="rec"){
       const r=run;st="wait";ui();note("正在整理錄音⋯⋯");
-      const x=await tape.stop();if(!x||r!==run)return;
+      const calm=HakkaSpeak.wait(t=>{if(r===run)note(t)}),x=await tape.stop();calm();if(!x||r!==run)return;
       const t=(x.text||"").trim();Object.assign(ans[at],{url:x.url,text:t});st="idle";ui();
       if(t)note("錄音完成。可以先聽聽自己的錄音，再按「送出辨識」。");
       else note(x.text===null?HakkaSpeak.DOWN:"沒有辨識到文字，請重新錄音。","bad"); /* 服務暫停或沒聽到：這題不算完成，下一題維持鎖住 */

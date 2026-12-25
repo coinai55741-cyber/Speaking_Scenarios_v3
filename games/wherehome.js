@@ -121,7 +121,7 @@ GAMES.wherehome=(()=>{
     const r=run;
     if(st==="rec"){
       st="wait";mission();
-      const x=await tape.stop();if(!x||r!==run||st!=="wait")return;
+      const calm=HakkaSpeak.wait(t=>{if(r===run&&st==="wait")$(".wh-tip").textContent=t}),x=await tape.stop();calm();if(!x||r!==run||st!=="wait")return;
       url=x.url;got=clean(x.text)?x.text:"";err=got?"":x.text===null?DOWN:"辨識完成，但沒有讀到文字。";
       st="ask";mission(got?"可以先聽自己念，再按「送出」。":"",false);return;
     }

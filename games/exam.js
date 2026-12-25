@@ -3,7 +3,7 @@
    服務暫停時停在題目頁、不給分數；網路世界可以翻頁略過，巷口帶路要答完才能往下走 */
 const examGame=C=>{
   const Q=EXAM_DATA[C.data],A=`assets/${C.data}/`,N=Q.length;
-  const AI_DOWN="AI 評分服務暫停中，請稍後再試。",SILENT="沒有聽清楚你的回答，請再錄一次。";
+  const AI_DOWN=HakkaSpeak.AI_DOWN,SILENT="沒有聽清楚你的回答，請再錄一次。";
   let m,at=0,view="cover",st="idle",rec=[],lock=-1,tape=null,own=null,timer=0,sec=0,hint=false,run=0;
   const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
   const mmss=n=>`${String(n/60|0).padStart(2,"0")}:${String(n%60).padStart(2,"0")}`;
@@ -19,7 +19,7 @@ const examGame=C=>{
   }
 
   async function judge(q,text,dur){
-    const c=new AbortController(),t=setTimeout(()=>c.abort(),25000);
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),29000); /* 後端會換模型重試，最久約 24 秒 */
     try{
       const r=await fetch(HakkaSpeak.API+"judge",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(C.prompt(q,text,dur)),signal:c.signal});
       if(r.ok){
@@ -107,10 +107,13 @@ const examGame=C=>{
   }
   async function send(){
     if(st!=="rec")return;
-    const r=run,q=Q[at],dur=Math.max(1,sec);clearInterval(timer);st="wait";ui();note("語音辨識與 AI 考官評分中，請稍候⋯⋯","on");
-    const x=await tape.stop();if(r!==run){x?.url&&URL.revokeObjectURL(x.url);return}
+    const r=run,q=Q[at],dur=Math.max(1,sec);clearInterval(timer);st="wait";ui();note("正在辨識你說的話，請稍候⋯⋯","on");
+    const tell=t=>{if(r===run)note(t,"on")};
+    let calm=HakkaSpeak.wait(tell);
+    const x=await tape.stop();calm();if(r!==run){x?.url&&URL.revokeObjectURL(x.url);return}
     const text=x?(x.text===null?null:x.text.trim()):null;
-    const res=text?await judge(q,text,dur):null;
+    if(text){note("聽清楚了！AI 考官評分中，請稍候⋯⋯","on");calm=HakkaSpeak.wait(tell,"ai")}
+    const res=text?await judge(q,text,dur):null;calm();
     if(r!==run){x?.url&&URL.revokeObjectURL(x.url);return}
     st="idle";
     if(!res){

@@ -100,7 +100,7 @@ GAMES.scene=(()=>{
     mic=HakkaSpeak.mic(btn,{idle:"錄音",stop:"停止",sec:20,target:()=>({text:w.k,pinyin:w.p}),
       onState:(s,t)=>{
         if(s==="denied"){note("無法錄音，請確認瀏覽器已允許麥克風。可直接點「完成，繼續」。","bad");e("next").disabled=false;return}
-        star(0);e("next").disabled=true;note(s==="rec"?`錄音中⋯⋯請用客語唸出「${w.k}」，唸完按「停止」。`:"評分中⋯⋯")},
+        star(0);e("next").disabled=true;note(s==="rec"?`錄音中⋯⋯請用客語唸出「${w.k}」，唸完按「停止」。`:s==="slow"?t:"評分中⋯⋯")},
       onResult:x=>{
         if(x.wav){if(mine)URL.revokeObjectURL(mine);mine=URL.createObjectURL(x.wav);e("mine").disabled=false}
         if(x.down){note(HakkaSpeak.DOWN,"bad");return} /* 照 v2：服務暫停時鎖住 */

@@ -1,7 +1,26 @@
 /* 開口說：錄音 → 評分。方式照 demo_v2：題目有拼音用發音評分（60 分過關），沒有拼音用客語辨識再轉拼音比對。
    後端是 v3 自己的 /api */
 const HakkaSpeak=(()=>{
-  const API=window.HK_API_BASE+"/api/",PASS=60,DOWN="客語辨識服務暫停中，請稍後再試。";
+  const API=window.HK_API_BASE+"/api/",PASS=60,DOWN="客語辨識服務暫停中，這次沒有評分，不是你唸錯喔。請稍後再試，或先去玩別關。",
+    AI_DOWN="AI 考官現在比較忙，這題先不算分，不是你答錯喔。請等一下再錄一次。";
+  /* 等比較久時的說明：5 秒、14 秒各換一句，讓人知道還在等、不是當掉。say 收文字，回傳的函式用來取消 */
+  const SLOW={asr:["客語辨識比較慢，還在等結果，請再等一下喔。","還在等辨識結果，遊戲沒有壞掉，不用重新整理喔。"],
+    ai:["AI 考官正在仔細看你的回答，有時要等十幾秒，請再等一下喔。","AI 考官今天比較忙，還在評分。遊戲沒有壞掉，不用重新整理喔。"]};
+  let done=()=>{};
+  function wait(say,kind="asr"){
+    done();
+    let card=null;
+    const t=[5000,14000].map((ms,i)=>setTimeout(()=>{say(SLOW[kind][i]);if(card)card.querySelector("p").textContent=SLOW[kind][i]},ms));
+    /* 等待卡：主角的黑影原地走路；很快就有結果時不跳出來 */
+    t.push(setTimeout(()=>{
+      const box=$("#module-screen");if(!box)return;
+      card=document.createElement("div");card.className="wait-card";card.setAttribute("aria-hidden","true");
+      card.innerHTML=`<i class="wait-hero" style="background-image:url(${heroUrl("walk")}?v=2)"></i><p>${kind==="ai"?"AI 考官評分中⋯⋯":"正在聽你說的話⋯⋯"}</p>`;
+      box.append(card);
+    },600));
+    const end=()=>{t.forEach(clearTimeout);card?.remove();card=null};
+    done=end;return end;
+  }
   const chars=t=>[...String(t||"")].filter(c=>HakkaASR.CJK.test(c));
   /* 四縣腔調號 → 調值：ˊ24 ˇ11 ˋ31 無號55；入聲 ˋ2、無號5 */
   const tones=p=>String(p||"").replace(/[，。！？、；：,.!?;:「」『』（）()…—"'⁺]/g," ").split(/\s+/).map(s=>{
@@ -86,11 +105,11 @@ const HakkaSpeak=(()=>{
      target() → {text, pinyin, accept?(文字)→布林或 Promise, live?:true 聽到對的就先收}
      target 回 {parts:[{text,pinyin}]} 時照 v2 早餐：每樣都要發音及格，而且辨識文字裡有唸到，才算對。
      結果都附上 wav，可以給學生重聽自己的聲音。
-     onState("rec"|"judging"|"denied"|"live", 內容)；onResult({pass,score,hit,ok,n,got}|{silent}|{down}) */
+     onState("rec"|"judging"|"denied"|"live"|"slow"（等比較久時的說明）, 內容)；onResult({pass,score,hit,ok,n,got}|{silent}|{down}) */
   function mic(btn,{target,sec=12,count=false,idle="開始唸",stop="送出",onState=()=>{},onResult}){
-    let ses=null,tok=0,timer=0,holdT=0,held=false,opening=false,letGo=false;
+    let ses=null,tok=0,timer=0,holdT=0,held=false,opening=false,letGo=false,calm=()=>{};
     const label=t=>{btn.innerHTML=icon("mic")+`<span>${t}</span>`};
-    const off=()=>{clearInterval(timer);btn.classList.remove("on");btn.disabled=false;label(idle)};
+    const off=()=>{calm();clearInterval(timer);btn.classList.remove("on");btn.disabled=false;label(idle)};
     function drop(){if(!ses)return;const s=ses;ses=null;s.eng?.abort();s.rec?.abort();s.stream.getTracks().forEach(t=>t.stop());muteBgm(false)}
     function abort(){tok++;opening=false;clearTimeout(holdT);held=false;drop();off()}
     async function begin(){
@@ -118,7 +137,7 @@ const HakkaSpeak=(()=>{
     async function end(){
       if(!ses||ses.ending)return;
       const s=ses;s.ending=true;clearInterval(timer);
-      btn.classList.remove("on");btn.disabled=true;label("評分中⋯⋯");onState("judging");muteBgm(false);
+      btn.classList.remove("on");btn.disabled=true;label("評分中⋯⋯");onState("judging");calm();calm=wait(t=>onState("slow",t));muteBgm(false);
       s.wav=s.rec.stop();s.rec=null;
       if(!s.t.parts&&!tones(s.t.pinyin)){s.eng.stop();return} /* 結果由 heard 收 */
       s.eng?.stop();
@@ -138,7 +157,7 @@ const HakkaSpeak=(()=>{
     async function heard(my,got){
       if(my!==tok||!ses||ses.done)return;
       const s=ses;s.done=s.ending=true;clearInterval(timer);btn.classList.remove("on");btn.disabled=true;
-      if(got&&chars(got).length){label("評分中⋯⋯");onState("judging")}
+      if(got&&chars(got).length){label("評分中⋯⋯");onState("judging");calm();calm=wait(t=>onState("slow",t))}
       s.eng?.abort();s.eng=null;if(s.rec){s.wav=s.rec.stop();s.rec=null}s.stream.getTracks().forEach(t=>t.stop());muteBgm(false);
       let r;
       if(got===null)r={down:true};
@@ -177,8 +196,8 @@ const HakkaSpeak=(()=>{
         const text=await heard;if(my!==tok)return null;
         free();return {url:URL.createObjectURL(blob),text:text===null?part||null:text||part};
       },
-      abort(){tok++;asr?.abort();asr=null;rec?.abort();rec=null;free()}
+      abort(){tok++;done();asr?.abort();asr=null;rec?.abort();rec=null;free()}
     };
   }
-  return {mic,tape,judge,contains,tones,chars,DOWN,PASS,API};
+  return {mic,tape,judge,contains,tones,chars,wait,done:()=>done(),DOWN,AI_DOWN,PASS,API};
 })();

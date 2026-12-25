@@ -1,7 +1,7 @@
 /* 客庄廣播電台：聽廣播，把拼音拖進缺漏的格子，修好後這句話的圖才會出現。
    步驟、題目、計分照 demo_v2/Vocabulary-High-1-v2.html */
 GAMES.radio=(()=>{
-  const DOWN="客語辨識服務暫停中，請稍後再試。";
+  const DOWN=HakkaSpeak.DOWN;
   let m,i,done,sig,combo,fixed,clean,best,cleanN,run=0,drag=null,noise=0,rec=null,asr=null,stream=null,mine="";
   const q=()=>RADIO_Q[i],line=()=>RADIO_LINES[q().si],au=k=>RADIO_LINES[RADIO_Q[k].si].u;
   const later=(fn,ms)=>{const r=run;setTimeout(()=>{if(r===run&&state.inModule&&quiz.def===m)fn()},ms)};
@@ -174,12 +174,12 @@ GAMES.radio=(()=>{
   const recording=()=>rec?.state==="recording";
   function stopMic(){
     if(rec){rec.onstop=null;if(rec.state==="recording")rec.stop();rec=null}
-    asr?.abort();asr=null;stream?.getTracks().forEach(t=>t.stop());stream=null;muteBgm(false);
+    HakkaSpeak.done();asr?.abort();asr=null;stream?.getTracks().forEach(t=>t.stop());stream=null;muteBgm(false);
   }
   async function record(){
     if(recording()){rec.stop();return}
     const r=run,btn=$("#rd-rec"),out=$("#rd-asr");
-    asr?.abort();asr=null;stopVoice();btn.disabled=true;
+    HakkaSpeak.done();asr?.abort();asr=null;stopVoice();btn.disabled=true;
     let st;
     try{st=await navigator.mediaDevices.getUserMedia({audio:true})}
     catch(e){if(r===run)note("無法開啟麥克風 —— 可直接按「下一段」繼續。");return}
@@ -187,7 +187,8 @@ GAMES.radio=(()=>{
     stream=st;btn.disabled=false;muteBgm(true);
     $$("#rd-line .rd-u").forEach(u=>u.classList.remove("hit","miss"));
     const chunks=[];rec=new MediaRecorder(st);
-    asr=HakkaASR.listen(st,text=>{asr=null;if(r===run)result(text)});
+    let calm=()=>{};
+    asr=HakkaASR.listen(st,text=>{asr=null;calm();if(r===run)result(text)});
     rec.ondataavailable=e=>chunks.push(e.data);
     rec.onstop=()=>{
       muteBgm(false);
@@ -198,7 +199,7 @@ GAMES.radio=(()=>{
       btn.classList.remove("on");btn.querySelector("span").textContent="再唸一次";
       $("#rd-mine").disabled=false;
       note("錄音完成！可點「重聽我的錄音」或按「下一段」。");
-      if(pending)out.textContent="正在辨識中⋯⋯";
+      if(pending){out.textContent="正在辨識中⋯⋯";calm=HakkaSpeak.wait(t=>{if(r===run&&asr)out.textContent=t})}
     };
     rec.start();btn.classList.add("on");btn.querySelector("span").textContent="停止錄音";
     out.hidden=false;out.textContent="正在收音⋯⋯請照拼音唸，按「停止錄音」開始辨識";

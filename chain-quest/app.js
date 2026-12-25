@@ -1080,8 +1080,10 @@ const BUS_ARRIVE_ROUTES = {
 // 3. 第二階段：客語語音辨識適配器 (Hakka ASR Adapter)
 // ==========================================
 /* 服務暫停提示：紅＝客語辨識／翻譯（客委會），藍＝AI 評分（Gemini），黃＝沒聽清楚 */
-const SERVICE_DOWN_MSG = "⚠️ 客語辨識服務暫停中，請稍後再試。";
-const AI_DOWN_MSG = "⚠️ AI 評分服務暫停中，請稍後再試。";
+const SERVICE_DOWN_MSG = "⚠️ 客語辨識服務暫停中，不是你說錯喔。請稍後再試，或先去玩別關。";
+const AI_DOWN_MSG = "⚠️ AI 評分現在比較忙，不是你說錯喔。請等一下再說一次。";
+/* 等比較久時的說明：讓人知道還在等，不是當掉 */
+const AI_WAIT_MSGS = [[0, "聽到了！AI 正在想怎麼回答你，請稍候⋯⋯"], [5000, "AI 正在仔細想，有時要等十幾秒，請再等一下喔。"], [14000, "AI 今天比較忙，還在回答。遊戲沒有壞掉，不用重新整理喔。"]];
 const NO_SPEECH_MSG = "⚠️ 沒有聽清楚你說的話，請再說一次。";
 const MIC_UNAVAILABLE_MSG = "⚠️ 無法使用麥克風，請允許麥克風權限後再試一次。";
 
@@ -3592,6 +3594,17 @@ class UIController {
     // 步驟 3: LLM 邊界意圖判定與 NPC 生成
     this.updatePipelineStep(3, "running", "LLM 評估中...");
     const dialogueHistoryText = this.state.getScenarioChatHistoryText();
+    const tipBefore = this.els.statusTip ? this.els.statusTip.textContent : "";
+    if (this.els.statusTip) {
+      // 等待時在提示旁邊放主角黑影走路，跟著街道上選的男生／女生
+      let girl = false;
+      try { girl = localStorage.getItem("hakka-v3-hero") === "girl"; } catch (e) { }
+      this.els.statusTip.style.setProperty("--hero", `url("${new URL(`../assets/template-preview/npc-xiaoke${girl ? "-girl" : ""}-walk.webp?v=2`, location.href)}")`);
+      this.els.statusTip.classList.add("is-waiting");
+    }
+    const waitTimers = AI_WAIT_MSGS.map(([ms, text]) => setTimeout(() => {
+      if (this.els.statusTip) this.els.statusTip.textContent = text;
+    }, ms));
     const evalResult = await LLMServiceAdapter.evaluate({
       hakkaTranscript: isMandarinMode ? "" : userText,
       mandarinTranscript: mandarinText,
@@ -3599,6 +3612,12 @@ class UIController {
       scenario,
       speechMode: this.state.speechMode,
       dialogueHistoryText
+    }).finally(() => {
+      waitTimers.forEach(clearTimeout);
+      if (this.els.statusTip) {
+        this.els.statusTip.classList.remove("is-waiting");
+        this.els.statusTip.textContent = tipBefore;
+      }
     });
     // AI（Gemini）連不上：一般使用者鎖住這題；開發者模式照舊顯示本地規則判定
     if (!evalResult.isFromAPI && !evalResult.isRateLimited && !this.state.isDevMode) {
