@@ -436,6 +436,13 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
   background:var(--ink);color:var(--paper);padding:13px 28px;border:3px solid var(--yellow);
   font-size:16.5px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
   z-index:75;max-width:calc(100vw - 36px);text-align:center}
+@media(max-height:560px){
+  #game:has(#loc-menu.show) #toolbar{visibility:hidden}
+  #game #loc-menu{bottom:calc(12px + var(--safe-b))}
+  #loc-menu .lm-list{max-height:calc(100dvh - 215px)}
+}
+/* 在街道上時放畫面上方，才不會蓋到對話框和選單 */
+#toast.top{top:calc(16px + env(safe-area-inset-top,0px));bottom:auto;transform:translate(-50%,-16px);width:max-content;max-width:min(560px,calc(100vw - 36px))}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 <style>
@@ -1041,7 +1048,7 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
   .mod-btn{flex:1;justify-content:center;padding:8px 6px;min-height:48px;font-size:16px}
   #nameplate b{font-size:29px}
   #nameplate .plate{padding:12px 40px 10px}
-  #toast{bottom:calc(88px + var(--safe-b))}
+  #toast:not(.top){bottom:calc(88px + var(--safe-b))}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -1236,7 +1243,7 @@ const sFanfare=()=>{[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.22,
 
 let toastTimer=null;
 function toast(msg){
-  const t=$("#toast");t.textContent=msg;t.classList.add("show");
+  const t=$("#toast");t.textContent=msg;t.classList.toggle("top",!state.panelOpen&&!state.inModule);t.classList.add("show");
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600);
 }
 function levelOf(xp){let lv=1;LV_STEPS.forEach((s,i)=>{if(xp>=s)lv=i+1});return lv}
@@ -2314,7 +2321,8 @@ function renderMap(body){
       sClick();closePanel();
       player.x=best.doorX;player.y=best.doorY+70;player.target=null;
     
-      toast("到"+best.name+"了。");
+      /* 手機的選關卡選單幾乎佔滿畫面，就不另外跳提示 */
+      if(!best.modules.length||(VW>760&&VH>560))toast("到"+best.name+"了。");
       if(best.modules.length)setTimeout(()=>openLocMenu(best),260);
     }
   });

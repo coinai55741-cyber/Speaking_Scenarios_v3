@@ -45,6 +45,11 @@ class StreetScene extends Phaser.Scene {
         x: view.x + pointer.x * view.width / this.scale.width,
         y: view.y + pointer.y * view.height / this.scale.height
       };
+      const person = this.personAt(point);
+      if (person) {
+        this.walkUpTo(person);
+        return;
+      }
       if (searchGrass(point)) return;
       const door = this.closest(point, this.spots.filter(spot => spot.kind === "building" && spot.b.modules.length));
       if (door) {
@@ -62,11 +67,37 @@ class StreetScene extends Phaser.Scene {
       const width = VW / zoom, height = VH / zoom;
       const centerY = camera.worldView.centerY;
       const centerX = VW >= 760
-        ? roadX(Phaser.Math.Clamp(centerY, 0, WORLD.h))
+        ? Phaser.Math.Clamp(roadX(Phaser.Math.Clamp(centerY, 0, WORLD.h)), player.x - width * .36, player.x + width * .36) // 對準石板路，主角走到兩側時跟過去
         : camera.worldView.centerX;
       this.drawView = { x: centerX - width / 2, y: centerY - height / 2, width, height };
       render(this.time.now, this.drawView);
     });
+  }
+
+  /* 點到的人物或吉祥物（含頭上的名牌）；重疊時選站在前面的 */
+  personAt(point) {
+    return this.spots.filter(spot => spot.kind !== "building" && Math.abs(point.x - spot.x) < (spot.mascot ? 52 : 34) &&
+      point.y < spot.y + 20 && point.y > spot.y - (spot.mascot ? spot.mascot.h : NPC_SPRITE_H[spot.npc.id]) - 34)
+      .sort((a, b) => b.y - a.y)[0];
+  }
+
+  /* 走到旁邊就開口說話 */
+  walkUpTo(spot) {
+    player.autoDoor = false;
+    if (Phaser.Math.Distance.BetweenPoints(player, spot) < 100) {
+      player.target = null;
+      nearTarget = spot;
+      interact();
+      return;
+    }
+    const side = player.x < spot.x ? -1 : 1;
+    player.target = { x: Phaser.Math.Clamp(spot.x + side * 70, 46, WORLD.w - 46), y: spot.y + 12, talk: spot };
+  }
+
+  /* 靠近吉祥物時先跟牠說話，不被旁邊的建築搶走 */
+  nearest(point) {
+    const mascot = this.closest(point, this.spots.filter(spot => spot.kind === "mascot"));
+    return mascot && Phaser.Math.Distance.BetweenPoints(point, mascot) < 100 ? mascot : this.closest(point, this.spots);
   }
 
   closest(point, spots) {
@@ -102,7 +133,8 @@ class StreetScene extends Phaser.Scene {
         direction.set(player.target.x - player.x, player.target.y - player.y);
         maxStep = Math.min(maxStep, direction.length());
         if (direction.length() < 12) {
-          if (player.autoDoor) arrived = this.closest(player.target, this.spots.filter(spot => spot.kind === "building"));
+          if (player.target.talk) arrived = player.target.talk;
+          else if (player.autoDoor) arrived = this.closest(player.target, this.spots.filter(spot => spot.kind === "building"));
           player.target = null;
           player.autoDoor = false;
           direction.reset();
@@ -127,7 +159,7 @@ class StreetScene extends Phaser.Scene {
       this.spots.forEach(spot => { if (spot.npc) spot.x = spot.npc.x; });
     }
     this.followTarget.setPosition(streetFocusX(), player.y);
-    nearTarget = blocked ? null : this.closest(player, this.spots);
+    nearTarget = blocked ? null : this.nearest(player);
     $("#interact-prompt").classList.toggle("show", Boolean(nearTarget));
     if (nearTarget) $("#prompt-text").textContent = nearTarget.label;
     if (arrived) {
