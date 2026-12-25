@@ -13,8 +13,7 @@ const treasures = { lost: [], secret: null, found: new Map(), secretFoundAt: nul
 const treasureArt = {};
 [...LOST_ITEMS.map(item => item.id), SECRET_ID].forEach(id => {
   const image = new Image();
-  image.src = "data:image/svg+xml," + encodeURIComponent(
-    shopArt(id).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="140" '));
+  image.src = `assets/collect/${id}.webp`;
   treasureArt[id] = image;
 });
 
@@ -92,7 +91,8 @@ function drawTreasure(c, id, x, y, size, time) {
   c.beginPath();
   c.arc(x, y - size * .4, size, 0, 7);
   c.fill();
-  c.drawImage(image, x - size * .7, y - size + bob, size * 1.4, size * .98);
+  const w = size * image.naturalWidth / image.naturalHeight;
+  c.drawImage(image, x - w / 2, y - size + bob, w, size);
 }
 
 function treasureDrawItems(c, time) {

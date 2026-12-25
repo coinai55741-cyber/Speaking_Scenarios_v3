@@ -184,24 +184,42 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
 .stat-cell span{color:var(--mut);font-size:13.5px;font-weight:700}
 
 /* 收藏冊 */
-.collect-top{display:grid;grid-template-columns:250px 1fr;gap:18px;align-items:start}
+.collect-top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
 /* 只有 PC 最寬版面：角色卡加寬、燈籠欄收窄 */
-@media(min-width:1200px){.collect-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-.char-card{border:4px solid var(--ink);background:linear-gradient(180deg,#aee3f5,#dff5c8);padding:16px 12px 12px;
-  text-align:center;box-shadow:5px 5px 0 var(--ink);position:relative;overflow:hidden}
-.char-card.bg-yard{background:linear-gradient(180deg,#ffe9a8,#f7cf7a)}
-.char-card.bg-night{background:linear-gradient(180deg,#232a52,#4a3a6b);color:#fff}
-.char-card.gold-frame{outline:6px solid var(--yellow2);outline-offset:-13px}
+@media(min-width:1200px){.collect-top{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}}
+.char-card{border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);position:relative;overflow:hidden;min-height:250px;
+  display:flex;align-items:stretch;gap:14px;padding:14px;background:#cfeaf2 url(assets/template-preview/scene-park-bg.webp) center 70%/cover}
+.char-card.bg-yard{background-image:url(assets/collect/yardbg.webp)}
+.char-card.bg-night{background-image:url(assets/collect/nightbg.webp)}
+.cc-pic{flex:none;width:43%;max-width:230px;display:grid;place-items:end center}
+.char-card.gold-frame{border-color:#e0a100;box-shadow:inset 0 0 0 4px #ffe27a,inset 0 0 0 7px #a86b00,5px 5px 0 var(--ink)}
+.cc-info{flex:1;min-width:0;align-self:center;background:rgba(255,253,243,.93);border:3px solid var(--ink);padding:11px 13px;position:relative}
+.cc-name{display:flex;align-items:center;gap:9px}
+.cc-name i{flex:none;font-style:normal;font-weight:900;font-size:15px;background:var(--ink);color:var(--yellow);padding:3px 12px}
+.cc-name b{font-size:21px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc-title{margin:3px 0 8px;font-size:13.5px;font-weight:700;color:var(--mut)}
+.cc-hero{display:flex;margin:0 0 9px;border:2.5px solid var(--ink)}
+.cc-hero button{flex:1;min-height:32px;border:0;background:#fff;color:var(--ink);font:900 14px/1 inherit;font-family:inherit;cursor:pointer}
+.cc-hero button+button{border-left:2.5px solid var(--ink)}
+.cc-hero button[aria-pressed=true]{background:var(--ink);color:var(--yellow)}
+.cc-exp{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;white-space:nowrap}
+.cc-exp div{flex:1;height:12px;border:2.5px solid var(--ink);background:#fff}.cc-exp div i{display:block;height:100%;background:var(--red)}
+.cc-stats{list-style:none;display:flex;gap:6px;margin:9px 0;padding:0}
+.cc-stats li{flex:1;text-align:center;background:var(--yellow);font-size:12.5px;font-weight:800;padding:2px 0 3px}.cc-stats b{display:block;font-size:19px;line-height:1.15}
+.cc-wear{display:flex;flex-wrap:wrap;gap:4px;min-height:30px;align-items:center}
+.cc-wear span{width:30px;height:30px;border:2px solid var(--ink);background:#fff;display:grid;place-items:center}.cc-wear img{max-width:24px;max-height:24px}
+.cc-wear em{font-style:normal;font-size:13px;font-weight:700;color:var(--mut)}
+.cc-fest{position:absolute;left:14px;top:-6px;width:46px;z-index:2}.cc-fest img{width:100%}
 .char-stage{position:relative;display:inline-block;line-height:0}
 .char-stage>img{height:196px;width:auto}
 .char-stage .ov{position:absolute;pointer-events:none}
-.char-stage .ov-cap{left:50%;top:-6px;width:82px;transform:translateX(-52%) rotate(-4deg)}
+.char-stage .ov-cap{left:50%;top:-21px;width:90px;transform:translateX(-46%) scaleX(-1) rotate(-9deg)}
 .char-stage .ov-charm{right:-36px;bottom:16px;width:40px}
 .char-stage .ov-fest{right:-42px;top:2px;width:44px}
 .char-stage>img{position:relative}
 .char-card .char-stage,.char-card .char-stage .ov{opacity:1}
-.char-stage .ov svg{display:block;width:100%}
-.char-stage .ov-scarf{left:50%;top:54px;width:52px;transform:translateX(-50%)}
+.char-stage .ov img{display:block;width:100%;height:auto}
+.char-stage .ov-scarf{left:51%;top:52px;width:62px;transform:translateX(-50%);clip-path:inset(33% 0 0)}
 .char-stage .ov-umbrella{left:-52px;top:52px;width:74px;transform:rotate(-12deg)}
 .char-stage .ov-halo{left:50%;top:50%;width:210px;height:210px;transform:translate(-50%,-50%);border-radius:50%;
   background:radial-gradient(circle,rgba(255,240,130,.95),rgba(140,220,90,.5) 50%,transparent 70%)}
@@ -212,13 +230,11 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
 @keyframes cloverFloat{from{transform:translateY(-4px) rotate(-8deg)}to{transform:translateY(5px) rotate(10deg)}}
 .treasure-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .treasure-row{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--ink);padding:10px 14px;box-shadow:4px 4px 0 var(--ink)}
-.treasure-row .tr-art{flex:none;width:64px;line-height:0}
+.treasure-row .tr-art{flex:none;width:64px;line-height:0}.treasure-row .tr-art img{width:100%;height:56px;object-fit:contain}
 .treasure-row b{display:block;font-size:17px}
 .treasure-row span{color:var(--mut);font-size:13.5px;font-weight:700;line-height:1.5}
 .treasure-row.locked{border-style:dashed;box-shadow:none}
-.treasure-row.locked svg,.shop-item.locked svg{filter:brightness(0);opacity:.28}
-.char-card b{display:block;font-size:19px;margin-top:4px}
-.char-card span{font-size:13.5px;font-weight:700;opacity:.75}
+.shop-item.locked .si-art img,.treasure-row.locked img{filter:brightness(0);opacity:.28}
 .lantern-stats{display:flex;flex-direction:column;gap:11px}
 .lstat{display:flex;align-items:center;gap:13px;background:#fff;border:3px solid var(--ink);padding:12px 17px;box-shadow:4px 4px 0 var(--ink)}
 .lstat .icon{width:30px;height:30px;color:var(--red)}
@@ -229,16 +245,16 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
 .word-card{background:#fff;border:3.5px solid var(--ink);padding:15px 13px 12px;text-align:center;
   box-shadow:4px 4px 0 var(--ink);position:relative;overflow:hidden;width:100%}
 .word-card::before{content:"";position:absolute;inset:0 0 auto;height:11px;background:var(--red)}
-.word-card .wc-art{height:62px;display:grid;place-items:center;margin-top:7px}
-.word-card .wc-art svg{height:60px;width:auto}
+.word-card .wc-art{height:80px;display:grid;place-items:center;margin-top:7px}
+.word-card .wc-art img{height:78px;max-width:100%;object-fit:contain}.word-card.locked .wc-art img{filter:grayscale(1)}
 .word-card b{font-size:25px;font-weight:900;display:block;margin-top:3px}
 .word-card span{color:var(--mut);font-size:13.5px;font-weight:700;display:block;line-height:1.5}
 .word-card.locked{opacity:.48;box-shadow:none;border-style:dashed}
 .word-card.locked::before{background:#cfc6ad}
 .shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
 .shop-item{background:#fff;border:3.5px solid var(--ink);padding:15px 16px 14px;box-shadow:4px 4px 0 var(--ink)}
-.shop-item .si-art{height:66px;display:grid;place-items:center}
-.shop-item .si-art svg{height:62px;width:auto}
+.shop-item .si-art{height:96px;display:grid;place-items:center}
+.shop-item .si-art img{height:92px;max-width:100%;object-fit:contain}
 .shop-item b{font-size:18px;display:block;margin-top:5px}
 .shop-item p{margin:2px 0 11px;color:var(--mut);font-size:14px;font-weight:700;line-height:1.5}
 .shop-item .buy{width:100%;min-height:48px;font-weight:900;border:3px solid var(--ink);background:var(--yellow);
@@ -972,7 +988,8 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
   .grade-badge{font-size:14.5px;padding:3px 14px 3px 11px}
   .panel-body{padding:16px 15px calc(20px + var(--safe-b))}
   .collect-top{grid-template-columns:1fr}
-  .char-stage>img{height:164px}
+  .char-stage{zoom:.84}
+  .cc-name{flex-wrap:wrap;gap:3px 9px}.cc-name b{font-size:19px;max-width:100%}
   .stat-row{gap:9px}
   .mod-head{padding:8px 12px 7px 20px;gap:9px}
   .mod-head h2{font-size:25px}
@@ -1072,6 +1089,10 @@ const MODULE_DEFS=[
  {id:"reading",game:"reading",name:"課文朗誦",group:"客語認證模擬評分",loc:"radio",where:"廣播電台",stage:5,grade:"認證",npc:"jialing",mode:"speak",how:"照著課文唸",word:"課文",qs:[]},
  {id:"leveltest",embed:"level-test/index.html",name:"分級測驗",group:"客語認證模擬評分",loc:"test",where:"評測站",stage:5,grade:"認證",npc:"system",mode:"choice",word:"測驗",qs:[]}
 ];
+/* 詞卡的圖：關卡本身有圖就用關卡的，沒有的在這裡指定 */
+const WORD_ART={scene:"assets/collect/fruit.webp",breakfast:"assets/template-preview/breakfast-rice.webp",listen1:"assets/listen/e0711ff10aa1.webp",listen2:"assets/listen/696dd9c27602.webp",
+ radio:"assets/template-preview/bld-radio.webp",wherehome:"assets/template-preview/bld-alley.webp",holiday:"assets/template-preview/bld-park.webp",chain:"assets/template-preview/bld-street.webp",
+ reading:"assets/collect/textbook.webp",leveltest:"assets/template-preview/bld-test.webp"};
 const DEF=id=>MODULE_DEFS.find(m=>m.id===id);
 const REC_ORDER=["scene","breakfast","outing","listen1","tiles","listen2","pinyin","radio","story","wherehome","holiday","chain","internet","guide","reading","leveltest"];
 /* 每個地點由站在旁邊的角色說話（選單左下角、關卡回饋、結尾台詞） */
@@ -1314,7 +1335,20 @@ const SPRITES={};
 const validPreviewSprites = new Set(['bld-home', 'bld-hall', 'bld-school', 'bld-radio', 'bld-store', 'bld-park', 'bld-alley', 'bld-test', 'bld-street', 'deco-tree', 'deco-groundlamp', 'deco-groundlamp-off', 'bld-yard', 'npc-xiaoke', 'npc-ama', 'npc-qing', 'npc-ming', 'npc-jialing', 'npc-azhe', 'npc-xiaoyu', 'mascot-firefly', 'mascot-bird', 'mascot-skink', 'mascot-lion']);
 ["bld-home","bld-hall","bld-school","bld-radio","bld-store","bld-park","bld-test","bld-yard","bld-alley","bld-street","deco-tree","deco-groundlamp","deco-groundlamp-off","npc-ama","npc-qing","npc-jialing","npc-ming","npc-azhe","npc-xiaoyu","npc-xiaoke","mascot-firefly","mascot-bird","mascot-skink","mascot-lion"]
  .filter(n=>validPreviewSprites.has(n)).forEach(n=>{const im=new Image();im.src="assets/template-preview/"+n+(n==="npc-ming"?"-storybook.png":(["npc-xiaoke","npc-ama","npc-qing","npc-jialing"].includes(n)?"-clean.webp":".webp"));SPRITES[n]=im});
+/* 主角外觀：男生或女生，只換圖，進度共用；自動記在這個瀏覽器 */
+const HERO_KEY="hakka-v3-hero";
+let hero="boy";
+try{if(localStorage.getItem(HERO_KEY)==="girl")hero="girl"}catch{}
+function heroUrl(kind){return "assets/template-preview/npc-xiaoke"+(hero==="girl"?"-girl":"")+"-"+kind+".webp"}
+function setHero(id){
+  hero=id;
+  try{localStorage.setItem(HERO_KEY,id)}catch{}
+  WALK_SHEET.src=heroUrl("walk")+"?v=2";
+  SPRITES["npc-xiaoke"].src=heroUrl("clean");
+}
+if(hero==="girl")SPRITES["npc-xiaoke"].src=heroUrl("clean");
 function npcPortraitUrl(sprite) {
+  if(sprite==="npc-xiaoke")return heroUrl("clean");
   return "assets/template-preview/"+sprite+(sprite==="npc-ming"?"-storybook.png":(["npc-xiaoke","npc-ama","npc-qing","npc-jialing"].includes(sprite)?"-clean.webp":".webp"));
 }
 const NPC_SPRITE={ama:"npc-ama",qing:"npc-qing",jialing:"npc-jialing",ming:"npc-ming",azhe:"npc-azhe",xiaoyu:"npc-xiaoyu",
@@ -1666,9 +1700,21 @@ function shade(hex,amt){
   const r=Math.max(0,Math.min(255,(n>>16)+amt)),g=Math.max(0,Math.min(255,((n>>8)&255)+amt)),b=Math.max(0,Math.min(255,(n&255)+amt));
   return "#"+((r<<16)|(g<<8)|b).toString(16).padStart(6,"0");
 }
+/* 主角走路圖：三列＝正面、側面（朝左）、背面；每列第 1 格站著，後 6 格走一圈（左右腳各：踏出、經過、抬腳） */
+const WALK_SHEET=new Image();WALK_SHEET.src=heroUrl("walk")+"?v=2";
+const WALK={w:300,h:400,foot:390,draw:126,steps:6};
+function drawPlayerSprite(c){
+  const row=player.dir==="up"?2:player.dir==="down"?0:1,k=WALK.draw/WALK.h;
+  const col=player.moving?1+Math.floor(player.walkPhase)%WALK.steps:0;
+  c.save();c.translate(player.x,player.y+5);
+  if(row===1&&player.faceRight)c.scale(-1,1);
+  c.drawImage(WALK_SHEET,col*WALK.w,row*WALK.h,WALK.w,WALK.h,-WALK.w*k/2,-WALK.foot*k,WALK.w*k,WALK.draw);
+  c.restore();
+}
 function drawPerson(c,p,time,isPlayer){
   const moving=isPlayer?player.moving:!!p.moving,walkPhase=isPlayer?player.walkPhase:(p.walk?p.walk.phase:0);
-  const bob=moving?Math.abs(Math.sin(walkPhase))*(isPlayer?5:3.5):Math.sin(time/520+(p.phase||0))*2;
+  const sheet=isPlayer&&WALK_SHEET.naturalWidth>0;
+  const bob=sheet?0:moving?Math.abs(Math.sin(walkPhase))*(isPlayer?5:3.5):Math.sin(time/520+(p.phase||0))*2;
   const x=p.x,y=p.y-bob,flip=(isPlayer?player.faceRight:p.walk?(p.moving?p.walk.dir>0:player.x>p.x):p.x<roadX(p.y))?-1:1;
   const back=isPlayer&&player.dir==="up";
   let labelTop=p.y-158-bob;
@@ -1679,7 +1725,8 @@ function drawPerson(c,p,time,isPlayer){
     labelTop=p.y-ph-14-bob;
     c.beginPath();c.ellipse(p.x,p.y+5,pw*.37,7,0,0,7);c.fillStyle="rgba(20,20,20,.20)";c.fill();
     if(state.night)c.filter="brightness(.78) saturate(.9)";
-    if(flip<0){
+    if(sheet)drawPlayerSprite(c);
+    else if(flip<0){
       c.save();c.translate(p.x,0);c.scale(-1,1);
       c.drawImage(pspr,-pw/2,p.y+8-ph-bob,pw,ph);
       c.restore();
@@ -1774,8 +1821,11 @@ function drawGuideMark(c,x,labelTop,time){
 }
 function drawMascot(c,m,time){
   const spr=SPRITES[m.sprite];
-  const hover=Math.sin(time/480+m.phase)*6;
-  c.beginPath();c.ellipse(m.x,m.y+6,32,7,0,0,7);c.fillStyle="rgba(20,20,20,.20)";c.fill();
+  /* 阿啾箭、山狗太站在地上：腳不離地，只有很輕的呼吸起伏；火焰蟲會飛、方口獅在跳，才上下飄 */
+  const grounded=m.id==="bird"||m.id==="skink";
+  const hover=grounded?0:Math.sin(time/480+m.phase)*6;
+  const breath=grounded?1+Math.sin(time/620+m.phase)*.008:1;
+  c.beginPath();c.ellipse(m.x-(m.id==="skink"?5:0),m.y+(grounded?-3:6),m.id==="skink"?40:32,7,0,0,7);c.fillStyle="rgba(20,20,20,.20)";c.fill();
   if(m.id==="firefly"){
     const g=c.createRadialGradient(m.x,m.y-m.h*.45+hover,6,m.x,m.y-m.h*.45+hover,state.night?150:92);
     g.addColorStop(0,state.night?"rgba(255,205,80,.85)":"rgba(255,205,80,.4)");
@@ -1784,7 +1834,7 @@ function drawMascot(c,m,time){
   }
   if(spr&&spr.complete&&spr.naturalWidth){
     const mw=m.h*spr.naturalWidth/spr.naturalHeight;
-    c.drawImage((m.id!=="firefly"?streetSprite(spr,"brightness(.82) saturate(.92)"):spr),m.x-mw/2,m.y-m.h+hover,mw,m.h);
+    c.drawImage((m.id!=="firefly"?streetSprite(spr,"brightness(.82) saturate(.92)"):spr),m.x-mw/2,m.y-m.h*breath+hover,mw,m.h*breath);
     c.filter="none";
   }
   c.font='900 17px "Noto Sans TC",sans-serif';c.textAlign="center";
@@ -2033,15 +2083,28 @@ function foodSVG(food){
   return `<svg viewBox="0 0 100 80"><path d="M16 52c-8-16 4-34 34-34s42 18 34 34c-2 5-8 7-14 7H30c-6 0-12-2-14-7Z" fill="#f2b25c" stroke="#141414" stroke-width="4"/><path d="M34 34l8 10M50 30l8 10M66 34l8 10" stroke="#c97e2e" stroke-width="5" stroke-linecap="round"/></svg>`;
 }
 function charCardArt(){
-  const eq=state.equipped;
-  return `<span class="char-stage">${eq.clover?'<span class="ov ov-halo"></span>':""}<img src="assets/template-preview/npc-xiaoke-clean.webp" alt="小客">
-    ${eq.cap?'<svg class="ov ov-cap" viewBox="0 0 100 70"><path d="M18 46c3-24 61-24 64 0Z" fill="#e60012" stroke="#141414" stroke-width="4.5"/><path d="M72 46h24c4 0 4 10-2 10H72Z" fill="#b3000e" stroke="#141414" stroke-width="4"/></svg>':""}
-    ${eq.charm?'<svg class="ov ov-charm" viewBox="0 0 100 100"><path d="M50 4v14" stroke="#141414" stroke-width="4"/><circle cx="50" cy="52" r="34" fill="#ffd900" stroke="#141414" stroke-width="5"/><text x="50" y="65" text-anchor="middle" font-size="34" font-weight="900" fill="#141414">飯</text></svg>':""}
-    ${eq.fest?'<svg class="ov ov-fest" viewBox="0 0 100 120"><rect x="36" y="2" width="28" height="10" fill="#141414"/><ellipse cx="50" cy="52" rx="36" ry="42" fill="#e60012" stroke="#141414" stroke-width="5"/><path d="M50 94v20" stroke="#e60012" stroke-width="5"/></svg>':""}
-    ${eq.scarf?`<span class="ov ov-scarf">${shopArt("scarf")}</span>`:""}
-    ${eq.umbrella?`<span class="ov ov-umbrella">${shopArt("umbrella")}</span>`:""}
-    ${eq.clover?[1,2,3].map(n=>`<span class="ov ov-clover c${n}">${shopArt("clover")}</span>`).join(""):""}
+  const eq=state.equipped,ov=(on,cls,id)=>on?`<span class="ov ov-${cls}">${shopArt(id)}</span>`:"";
+  return `<span class="char-stage is-${hero}">${eq.clover?'<span class="ov ov-halo"></span>':""}${ov(eq.umbrella,"umbrella","umbrella")}<img src="${heroUrl("clean")}" alt="小客">
+    ${ov(eq.scarf,"scarf","scarf")}${ov(eq.cap,"cap","cap")}${ov(eq.charm,"charm","charm")}
+    ${[1,2,3].map(n=>ov(eq.clover,"clover c"+n,"clover")).join("")}
   </span>`;
+}
+/* 角色卡：橫幅背景＋角色像框＋等級名牌＋經驗條＋目前換上的裝飾 */
+const wearing=it=>{const eq=state.equipped;return !!(eq[it.equip]||(it.id==="cap"&&eq.cap)||(it.id==="charm"&&eq.charm)||eq.bg===it.id||(it.id==="goldframe"&&eq.gold)||(it.id==="festlantern"&&eq.fest))};
+function charCardHTML(){
+  const eq=state.equipped,lv=levelOf(state.xp),next=LV_STEPS[lv]||null,prev=LV_STEPS[lv-1];
+  const pct=next?Math.round((state.xp-prev)/(next-prev)*100):100,on=SHOP.filter(wearing);
+  return `<div class="char-card${eq.bg==="yardbg"?" bg-yard":eq.bg==="nightbg"?" bg-night":""}${eq.gold?" gold-frame":""}" id="char-card">
+    ${eq.fest?`<span class="cc-fest">${shopArt("festlantern")}</span>`:""}
+    <div class="cc-pic">${charCardArt()}</div>
+    <div class="cc-info">
+      <div class="cc-name"><i class="slant-sm">Lv.${lv}</i><b id="collection-player-name"></b></div>
+      <p class="cc-title">週末回客庄的學生</p>
+      <div class="cc-hero" role="group" aria-label="選主角">${[["boy","男生"],["girl","女生"]].map(([id,t])=>`<button data-hero="${id}" aria-pressed="${hero===id}">${t}</button>`).join("")}</div>
+      <div class="cc-exp"><span>經驗</span><div><i style="width:${pct}%"></i></div><small>${next?state.xp+" / "+next:"已滿級"}</small></div>
+      <ul class="cc-stats"><li><b>${state.lit}</b>燈籠</li><li><b>${state.wordCards.size}</b>詞卡</li><li><b>${state.owned.size}</b>裝飾</li></ul>
+      <div class="cc-wear" aria-label="目前換上的裝飾">${on.map(it=>`<span title="${it.name}">${shopArt(it.id)}</span>`).join("")||"<em>還沒換上裝飾</em>"}</div>
+    </div></div>`;
 }
 const PANEL_META={
   quest:{title:"任務",sub:"下一步先玩這個就好",ic:"task"},
@@ -2105,17 +2168,7 @@ function renderQuest(body){
     goToLocation(BUILDINGS.find(b=>b.id===nxt.loc));
   });
 }
-function shopArt(id){
-  if(id==="cap")return `<svg viewBox="0 0 100 70"><path d="M18 46c3-24 61-24 64 0Z" fill="#e60012" stroke="#141414" stroke-width="4.5"/><path d="M72 46h24c4 0 4 10-2 10H72Z" fill="#b3000e" stroke="#141414" stroke-width="4"/></svg>`;
-  if(id==="charm")return `<svg viewBox="0 0 100 70"><path d="M50 4v14" stroke="#141414" stroke-width="4"/><circle cx="50" cy="42" r="23" fill="#ffd900" stroke="#141414" stroke-width="4.5"/><text x="50" y="51" text-anchor="middle" font-size="24" font-weight="900" fill="#141414">飯</text></svg>`;
-  if(id==="yardbg")return `<svg viewBox="0 0 100 70"><rect x="6" y="8" width="88" height="54" fill="#ffe9a8" stroke="#141414" stroke-width="4"/><ellipse cx="50" cy="46" rx="30" ry="11" fill="#f2cf6b" stroke="#141414" stroke-width="3.5"/><circle cx="80" cy="20" r="8" fill="#ffb800" stroke="#141414" stroke-width="3"/></svg>`;
-  if(id==="nightbg")return `<svg viewBox="0 0 100 70"><rect x="6" y="8" width="88" height="54" fill="#232a52" stroke="#141414" stroke-width="4"/><ellipse cx="34" cy="36" rx="11" ry="14" fill="#ffcf3f" stroke="#141414" stroke-width="3.5"/><ellipse cx="64" cy="30" rx="9" ry="11" fill="#ffcf3f" stroke="#141414" stroke-width="3.5"/><circle cx="82" cy="18" r="2.4" fill="#fff"/><circle cx="18" cy="18" r="2.4" fill="#fff"/></svg>`;
-  if(id==="scarf")return `<svg viewBox="0 0 100 70"><path d="M16 16c18 12 50 12 68 0l4 14c-20 14-56 14-76 0Z" fill="#2f5fb3" stroke="#141414" stroke-width="4" stroke-linejoin="round"/><path d="M44 36 30 64l14-4 8 6 4-28Z" fill="#2f5fb3" stroke="#141414" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="35" r="8" fill="#e60012" stroke="#141414" stroke-width="3.5"/><circle cx="28" cy="29" r="3.4" fill="#fff"/><circle cx="72" cy="29" r="3.4" fill="#fff"/><circle cx="43" cy="52" r="3" fill="#fff"/></svg>`;
-  if(id==="umbrella")return `<svg viewBox="0 0 100 70"><path d="M50 30v30c0 7 10 7 10 0" fill="none" stroke="#7a4a22" stroke-width="5" stroke-linecap="round"/><path d="M10 38C16 14 34 8 50 8s34 6 40 30c-8-6-18-6-26 0-8-6-20-6-28 0-8-6-18-6-26 0Z" fill="#e8743b" stroke="#141414" stroke-width="4" stroke-linejoin="round"/><path d="M50 8c-8 8-13 18-14 30M50 8c8 8 13 18 14 30" fill="none" stroke="#141414" stroke-width="2.5"/><path d="M50 3v6" stroke="#141414" stroke-width="5" stroke-linecap="round"/></svg>`;
-  if(id==="clover")return `<svg viewBox="0 0 100 70"><path d="M50 34c2 14 6 22 14 30" fill="none" stroke="#2c7a34" stroke-width="5" stroke-linecap="round"/><path d="M50 34C36 30 34 12 43 11c4 0 7 4 7 7 0-3 3-7 7-7 9 1 7 19-7 23Z" fill="#46b04a" stroke="#141414" stroke-width="3.5" stroke-linejoin="round" transform="rotate(45 50 34)"/><path d="M50 34C36 30 34 12 43 11c4 0 7 4 7 7 0-3 3-7 7-7 9 1 7 19-7 23Z" fill="#46b04a" stroke="#141414" stroke-width="3.5" stroke-linejoin="round" transform="rotate(135 50 34)"/><path d="M50 34C36 30 34 12 43 11c4 0 7 4 7 7 0-3 3-7 7-7 9 1 7 19-7 23Z" fill="#46b04a" stroke="#141414" stroke-width="3.5" stroke-linejoin="round" transform="rotate(225 50 34)"/><path d="M50 34C36 30 34 12 43 11c4 0 7 4 7 7 0-3 3-7 7-7 9 1 7 19-7 23Z" fill="#46b04a" stroke="#141414" stroke-width="3.5" stroke-linejoin="round" transform="rotate(315 50 34)"/><circle cx="50" cy="34" r="5" fill="#ffd900" stroke="#141414" stroke-width="2.5"/></svg>`;
-  if(id==="goldframe")return `<svg viewBox="0 0 100 70"><rect x="14" y="6" width="72" height="58" fill="#fff" stroke="#ffb800" stroke-width="8"/><rect x="14" y="6" width="72" height="58" fill="none" stroke="#141414" stroke-width="3"/><text x="50" y="47" text-anchor="middle" font-size="28" font-weight="900" fill="#141414">飯</text></svg>`;
-  return `<svg viewBox="0 0 100 70"><ellipse cx="50" cy="34" rx="24" ry="27" fill="#e60012" stroke="#141414" stroke-width="4.5"/><rect x="38" y="3" width="24" height="8" fill="#141414"/><path d="M50 61v8" stroke="#e60012" stroke-width="4"/><path d="M50 8c-9 9-9 43 0 52M50 8c9 9 9 43 0 52" stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none"/></svg>`;
-}
+function shopArt(id){return `<img src="assets/collect/${id}.webp" alt="" draggable="false">`}
 /* i 說明浮層 tooltip：浮在按鈕上方（空間不夠才改下方），不改變版面位置 */
 let infoTipBtn=null;
 function toggleInfoTip(btn){
@@ -2141,11 +2194,9 @@ document.addEventListener("scroll",()=>{
   if(tip)tip.classList.remove("show");infoTipBtn=null;
 },true);
 function renderCollect(body){
-  const eq=state.equipped;
-  const cardCls="char-card"+(eq.bg==="yardbg"?" bg-yard":eq.bg==="nightbg"?" bg-night":"")+(eq.gold?" gold-frame":"");
   body.innerHTML=`
     <div class="collect-top">
-      <div class="${cardCls}" id="char-card">${charCardArt()}<b id="collection-player-name"></b><span>Lv.${levelOf(state.xp)}・週末回客庄的學生</span></div>
+      ${charCardHTML()}
       <div class="lantern-stats">
         <div class="lstat">${icon("lantern")}<div><b>${state.lit} / ${TOTAL_LIT}</b><br><span>已點亮的燈籠（通關紀錄，不會扣）</span></div>
           <button class="info-btn" data-info aria-label="蒐集說明">i</button></div>
@@ -2158,12 +2209,11 @@ function renderCollect(body){
       ${SHOP.map(it=>{
         const owned=state.owned.has(it.id);
         const locked=it.treasure&&!treasures.found.has(it.id);
-        const wearing=eq[it.equip]||(it.id==="cap"&&eq.cap)||(it.id==="charm"&&eq.charm)||(eq.bg===it.id)||(it.id==="goldframe"&&eq.gold)||(it.id==="festlantern"&&eq.fest);
         return `<div class="shop-item ${locked?"locked":""}">
           <div class="si-art">${shopArt(it.id)}</div>
           <b>${locked?"？？？":it.name}</b><p>${it.kind}・${locked?"先在街道上找到它吧。":it.desc}</p>
           <button class="buy ${owned?"owned":""}" data-buy="${it.id}" ${locked||!owned&&state.bank<it.price?"disabled":""}>
-            ${locked?"還沒找到":owned?(wearing?icon("check")+"使用中":"換上這個"):icon("lantern")+it.price+" 燈籠兌換"}
+            ${locked?"還沒找到":owned?(wearing(it)?icon("check")+"使用中":"換上這個"):icon("lantern")+it.price+" 燈籠兌換"}
           </button></div>`;
       }).join("")}
     </div>
@@ -2173,15 +2223,21 @@ function renderCollect(body){
       ${MODULE_DEFS.map(m=>{
         const has=state.wordCards.has(m.id);
         return `<button class="word-card ${has?"":"locked"}" data-word="${m.id}" ${has?"":"disabled"}>
-          <div class="wc-art">${m.food?foodSVG("飯"):`<svg viewBox="0 0 100 80"><ellipse cx="50" cy="38" rx="24" ry="29" fill="${has?"#ffcf3f":"#d8cdb2"}" stroke="#141414" stroke-width="4"/><rect x="38" y="3" width="24" height="8" fill="#141414"/><path d="M50 67v9" stroke="#e60012" stroke-width="4"/></svg>`}</div>
+          <div class="wc-art"><img src="${WORD_ART[m.id]||m.card}" alt="" loading="lazy"></div>
           <b>${m.word}</b>
           <span>${has?m.name+"・點了聽示範":"完成「"+m.name+"」拿到"}</span>
         </button>`}).join("")}
     </div>`;
   body.querySelector("#collection-player-name").textContent=playerName.textContent;
-  body.querySelector("#char-card img").alt=playerName.textContent;
+  body.querySelector("#char-card .char-stage>img").alt=playerName.textContent;
   body.querySelectorAll("[data-info]").forEach(b=>b.addEventListener("click",e=>{
     e.stopPropagation();sClick();toggleInfoTip(b);
+  }));
+  body.querySelectorAll("[data-hero]").forEach(b=>b.addEventListener("click",()=>{
+    if(b.dataset.hero===hero)return;
+    sClick();setHero(b.dataset.hero);
+    const top=body.scrollTop;renderCollect(body);body.scrollTop=top;
+    body.querySelector(`[data-hero="${hero}"]`).focus({preventScroll:true});
   }));
   body.querySelectorAll("[data-word]").forEach(b=>b.addEventListener("click",()=>{
     const m=DEF(b.dataset.word);sGood();
@@ -2323,7 +2379,7 @@ const PRIVACY_HTML=`
     <h3>四、許願池與票選</h3>
     <p>許願池和票選不需要留下姓名。你填寫的主題、想法、身分和勾選的項目，會作為「來上客」規劃未來內容的參考。為了保護你的隱私，<strong>補充說明裡請不要寫姓名、學校或聯絡方式。</strong></p>
     <h3>五、存在你裝置上的資料</h3>
-    <p>遊戲進度、角色名字、音量和你送出過的願望，會存在你自己瀏覽器的「本機儲存空間」，方便下次繼續玩，不會傳給我們。清除瀏覽器資料就會刪掉。</p>
+    <p>遊戲進度、角色名字、選的主角、音量和你送出過的願望，會存在你自己瀏覽器的「本機儲存空間」，方便下次繼續玩，不會傳給我們。清除瀏覽器資料就會刪掉。</p>
     <h3>六、其他外部服務</h3>
     <p>網站會從這些地方載入內容：</p>
     <ul>
@@ -2850,7 +2906,7 @@ function finishQuiz(){
   sFanfare();
   stopVoice();GAMES[m.game]?.stop();
   closeEmbed();
-  const settle=$("#settle"),q0=m.qs[0]||{},card=m.card||q0.imgs?.[0]||q0.pic||q0.book;
+  const settle=$("#settle"),q0=m.qs[0]||{},card=m.card||WORD_ART[m.id]||q0.imgs?.[0]||q0.pic||q0.book;
   settle.className="story";
   settle.innerHTML=`
     ${stageHTML(m).replace(/ id="[^"]*"/g,"")}
@@ -2927,7 +2983,7 @@ nameInput.addEventListener("blur",()=>{
   if(!cancelNameEdit){
     const name=nameInput.value.trim()||newPlayerName();
     playerName.textContent=name;
-    const cardName=$("#collection-player-name"), portrait=$("#char-card img");
+    const cardName=$("#collection-player-name"), portrait=$("#char-card .char-stage>img");
     if(cardName)cardName.textContent=name;
     if(portrait)portrait.alt=name;
     try {localStorage.setItem(PLAYER_NAME_KEY,name);}
