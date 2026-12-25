@@ -42,7 +42,7 @@ GAMES.story=(()=>{
     m=def;P.forEach(p=>{new Image().src=A+p.pic});
     $("#module-root").innerHTML=`
     <section id="module-screen" class="story g-story">
-      <img class="ou-bg" src="assets/template-preview/scene-classroom-bg.webp" alt="">
+      <img class="ou-bg" src="assets/template-preview/scene-reading-bg.webp" alt="">
       ${GAMES.head(m)}
       <div class="sy-shelf" id="sy-shelf">
         <h3><span>選擇繪本</span></h3>
@@ -196,8 +196,16 @@ GAMES.story=(()=>{
     run++;stopVoice();sFanfare();
     const V=P.map((_,k)=>rate(k));
     quiz.total=P.length;quiz.correct=V.filter(v=>v.x>=.5).length;quiz.scores=V.map(v=>Math.round(v.x*100));
-    GAMES.over(m,{title:"謝謝你，讀故事給我聽！",big:`<img class="sy-medal" src="assets/breakfast/medal.webp" alt="朗讀任務完成獎牌">`,text:"你已送出全部三段朗讀。可以再聽一次，看看哪一段想練得更順。",
-      stats:`<div class="sy-sum">${V.map((v,k)=>`<article><h4><span>第 ${k+1} 段</span>${P[k].t}<button class="mod-btn slant-sm" data-k="${k}">${icon("volume")}<span>重聽</span></button></h4>${stickers(v)}<details><summary>查看文字比對</summary><div class="sy-text judged">${marked(v.r)}</div></details></article>`).join("")}</div><p class="sy-keep">錄音只保留在這次開啟的頁面，離開後就會清除。　<a href="${LINK}" target="_blank" rel="noopener">檢視繪本</a></p>`,
+    /* 先看整體，再比三段：每段先看讀對幾個字，其他評語放小一點 */
+    const low=V.reduce((b,v,k)=>v.x<V[b].x?k:b,0),sum=V.reduce((a,v)=>[a[0]+v.r.ok,a[1]+v.r.n],[0,0]),great=V.every(v=>v.x>=.95);
+    GAMES.over(m,{title:"謝謝你，讀故事給我聽！",
+      big:`<img class="sy-medal" src="assets/breakfast/medal.webp" alt="朗讀任務完成獎牌"><span class="sy-total"><small>三段一共讀對</small><b>${sum[0]}</b><i>/ ${sum[1]} 字</i></span>`,
+      text:great?"三段都讀得很完整，真厲害！":`「${P[low].t}」這段最值得再練一次。`,
+      stats:`<div class="sy-sum">${V.map((v,k)=>`<article class="${!great&&k===low?"low":""}"><h4><i>${k+1}</i>${P[k].t}</h4>
+        <div class="sy-big"><b>${v.r.ok}</b><span>/ ${v.r.n} 字</span></div><div class="sy-bar"><u style="width:${Math.round(v.x*100)}%"></u></div>
+        <dl>${v.items.slice(1).map(([a,t])=>`<div><dt>${a}</dt><dd>${t}</dd></div>`).join("")}</dl>
+        <button class="mod-btn slant-sm" data-k="${k}">${icon("volume")}<span>重聽這段</span></button>
+        <details><summary>看哪些字要再練</summary><div class="sy-text judged">${marked(v.r)}</div></details></article>`).join("")}</div><p class="sy-keep">錄音只保留在這次開啟的頁面，離開後就會清除。　<a href="${LINK}" target="_blank" rel="noopener">檢視繪本</a></p>`,
       btns:[["再讀一次",()=>{ans.forEach((_,k)=>wipe(k));at=0;$("#g-over").hidden=true;page()}],["回繪本選單",shelf]]});
     $$(".sy-sum [data-k]").forEach(b=>b.addEventListener("click",()=>playVoice(ans[+b.dataset.k].url)));
   }

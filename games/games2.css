@@ -19,7 +19,8 @@ a.mod-btn{text-decoration:none;color:var(--ink)}
 .gt-heat i{width:150px;height:13px;background:#4a4a4a;transform:skewX(-18deg);overflow:hidden}
 .gt-heat b{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--yellow) 0 12px,var(--yellow2) 12px 15px);transition:width .6s cubic-bezier(.2,1.2,.4,1)}
 .gt-side{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
-.gt-npc{position:absolute;right:-6px;bottom:calc(100% - 140px);height:min(270px,calc(100dvh - 560px + 60px));min-height:120px;width:auto;transform:scaleX(-1)}
+/* 山狗太站在題目牌上，面向左邊的場景 */
+.gt-npc{flex:0 1 auto;min-height:0;align-self:flex-end;height:min(210px,calc(100dvh - 590px));margin:0 6px -4px 0;width:auto;object-fit:contain;object-position:bottom}
 .gt-ask{position:relative;margin:0 -24px 0 -8px;padding:9px 22px 12px 26px;background:var(--ink);color:#fff;transform:rotate(-2deg);box-shadow:0 -7px 0 var(--red),0 7px 0 #fff;min-height:88px;display:flex;flex-direction:column;justify-content:center}
 .gt-ask.in{animation:gtAsk .4s cubic-bezier(.2,1.2,.4,1) backwards}
 @keyframes gtAsk{from{transform:translateX(70vw) rotate(-2deg)}}
@@ -236,7 +237,7 @@ a.mod-btn{text-decoration:none;color:var(--ink)}
 .sn-wrap{position:relative;flex:none;width:min(100%,calc((100dvh - 206px)*1.739));aspect-ratio:800/460;border:6px solid var(--ink);box-shadow:0 0 0 5px #fff,12px 12px 0 5px var(--red);background:#ead9b7}
 .sn-stage,.sn-stage svg{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
 .sn-stage text{font-family:inherit}
-.sn-stage .fade{transition:opacity .45s}.sn-stage .hit{fill:transparent}
+.sn-stage .fade{transition:opacity .45s}.sn-stage .fade[opacity="0"]{pointer-events:none}.sn-stage .hit{fill:transparent}
 .sn-stage image{filter:drop-shadow(0 4px 5px rgba(60,40,20,.28))}.sn-stage svg>image:first-child{filter:none}
 .sn-stage .lamp .on,.sn-stage .lamp .halo{opacity:0;transition:opacity .4s}.sn-stage .lamp .off{transition:opacity .4s}
 .sn-stage .lamp.lit{cursor:pointer}.sn-stage .lamp.lit .on{opacity:1}.sn-stage .lamp.lit .off{opacity:0}.sn-stage .lamp.lit .halo{opacity:.75}

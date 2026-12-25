@@ -13,14 +13,14 @@ GAMES.radio=(()=>{
     Object.values(RADIO_PIC).forEach(f=>{new Image().src="assets/radio/"+f});
     $("#module-root").innerHTML=`
     <section id="module-screen" class="story g-radio">
-      <img class="rd-bg" src="assets/template-preview/scene-studio-bg.webp" alt="">
+      <img class="rd-bg" src="assets/template-preview/scene-recording-bg.webp" alt="">
       ${GAMES.head(m)}
       <div class="mod-progress" id="mod-progress"></div>
       <div class="rd-sig"><span>訊號</span><i><b id="rd-sig"></b></i><em id="rd-combo"></em></div>
       <div class="rd-body">
         <div class="rd-top">
           <img class="rd-host" src="${npcPortraitUrl(NPC_SPRITE[m.npc])}" alt="${plateName(NPC_LINES[m.npc].name)}">
-          <div class="rd-tv" id="rd-tv"><canvas id="rd-noise" width="176" height="54"></canvas><img id="rd-pic" alt=""><b class="rd-lost">訊號中斷</b><span class="rd-stamp">修好了！</span></div>
+          <div class="rd-tv" id="rd-tv"><canvas id="rd-noise" width="352" height="108"></canvas><img id="rd-pic" alt=""><b class="rd-lost">訊號中斷</b><span class="rd-stamp">修好了！</span></div>
         </div>
         <div class="rd-panel">
           <div class="rd-wavebar"><button class="rd-play" id="st-play"><span class="a">${icon("volume")}聽廣播</span><span class="b">■ 播放中</span></button><div class="rd-wave" id="rd-wave"></div></div>
@@ -67,7 +67,10 @@ GAMES.radio=(()=>{
     $("#rd-who").textContent=s.role;$("#rd-word").textContent=q().w;$("#rd-zh").textContent=q().c;
     $("#rd-line").innerHTML=s.ch.map((c,k)=>`<div class="rd-u${span.includes(k)?" tgt":""}"><b>${c}</b>${span.includes(k)?`<span class="rd-slot" data-k="${k}"></span>`:`<small>${s.sy[k]}</small>`}</div>`).join("");
     $("#rd-line").scrollTop=0;
-    $("#rd-wave").innerHTML=s.ch.map((_,k)=>`<i class="${span.includes(k)?"gap":""}" data-k="${k}" style="height:${(26+Math.abs(Math.sin(k*1.7))*74).toFixed(0)}%;animation-delay:${k%7*.08}s"></i>`).join("");
+    const wv=$("#rd-wave"),n=Math.max(2,Math.round((innerWidth>760?(Math.min(1240,innerWidth*.95)-210)/7:(innerWidth-165)/5)/s.ch.length));  // 每個字幾根線，跟著寬度走
+    wv.innerHTML=s.ch.map((_,k)=>`<span class="${span.includes(k)?"gap":""}" data-k="${k}">${Array.from({length:n},(_,j)=>{
+      const x=k*n+j,h=20+80*Math.sin(Math.PI*(j+.5)/n)**.6*(.3+.9*Math.abs(Math.sin(x*1.7)*Math.cos(x*.53+k)));
+      return `<i style="height:${Math.min(100,h).toFixed(0)}%;animation-delay:-${(x*.37%1).toFixed(2)}s"></i>`}).join("")}</span>`).join("");
     /* 同一句可能用到兩個一樣的音節（腳跛跛），出現幾次就給幾塊 */
     const need={},tiles=[];
     span.forEach(k=>{need[s.sy[k]]=(need[s.sy[k]]||0)+1});
@@ -88,15 +91,32 @@ GAMES.radio=(()=>{
     static_(true);nextSlot();hud();
     later(()=>{if(!voice)playVoice(line().u)},fixed?400:800);
   }
-  /* 還沒修好時，螢幕是雜訊 */
+  /* 還沒修好時，螢幕像壞掉的類比電視：彩條一截一截錯開，密密的雜訊，色塊慢慢飄 */
+  const BARS=[[196,196,190],[205,196,30],[24,190,196],[28,186,44],[196,34,190],[200,30,34],[36,40,196],[22,22,24]];
   function static_(on){
     clearInterval(noise);noise=0;if(!on)return;
-    const cv=$("#rd-noise"),c=cv.getContext("2d"),img=c.createImageData(cv.width,cv.height);
+    const cv=$("#rd-noise"),c=cv.getContext("2d"),W=cv.width,H=cv.height,img=c.createImageData(W,H),D=img.data;
+    let tick=0,cuts=[],blocks=[];
     const draw=()=>{
       if(!cv.isConnected||!state.inModule&&run>1){clearInterval(noise);return}
-      const band=(performance.now()/14|0)%cv.height;
-      for(let p=0;p<img.data.length;p+=4){const y=p/4/cv.width|0,v=Math.random()*150+(Math.abs(y-band)<4?90:10);img.data[p]=v;img.data[p+1]=v*.95;img.data[p+2]=v*.8;img.data[p+3]=255}
+      /* 錯位的橫條和色塊隔一陣子才換，不會閃得太快 */
+      if(tick%9===0){
+        cuts=[];for(let y=0;y<H;){const h=3+Math.random()*22|0;cuts.push([y,y+h,Math.random()<.45?0:(Math.random()-.5)*150|0,Math.random()]);y+=h}
+        blocks=Array.from({length:7},()=>({x:Math.random()*W|0,y:Math.random()*H|0,w:18+Math.random()*80|0,h:3+Math.random()*13|0,v:(Math.random()-.5)*7,c:BARS[1+Math.random()*6|0]}));
+      }
+      const roll=(tick*2.1|0)%(H+40)-20;let k=0;
+      for(let y=0;y<H;y++){
+        while(cuts[k+1]&&y>=cuts[k][1])k++;
+        const cut=cuts[k],dx=cut[2]+(Math.sin(y*.11+tick*.22)*5|0),snow=cut[3]>.8?.92:.46,near=Math.abs(y-roll)<9,line=y&1?.76:1;
+        for(let x=0;x<W;x++){
+          const p=(y*W+x)*4,b=BARS[(((x+dx)%W+W)%W)*8/W|0],n=Math.random()*235,mix=near?.8:snow;
+          for(let q=0;q<3;q++)D[p+q]=(b[q]*(1-mix)+n*mix+(near?34:0))*line;
+          D[p+3]=255;
+        }
+      }
       c.putImageData(img,0,0);
+      c.globalAlpha=.8;blocks.forEach(o=>{o.x+=o.v;c.fillStyle=`rgb(${o.c})`;c.fillRect(((o.x%W)+W)%W-o.w/2,o.y,o.w,o.h)});c.globalAlpha=1;
+      tick++;
     };
     draw();if(!matchMedia("(prefers-reduced-motion:reduce)").matches)noise=setInterval(draw,85);
   }

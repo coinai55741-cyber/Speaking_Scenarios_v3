@@ -1,7 +1,12 @@
-/* 客語互動場景：囥人尋、果子攤、注射三個小遊戲。新詞出現時跟著唸一次，唸完點亮一盞燈籠。
+/* 客語互動場景：囥人尋、果子攤、注射三個小遊戲。新詞出現時跟著唸一次，唸完就收集一件東西（柴、果子、藥品）。
    劇情順序、操作、台詞、星星判定照 demo_v2/classroom-stage-1 */
 GAMES.scene=(()=>{
   let m,li,L,lit,done,best,st,mic,line0,lineT,playT,dragOff=null,gate=null,run=0;
+  /* 每個場景收集的東西；shelf 是裝東西的架子、籃子、藥箱 */
+  const GOT=[
+    {img:"log",n:"木柴",u:"根",where:"柴架",full:"柴架堆滿了！",shelf:(x,w)=>`<rect x="${x}" y="58" width="${w}" height="13" rx="4" fill="#8a5427" stroke="#3b2414" stroke-width="3"/><path d="M${x+8} 71v11M${x+w-8} 71v11" stroke="#3b2414" stroke-width="8" stroke-linecap="round"/><path d="M${x+14} 64h${w-28}" stroke="#b77a42" stroke-width="2"/>`},
+    {img:"fruit",n:"果子",u:"個",where:"果籃",full:"果籃裝滿了！",shelf:(x,w)=>`<path d="M${x} 48h${w}l-13 30q-2 5-8 5H${x+21}q-6 0-8-5z" fill="url(#sn-weave)" stroke="#5b3512" stroke-width="3"/><rect x="${x-5}" y="44" width="${w+10}" height="10" rx="5" fill="#d99a3d" stroke="#5b3512" stroke-width="3"/>`},
+    {img:"med",n:"藥品",u:"件",where:"藥箱",full:"藥箱補齊了！",shelf:(x,w)=>`<rect x="${x}" y="50" width="${w}" height="32" rx="7" fill="#fff" stroke="#23483f" stroke-width="3"/><path d="M${x+2} 60h${w-4}" stroke="#bfe0d4" stroke-width="4"/><rect x="${x+w/2-15}" y="54" width="30" height="24" rx="5" fill="#2f9a78"/><path d="M${x+w/2} 58v16M${x+w/2-8} 66h16" stroke="#fff" stroke-width="5"/>`}];
   const e=id=>document.getElementById("sn-"+id),stage=()=>e("stage");
   const alive=r=>r===run&&state.inModule&&quiz.def===m;
   /* 離開或換課後，等待中的劇情就停在原地，不會再往下跑 */
@@ -47,22 +52,24 @@ GAMES.scene=(()=>{
     $("#g-over").hidden=true;
     e("tabs").innerHTML=SCENE_DATA.map((d,i)=>`<button class="slant-sm${i===li?" on":""}" data-i="${i}" aria-pressed="${i===li}"><small>${d.les}</small>${d.title}</button>`).join("");
     e("tabs").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{sClick();li=+b.dataset.i;load()}));
-    draw();e("again").hidden=e("light").hidden=true;
+    markParts(m,li);draw();e("again").hidden=e("light").hidden=true;
     e("title").hidden=false;
-    e("title").innerHTML=`<small>${L.les}</small><b>${L.title}</b><p>玩遊戲、跟著唸，點亮 ${L.words.length} 盞燈籠</p><button class="mod-btn slant-sm go" id="sn-start">開始</button>`;
+    e("title").innerHTML=`<small>${L.les}</small><b>${L.title}</b><p>玩遊戲、跟著唸，收集 ${L.words.length} ${GOT[li].u}${GOT[li].n}</p><button class="mod-btn slant-sm go" id="sn-start">開始</button>`;
     e("start").addEventListener("click",()=>{sFanfare();begin()});
     hint("按「開始」進入遊戲。");
   }
   function draw(){
-    const n=L.words.length,step=n===10?74:96,x0=n===7?112:n===8?62:64,w=n===7?44:n===8?40:38,h=n===7?68:n===8?62:59;
+    const n=L.words.length,G=GOT[li],step=n===10?62:n===8?72:74,x0=400-step*(n-1)/2,w=n===10?50:58,h=n===10?48:52;
     stage().className="sn-stage s"+(li+1);
     stage().innerHTML=`<svg viewBox="0 0 800 460" xmlns="http://www.w3.org/2000/svg">${L.svg}</svg>`;
-    e("lamps").innerHTML=L.words.map((o,i)=>{const x=x0+i*step,y=6;return `<g class="lamp" data-k="${o.k}"><ellipse class="halo" cx="${x}" cy="${y+h*.42}" rx="${w*.68}" ry="${h*.5}" fill="#FFE9A8"/><image class="off" href="assets/scene/d7f9050add90.webp" x="${x-w/2}" y="${y}" width="${w}" height="${h}"/><image class="on" href="assets/scene/4e590780c165.webp" x="${x-w/2}" y="${y}" width="${w}" height="${h}"/><rect x="${x-w/2-4}" y="2" width="${w+8}" height="${h+8}" fill="transparent"/></g>`}).join("");
+    e("lamps").innerHTML=`<defs><pattern id="sn-weave" width="16" height="12" patternUnits="userSpaceOnUse"><rect width="16" height="12" fill="#c98632"/><path d="M0 3h8M8 9h8" stroke="#e8b45f" stroke-width="4"/><path d="M8 0v12M0 0v12" stroke="#8a5420" stroke-width="1.5"/></pattern></defs>`+
+      L.words.map((o,i)=>{const x=x0+i*step,im=c=>`<image class="${c}" href="assets/scene/${G.img}${i+1}.webp" x="${x-w/2}" y="6" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"/>`;return `<g class="lamp" data-k="${o.k}">${im("off")}${im("on")}<rect x="${x-step/2}" y="2" width="${step}" height="80" fill="transparent"><title>${o.k}</title></rect></g>`}).join("")+
+      `<g class="shelf" pointer-events="none">${G.shelf(x0-step/2-6,step*n+12)}</g>`;
     e("lamps").querySelectorAll(".lamp").forEach(g=>g.addEventListener("click",ev=>{if(!lit.has(g.dataset.k)||st!=="idle")return;ev.stopPropagation();play(g.dataset.k,true)}));
     ["say","cut","meter","tap"].forEach(k=>e(k).classList.remove("on"));
     count();
   }
-  const count=()=>{$("#mod-qcount").textContent=`燈籠 ${lit.size} / ${L.words.length}`;
+  const count=()=>{$("#mod-qcount").textContent=`${GOT[li].where} ${lit.size} / ${L.words.length}`;
     e("lamps").querySelectorAll(".lamp").forEach(g=>g.classList.toggle("lit",lit.has(g.dataset.k)))};
   function begin(){
     run++;closeEcho(true);dragOff?.();stopVoice();draw();
@@ -303,12 +310,13 @@ GAMES.scene=(()=>{
   }
   function over(){
     dragOff?.();stopVoice();st="idle";
-    const n=L.words.length,score=L.words.map(w=>best[li+w.k]||0),good=score.filter(x=>x===3).length,next=li+1<SCENE_DATA.length;
+    const n=L.words.length,score=L.words.map(w=>best[li+w.k]||0),good=score.filter(x=>x===3).length;
     quiz.correct=good;quiz.total=n;quiz.scores=score.map(x=>x===3?100:x===2?50:0);
-    e("again").hidden=e("light").hidden=false;hint("點上面的燈籠，可以重聽每個詞。");
+    e("again").hidden=e("light").hidden=false;hint(`點上面的${GOT[li].n}，可以重聽每個詞。`);
     sFanfare();
-    GAMES.over(m,{title:`${L.title} 完成！`,big:`燈籠 ${lit.size} / ${n}`,text:lit.size===n?`${n} 盞燈籠全亮了！其中 ${good} 個詞拿到三顆星。`:"再玩一次，就能集滿全部的燈籠囉！",
-      btns:[["重聽燈籠",()=>{$("#g-over").hidden=true;line("點燈籠就會再唸一擺",3400)}],["再玩一次",begin],next&&["下一課",()=>{li++;load()}]]});
+    GAMES.over(m,{title:`${L.title} 完成！`,big:`${GOT[li].n} ${lit.size} / ${n}`,text:lit.size===n?`${GOT[li].full}其中 ${good} 個詞拿到三顆星。`:`再玩一次，就能集滿全部的${GOT[li].n}囉！`,
+      btns:[["重聽詞語",()=>{$("#g-over").hidden=true;hint(`點上面的${GOT[li].n}，可以重聽每個詞。`)}],["再玩一次",begin]],part:{i:li,names:SCENE_DATA.map(d=>d.title),ok:lit.size===n,need:"唸完每個詞",go:i=>{li=i;load()}}});
+    e("light").hidden=!canLight(m);
   }
   return {build,stop(){run++;closeEcho();dragOff?.();clearTimeout(playT);mic=null}};
 })();

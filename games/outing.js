@@ -23,7 +23,7 @@ GAMES.outing=(()=>{
     Q.flatMap(x=>x.pic).forEach(p=>{new Image().src=A+p+".webp"});
     $("#module-root").innerHTML=`
     <section id="module-screen" class="story g-outing">
-      <img class="ou-bg" src="assets/template-preview/scene-hall-bg.webp" alt="">
+      <img class="ou-bg" src="assets/template-preview/scene-courtyard-bg.webp" alt="">
       ${GAMES.head(m)}
       <div class="ou-score" id="ou-score"></div>
       <div class="ou-start" id="ou-start">

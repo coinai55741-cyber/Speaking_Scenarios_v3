@@ -53,7 +53,7 @@ GAMES.tiles=(()=>{
     run++;mic?.abort();stopVoice();L=TILE_DATA[li];
     $("#gt-tabs").innerHTML=TILE_DATA.map((d,i)=>`<button class="slant-sm${i===li?" on":""}" data-i="${i}" aria-pressed="${i===li}"><small>${d.g}</small>${d.n}</button>`).join("");
     $$("#gt-tabs button").forEach(b=>b.addEventListener("click",()=>{sClick();li=+b.dataset.i;load()}));
-    $("#gt-tabs .on").scrollIntoView({block:"nearest",inline:"center"});
+    markParts(m,li);$("#gt-tabs .on").scrollIntoView({block:"nearest",inline:"center"});
     /* 人物有前後的課：越靠近鏡頭的越後畫 */
     const order=L.w.map((o,i)=>i);if(/^4-1-[23]$/.test(L.id))order.sort((a,b)=>L.w[a].a[2]+L.w[a].a[4]-L.w[b].a[2]-L.w[b].a[4]);
     $("#gt-svg").innerHTML=image([L.bg,0,0,900,400],"","xMidYMid slice")+(L.furn?image(L.furn,"",L.furnFill?"none":"xMidYMax meet"):"")
@@ -208,12 +208,12 @@ GAMES.tiles=(()=>{
   function over(){
     run++;mic?.abort();mic=null;stopVoice();sFanfare();
     $("#gt-say").hidden=true;$("#module-screen").classList.remove("saying");
-    const n=L.w.length,self=n-given.size,nxt=li+1<TILE_DATA.length;
+    const n=L.w.length,self=n-given.size;
     quiz.correct=self;quiz.total=n;quiz.scores=L.w.map((_,i)=>given.has(i)?0:100);
     GAMES.over(m,{title:`${L.g}　${L.n} 完成！`,big:`${self} / ${n}`,
       text:given.size?`10 個詞全部完成！其中 ${self} 個是自己拼對的，${given.size} 個看過解答。`:"太厲害了！10 個詞全部自己拼對，沒有看解答！",
       stats:`<p class="go-stats"><span>開口說 <b>${right} / ${list.length}</b></span></p>`,
-      btns:[["重新開始",load],nxt&&["下一課",()=>{li++;load()}]]});
+      part:{i:li,names:TILE_DATA.map(x=>x.n),ok:self>=Math.ceil(n*.6),need:"自己拼對六成",go:i=>{li=i;load()}},btns:[["重新開始",load]]});
   }
   return {build,stop(){run++;mic?.abort();mic=null;$$(".gt-fly").forEach(f=>f.remove())}};
 })();

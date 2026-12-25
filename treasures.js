@@ -25,7 +25,7 @@ function randomBetween(min, max) {
 function isOpenGrass(x, y) {
   if (Math.abs(x - roadX(y)) < 170) return false;
   if (BUILDINGS.some(b => Math.abs(x - b.x - 26) < (b.sw || b.w) / 2 + 40 && y > b.y - 560 && y < b.y + 90)) return false;
-  return ![...LANTERNS, ...NPCS, ...MASCOTS].some(p => Math.abs(x - p.x) < 80 && y > p.y - 210 && y < p.y + 50);
+  return ![...LANTERNS, ...NPCS, ...MASCOTS, POOL].some(p => Math.abs(x - p.x) < 80 && y > p.y - 210 && y < p.y + 50);
 }
 
 function hideTreasures() {

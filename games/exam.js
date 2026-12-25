@@ -183,7 +183,7 @@ GAMES.networld=examGame({data:"networld",cls:"ex-net",bg:"scene-classroom-bg.web
   win:"恭喜完成！",badge:"網路素養小達人",winText:"你完成了「網路世界」口說辨識測驗！<br><b>善用網路・判讀資訊・尊重他人・保護個資</b>",
   prompt:examPrompt(["你是一位客家委員會「客語能力認證」口說測驗之專業資深評審委員。\n請嚴格依據國中口說情境測驗標準（四縣腔），針對學生的口語作答進行專業評分與講評。","國中第一課 網路世界"],
     "1. 切題度（35%）：是否符合情境與題目要求。\n2. 客語詞彙道地度（35%）：是否使用自然道地的客語詞彙。\n3. 語法流暢度（30%）：句型連貫性。",85)});
-GAMES.walk=examGame({data:"walk",cls:"ex-walk",bg:"scene-alley-bg.webp",points:true,walk:true,recLabel:"開始錄音",finish:"完成挑戰",
+GAMES.walk=examGame({data:"walk",cls:"ex-walk",bg:"scene-hillview-bg.webp",points:true,walk:true,recLabel:"開始錄音",finish:"完成挑戰",
   title:"客莊客巷學客語",intro:"走進客莊，用客語完成 10 項口說任務。",facts:["10 題口說任務","半開放＋開放口說","客語語音辨識"],
   bar:i=>`<span>客莊走讀・第 ${i+1} 站</span>`,criLabel:"走讀講評",tarLabel:"客莊示範金句",dims:["客莊詞彙道地度","語意流暢度"],
   say:["切合走讀情境與任務要求。","客語詞彙運用適當。","語意通順完整。","觀察仔細，客語表達自然通順！"],

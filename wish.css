@@ -1,0 +1,109 @@
+/* 來上客課程連結、許願池、成就 */
+.mod-course{z-index:1;display:inline-flex;align-items:center;gap:9px;margin-left:auto;padding:5px 20px 5px 14px;min-height:46px;max-width:340px;
+  background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);text-decoration:none;font-weight:900;line-height:1.25}
+.mod-course .icon{width:24px;height:24px;flex:none;color:var(--red)}
+.mod-course span{min-width:0}.mod-course small{display:block;font-size:12px;font-weight:900}
+.mod-course em{display:none;font-style:normal}
+.mod-course b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mod-qcount:not(:empty)~.mod-course{margin-left:0}
+.embed .mod-course~.mod-leave.mod-leave{margin-left:0}
+.go-courses{display:grid;gap:8px;margin:12px 0 0}
+.go-course{display:flex;align-items:center;gap:13px;padding:10px 16px;background:#eef7ee;color:var(--ink);border:3px solid var(--ink);text-decoration:none;text-align:left;font-weight:900}
+.go-course .icon{width:28px;height:28px;flex:none;color:#1e6b46}.go-course span{flex:1;min-width:0}
+.go-course small{display:block;font-size:14px;line-height:1.4}.go-course b{display:block;font-size:18px;line-height:1.35}.go-course i{font-style:normal;font-size:22px}
+.hud-btn{white-space:nowrap}
+.hud-home{display:inline-flex;align-items:center;background:var(--red);color:#fff;text-decoration:none}
+@media(hover:hover){.mod-course:hover{background:var(--yellow)}.go-course:hover{background:#d8eedb}.hud-home:hover{background:#b8000f}}
+.mod-course:focus-visible,.go-course:focus-visible,.hud-home:focus-visible{outline:3px solid #1f6feb;outline-offset:3px}
+
+.sub-tabs{display:flex;gap:10px;margin:0 0 16px}
+.sub-tabs button{min-height:46px;padding:6px 26px;background:var(--paper);border:3px solid var(--ink);font-weight:900;font-size:17px;color:var(--ink)}
+.sub-tabs [aria-selected=true]{background:var(--ink);color:var(--yellow)}
+
+.wi-gift{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:10px 14px;background:#fff3c4;border:3px solid var(--ink);font-weight:700;font-size:16px;line-height:1.5}
+.wi-gift .icon{width:26px;height:26px;flex:none;color:var(--red)}.wi-gift b{font-size:20px;color:var(--red)}
+.wi-form{display:grid;gap:18px}.wi-form fieldset{border:0;padding:0;margin:0;min-width:0}
+.wi-form legend,.wi-text>span{display:block;padding:0;margin-bottom:9px;font-weight:900;font-size:17px}
+.wi-lead{margin:0;font-weight:700;font-size:16px}
+.wi-chips{display:flex;flex-wrap:wrap;gap:9px}.wi-chips label{position:relative;cursor:pointer}
+.wi-chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.wi-chips span{display:flex;align-items:center;min-height:44px;padding:5px 18px;background:#fff;border:3px solid var(--ink);font-weight:900;font-size:16px}
+.wi-chips input:checked+span{background:var(--yellow);box-shadow:3px 3px 0 var(--ink)}
+.wi-chips input:focus-visible+span{outline:3px solid #1f6feb;outline-offset:2px}
+.wi-sub{margin-top:12px;padding-left:14px;border-left:5px solid var(--yellow)}.wi-sub>b{display:block;margin-bottom:8px;font-size:15.5px}
+.wi-text textarea{display:block;width:100%;box-sizing:border-box;padding:12px 14px;border:3px solid var(--ink);background:#fff;font:700 16px/1.6 inherit;font-family:inherit;color:var(--ink);resize:vertical}
+.wi-text small{display:block;margin-top:5px;color:var(--mut);font-size:14px;font-weight:700}
+.wi-msg{margin:0;color:#b8000f;font-weight:900;font-size:16px}.wi-msg:empty{display:none}
+.wi-form .gbtn{justify-self:start}
+.wi-done{text-align:center;padding:4px 0 10px}.wi-done img{height:190px}.wi-done h3{margin:8px 0 4px;font-size:27px;font-weight:900}.wi-done p{margin:0;font-weight:700;font-size:16px}
+.wi-got{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
+.wi-got span{display:flex;align-items:center;gap:7px;padding:8px 16px;background:var(--yellow);border:3px solid var(--ink);font-weight:900;font-size:17px}.wi-got .icon{width:23px;height:23px}
+.wi-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:22px}
+
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.badge-card{padding:20px 14px;text-align:center;background:#fff;border:3px dashed var(--ink)}
+.badge-card i{display:grid;place-items:center;width:84px;height:84px;margin:0 auto 12px;border-radius:50%;border:4px solid var(--ink);background:#e8dfc6;color:#8a7f6e}
+.badge-card .icon{width:42px;height:42px}.badge-card b{display:block;font-size:19px;font-weight:900}.badge-card span{font-size:15px;font-weight:700;color:var(--mut)}
+.badge-card.ok{border-style:solid;box-shadow:4px 4px 0 var(--ink)}.badge-card.ok i{background:var(--yellow);color:var(--red)}
+
+@media(max-width:760px),(max-height:560px){
+  /* 手機標題列窄：只留書本和「來上客」，成績單上有完整課名 */
+  .mod-course,.mod-qcount:not(:empty)~.mod-course{flex:none;flex-direction:column;justify-content:center;gap:0;margin-left:0;padding:0 9px 0 6px;min-height:42px;box-shadow:2px 2px 0 var(--ink)}
+  .mod-course b,.mod-course small{display:none}.mod-course em{display:block;font-size:12px;line-height:1.2;white-space:nowrap}.mod-course .icon{width:19px;height:19px}
+  .wi-done img{height:130px}.wi-done h3{font-size:22px}.sub-tabs button{padding:6px 18px;font-size:16px}
+  .badge-grid{grid-template-columns:1fr 1fr;gap:10px}.badge-card{padding:14px 8px}.badge-card i{width:64px;height:64px}
+  .go-course{padding:8px 12px}.go-course b{font-size:16px}
+}
+@media(max-width:760px){.hud-btns{flex-direction:column-reverse;align-items:flex-end}}
+/* 手機橫拿：按鈕排到小地圖左邊，任務看下方選單，畫面才不會疊在一起 */
+@media(max-height:560px) and (min-width:761px){.hud-btns{position:absolute;right:calc(100% + 10px);top:0;flex-direction:column-reverse;align-items:flex-end}#tracker{display:none}}
+/* 課文朗誦的分頁也在標題那一排，讓出位置 */
+@media(min-width:861px) and (max-width:1400px){.g-reading .mod-course{max-width:176px}}
+@media(max-height:560px) and (min-width:640px){.g-reading .ls-tabs small{display:none}#module-screen.g-reading .ls-tabs b{margin:0}#module-screen.g-reading .ls-tabs button{min-height:40px;padding:1px 14px}}
+/* 手機標題列要放得下：關卡名、題數、來上客、先離開 */
+@media(max-width:480px){
+  #module-screen.story .mod-head:has(.mod-qcount:not(:empty)){gap:5px;padding-left:12px}
+  #module-screen.story .mod-head:has(.mod-qcount:not(:empty)) h2{font-size:16px;letter-spacing:0;white-space:nowrap}
+  #module-screen.story .mod-head .mod-qcount{font-size:11.5px;padding:3px 8px 3px 7px;letter-spacing:0}
+  #module-screen.story .mod-leave{right:8px;padding:6px 9px;font-size:13px}
+  .mod-course,.mod-qcount:not(:empty)~.mod-course{padding:0 7px 0 5px}
+}
+@media(max-height:560px) and (min-width:640px){
+  #module-screen.g-listen .mod-head{gap:6px;padding-left:12px}#module-screen.g-listen .mod-qcount{font-size:12px;padding:3px 9px 3px 7px}
+  #module-screen.g-reading .ls-tabs button{font-size:0}#module-screen.g-reading .ls-tabs b{font-size:13.5px}
+}
+/* 看圖說話類的成績頁：左欄放總分、按鈕和課程，右欄是每一題 */
+.g-exam .go-box{grid-template-rows:auto auto 1fr auto auto}.g-exam .go-courses{grid-column:1;grid-row:5}.ex-list{grid-row:2/6}.g-exam .go-btns{grid-row:4}
+.g-exam .go-course{padding:6px 12px}.g-exam .go-course b{font-size:15.5px}.g-exam .go-course small{font-size:13px}
+@media(max-width:860px){.g-exam .go-courses{flex:none;gap:5px;margin-top:8px}.g-exam .go-course{padding:3px 10px}.g-exam .go-course small{display:none}.g-exam .go-course b{font-size:14px}}
+@media(max-height:560px) and (min-width:640px){.g-exam .go-courses{gap:4px;margin-top:5px}.g-exam .go-course{padding:2px 8px;gap:7px}.g-exam .go-course small,.g-exam .go-course i{display:none}.g-exam .go-course b{font-size:12.5px}.g-exam .go-course .icon{width:18px;height:18px}}
+/* 手機連鎖任務全過時，標題列讓位給「去點燈籠」 */
+@media(max-width:480px){.embed .mod-head:has(.em-done:not([hidden])) .mod-course{display:none}}
+/* 直式畫面泡泡在頭頂，箭頭要從泡泡底下伸出去 */
+@media(max-aspect-ratio:23/20){#module-screen .st-bubble::after{top:auto;bottom:-25px}}
+@media(min-width:861px) and (min-height:561px){.g-exam .go-box:has(.go-course+.go-course) .ou-badge{height:120px}.g-exam .go-box:has(.go-course+.go-course) .ex-avg{font-size:50px}.g-exam .go-course i{display:none}}
+/* 票選：每個遊戲一張卡，有畫面和玩法 */
+.wi-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.wi-subhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:11px}.wi-subhead b{font-size:16.5px}
+.wi-cards+.wi-sub{margin-top:20px}
+.wi-card{position:relative;display:flex;flex-direction:column;background:#fff;border:3px solid var(--ink)}
+.wi-card label{position:relative;flex:1;display:block;padding-bottom:9px;cursor:pointer}
+.wi-card input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+.wi-card img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-bottom:3px solid var(--ink)}
+.wi-card label b{display:block;padding:9px 12px 2px;font-size:17px;font-weight:900;line-height:1.35}
+.wi-card label span{display:block;padding:0 12px;font-size:14.5px;font-weight:700;line-height:1.55;color:var(--mut)}
+.wi-card label::after{content:"";position:absolute;right:8px;top:8px;width:34px;height:34px;box-sizing:border-box;border:3px solid var(--ink);background:#fff center/22px no-repeat}
+.wi-card button{min-height:42px;border:0;border-top:2px dashed var(--ink);background:none;font:900 15px/1 inherit;font-family:inherit;color:#1e6b46;cursor:pointer}
+.wi-card:has(:checked){background:#fff3c4;box-shadow:0 0 0 3px var(--red)}
+.wi-card label:has(:checked)::after{background-color:var(--red);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 12.500 5 5L20 6.500'/%3E%3C/svg%3E")}
+.wi-card label:has(:focus-visible),.wi-card button:focus-visible{outline:3px solid #1f6feb;outline-offset:2px}
+@media(hover:hover){.wi-card button:hover{background:#d8eedb}}
+.wi-bar.stick{position:sticky;bottom:-30px;z-index:2;margin:0 -4px -30px;padding:16px 4px 16px;background:linear-gradient(transparent,var(--paper) 14px)}
+@media(max-width:760px){.wi-cards{grid-template-columns:1fr 1fr;gap:10px}.wi-sub{padding-left:0;border-left:0}.wi-card label b{padding:7px 9px 1px;font-size:15.5px}.wi-card label span{padding:0 9px;font-size:13.5px;line-height:1.5}}
+@media(max-width:760px){.wi-card label::after{right:5px;top:5px;width:27px;height:27px;background-size:17px}}
+/* 平板寬度：標題列也只留書本和「來上客」 */
+@media(min-width:761px) and (max-width:1200px) and (min-height:561px){
+  .story .mod-course{flex:none;flex-direction:column;justify-content:center;gap:0;padding:0 11px 0 8px}
+  .story .mod-course b,.story .mod-course small{display:none}.story .mod-course em{display:block;font-size:12.5px;line-height:1.2;white-space:nowrap}.story .mod-course .icon{width:20px;height:20px}
+}
+@media(min-width:761px) and (max-width:1200px) and (min-height:561px){#module-screen.g-reading .ls-tabs button{font-size:0}#module-screen.g-reading .ls-tabs b{font-size:15px;margin:0}}

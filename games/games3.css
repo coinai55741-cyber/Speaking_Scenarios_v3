@@ -226,3 +226,30 @@
   .sn-body{justify-content:center;padding-bottom:110px}
 }
 @media(max-width:860px) and (min-height:561px){.g-bf .st-think{translate:-50% 40px;z-index:3}.g-bf .st-think.long{translate:0 40px}}
+/* ---- 繪本朗讀結算：總成績 → 三段比較 → 按鈕 ---- */
+.g-story .g-over{background:rgba(24,34,28,.72)}
+.g-story .go-box strong{display:flex;align-items:center;justify-content:center;gap:20px;color:var(--ink);font-size:20px}
+.g-story .go-box .sy-medal{height:84px;margin:0}
+.sy-total{display:flex;align-items:baseline;gap:8px;font-weight:900}.sy-total small{font-size:18px}.sy-total b{font-size:58px;line-height:1;color:var(--red)}.sy-total i{font-style:normal;font-size:22px}
+.g-story .go-box>p:not(.sy-keep){font-size:19px;margin:2px 0 12px}
+.sy-sum{gap:14px;margin:0}.sy-sum article{position:relative;padding:0 16px 12px;border-width:3px;display:flex;flex-direction:column}
+.sy-sum h4{margin:0 -16px 8px;padding:6px 14px;background:var(--ink);color:#fff;font-size:20px;gap:10px}.sy-sum h4 i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;background:var(--yellow);color:var(--ink);font-size:17px}
+.sy-sum .low{border-color:var(--red)}.sy-sum .low h4{background:var(--red)}
+.sy-sum .low h4::after{content:"再練練看";margin-left:auto;background:#fff;color:var(--red);font-size:13px;padding:2px 10px}
+.sy-big{display:flex;align-items:baseline;gap:6px;font-weight:900}.sy-big b{font-size:44px;line-height:1.1}.sy-big span{font-size:17px}
+.sy-bar{height:12px;background:#e7dfcf;overflow:hidden}.sy-bar u{display:block;height:100%;background:#2f8f46}.sy-sum .low .sy-bar u{background:var(--red)}
+.sy-sum dl{margin:8px 0 10px}.sy-sum dl div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:2px dotted #cfc6b4;font-size:16px}.sy-sum dt{font-weight:700;color:var(--mut)}.sy-sum dd{margin:0;font-weight:900;text-align:right}
+.sy-sum article>button{min-height:44px;justify-content:center;font-size:16px;margin-top:auto}
+.g-story .go-btns .main{flex:2 1 300px}.g-story .go-btns{margin-top:12px;align-items:stretch}.g-story .go-btns .mod-btn{min-height:60px}
+@media(max-width:860px){.sy-sum{grid-template-columns:1fr}.g-story .go-box .sy-medal{height:64px}.sy-total b{font-size:44px}.sy-total small{font-size:15px}.g-story .go-btns .main{flex:1 1 100%;order:-1}}
+@media(max-height:560px) and (min-width:700px){.sy-sum{grid-template-columns:repeat(3,1fr);gap:8px}.sy-sum article{padding:0 10px 8px}.sy-sum h4{margin:0 -10px 4px;font-size:16px;padding:3px 10px}.sy-big b{font-size:30px}.sy-sum dl div{font-size:13.5px;padding:2px 0}.sy-sum .low h4::after{display:none}}
+/* ---- 小關進度：成績牌上列出每一小關 ---- */
+.go-parts{margin-top:10px;border-top:3px dashed var(--ink);padding-top:8px}.go-parts p{margin:0 0 8px}
+.go-parts ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.go-parts li{display:flex;align-items:center;gap:7px;border:3px solid var(--ink);background:#fff;padding:3px 12px 3px 5px;font-weight:900;font-size:15px}
+.go-parts li i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;background:#d9d0bd;font-size:14px}
+.go-parts li.ok i{background:#1f7a38;color:#fff}.go-parts li.now{background:var(--yellow)}
+/* ---- 人物一律面向畫面中間 ---- */
+.ou-guide>img,.rd-host,.rg-host img,.sy-dock>img{scale:-1 1}
+.g-story .ou-bg{filter:none}
+@media(max-height:560px){.go-parts{margin-top:4px;padding-top:4px}.go-parts p{font-size:14px;margin-bottom:4px}.go-parts li{font-size:12.5px;padding:1px 8px 1px 3px;border-width:2px}.go-parts li i{width:19px;height:19px;font-size:12px}}

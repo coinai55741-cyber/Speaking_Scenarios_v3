@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
+<script src="analytics.js"></script>
 <title>來上客客庄</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -511,8 +512,8 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
 <style>
 #toolbar{
   left:50%;right:auto;transform:translateX(-50%);
-  width:min(450px,calc(100% - 16px));bottom:calc(8px + var(--safe-b));
-  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;
+  width:min(530px,calc(100% - 16px));bottom:calc(8px + var(--safe-b));
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;
   border:3px solid var(--ink);background:var(--paper);
   box-shadow:3px 3px 0 var(--ink);
 }
@@ -559,6 +560,8 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
 <link rel="stylesheet" href="games/games.css">
 <link rel="stylesheet" href="games/games2.css">
 <link rel="stylesheet" href="games/games3.css">
+<link rel="stylesheet" href="games/games4.css">
+<link rel="stylesheet" href="wish.css">
 </head>
 <body>
 <div id="game">
@@ -585,6 +588,7 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
   <div id="hud-right">
     <canvas id="minimap" width="300" height="392"></canvas>
     <div class="hud-btns">
+      <a class="hud-btn hud-home slant-sm" href="https://12basic.hakka.gov.tw/?utm_source=laishangke_lab&amp;utm_medium=village_v3&amp;utm_campaign=home&amp;utm_content=hud" target="_blank" rel="noopener" data-placement="hud" data-lesson="home">前往來上客</a>
       <button class="hud-btn slant-sm" id="daynight-btn"></button>
     </div>
   </div>
@@ -678,7 +682,9 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
 .hold-btn[disabled]{background:#cfc6ad;color:#6e6450;cursor:not-allowed;box-shadow:2px 2px 0 #8a7f6e}
 .mod-btn{min-height:58px;padding:8px 22px;white-space:nowrap;background:var(--paper);border:3.5px solid var(--ink);
   box-shadow:4px 4px 0 var(--ink);font-weight:900;font-size:18px;display:inline-flex;align-items:center;gap:8px}
-.mod-btn:hover{background:var(--yellow)}
+/* 紅底白字的按鈕不變黃，不然看不清字，改成亮一點 */
+.mod-btn:where(:not(.go,.g-mic,.ls-next,.ls-send,.main,.on)):hover{background:var(--yellow)}
+.mod-btn:is(.go,.g-mic,.ls-next,.ls-send,.main):not(:disabled):hover{filter:brightness(1.14)}
 .mod-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
 .mod-btn[disabled]{opacity:.45;cursor:not-allowed}
 .mod-btn.next{background:var(--yellow)}
@@ -1104,6 +1110,41 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
   .buy-more{margin-top:14px;min-height:46px}
   #toast:not(.top){bottom:calc(12px + var(--safe-b));padding-top:8px;padding-bottom:8px;width:max-content;max-width:calc(100vw - 40px)}
 }
+/* ===== 點燈結算 ===== */
+#settle.se-night{flex-direction:column;gap:4px;padding:20px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#5a3a5e 0,#2a2148 36%,#12122b 78%)}
+.se-lamp{position:relative;width:min(300px,42dvh);aspect-ratio:260/293;margin-top:auto}
+.se-lamp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.se-lamp .off{opacity:0}
+.se-rays{position:absolute;left:50%;top:44%;width:250%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(255,226,130,.95) 0,rgba(255,170,60,.5) 24%,rgba(255,150,40,.16) 46%,transparent 68%);animation:seBreath 2.6s ease-in-out infinite alternate}
+@keyframes seBreath{to{transform:scale(1.08);opacity:.82}}
+.se-spark i{position:absolute;left:50%;top:44%;width:12px;height:12px;margin:-6px;background:#ffe680;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0}
+.se-info{position:relative;margin-bottom:auto;text-align:center;color:#fff;max-width:100%}
+.se-info h2{margin:0;font-size:clamp(34px,5.4vw,60px);font-weight:900;color:var(--yellow);letter-spacing:.06em;line-height:1.25;text-shadow:0 4px 0 #12122b}
+.se-line{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 26px;margin:6px 0 20px;font-size:18px;font-weight:700}.se-line b{color:var(--yellow);font-size:1.2em}
+.se-info .gbtn{min-width:min(360px,86vw);min-height:60px;font-size:22px}
+/* 剛點亮：先看到暗的燈，再亮起來、光散開，最後才出現文字 */
+.fresh .se-lamp .off{animation:seOff 1.2s linear}.fresh .se-lamp .on{animation:seOn 1.45s ease-out}
+.fresh .se-rays{animation:seRays 1.6s ease-out,seBreath 2.6s ease-in-out 1.6s infinite alternate}
+.fresh .se-spark i{animation:seSpark .9s ease-out .85s}
+.fresh .se-info{animation:seInfo .45s cubic-bezier(.2,1.2,.4,1) 1.35s backwards}
+@keyframes seOff{0%,72%{opacity:1}100%{opacity:0}}
+@keyframes seOn{0%,56%{opacity:0;transform:none}68%{opacity:1;transform:scale(1.14)}100%{transform:none}}
+@keyframes seRays{0%,50%{transform:scale(.1);opacity:0}72%{transform:scale(1.22);opacity:1}}
+@keyframes seSpark{0%{opacity:0;transform:rotate(var(--a)) translateY(-60px)}30%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(var(--r)*-1)) scale(.5)}}
+@keyframes seInfo{from{transform:translateY(40px);opacity:0}}
+@media(max-height:560px){#settle.se-night{flex-direction:row;gap:46px;padding:12px 24px;justify-content:center}.se-lamp{margin:auto 0;width:42dvh}.se-info{margin:auto 0;max-width:60%}.se-info h2{font-size:32px}.se-line{font-size:15px;gap:2px 16px;margin:4px 0 12px}.se-info .gbtn{min-height:46px;font-size:18px;min-width:240px}}
+@media(prefers-reduced-motion:reduce){.fresh .se-lamp img,.fresh .se-rays,.se-rays,.fresh .se-spark i,.fresh .se-info{animation:none}}
+/* ===== 小關打勾 ===== */
+.ls-tabs button.ok::after{content:"✓";display:inline-grid;place-items:center;width:18px;height:18px;margin-left:7px;background:#1f7a38;color:#fff;font-size:12px;line-height:1;vertical-align:1px}
+.em-parts{margin-left:auto;background:var(--ink);color:var(--yellow);font-weight:900;font-size:15px;padding:6px 20px;white-space:nowrap}.em-parts[hidden]{display:none}
+/* 手機直拿：字縮小；可以點燈時，讓位給「去點燈籠」 */
+@media(max-width:600px){.em-parts{font-size:12px;padding:5px 10px}.em-parts:has(~.em-done:not([hidden])){display:none}}
+/* ===== 對話框：手繪漫畫感，箭頭彎彎指向說話的人 ===== */
+.st-bubble{border-radius:30px 24px 32px 22px/26px 32px 24px 30px;filter:drop-shadow(4px 6px 0 rgba(20,20,20,.3));padding:11px 28px 13px}
+.st-bubble::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:26px 20px 28px 18px/22px 28px 20px 26px;background:radial-gradient(circle,#ffd94a 30%,transparent 33%) 0 0/9px 9px;-webkit-mask:linear-gradient(315deg,#000,transparent 34%);mask:linear-gradient(315deg,#000,transparent 34%)}
+.st-me-say::before{background-image:radial-gradient(circle,#9ad2f5 30%,transparent 33%);-webkit-mask:linear-gradient(45deg,#000,transparent 34%);mask:linear-gradient(45deg,#000,transparent 34%)}
+.st-bubble::after{width:34px;height:34px;border:0;top:calc(50% - 17px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M6 13Q17 12 30 5Q24 17 21 28Z' fill='%23fff'/%3E%3Cpath d='M8 12Q18 11 30 5Q24 16 22 26' fill='none' stroke='%23141414' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.st-npc-say::after{right:-21px}.st-me-say::after{left:-21px}
 </style>
 <script>
 "use strict";
@@ -1113,6 +1154,7 @@ const ICONS={
   go:'<path d="M4 12h15M13 6l6 6-6 6"/>',
   keyboard:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 15h10"/>',
   lantern:'<path d="M12 2v2.5"/><path d="M8.5 4.5h7"/><ellipse cx="12" cy="12" rx="6.5" ry="6"/><path d="M12 6c-2 1.8-2 10.2 0 12M12 6c2 1.8 2 10.2 0 12"/><path d="M8.5 19.5h7"/><path d="M12 19.5V22"/>',
+  wish:'<path d="M12 3c2.300 2.800 3.400 4.700 3.400 6.300a3.400 3.400 0 0 1-6.800 0C8.600 7.700 9.700 5.800 12 3Z"/><path d="M3 16.500c1.500 0 1.500 1.200 3 1.200s1.500-1.200 3-1.200 1.500 1.200 3 1.200 1.500-1.200 3-1.200 1.500 1.200 3 1.200 1.500-1.200 3-1.200M6 21h12"/>',
   star:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8Z"/>',
   mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   volume:'<path d="M11 5 6 9H3v6h3l5 4Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
@@ -1197,6 +1239,18 @@ const SHOP=[
  {id:"clover",name:"幸運草光環",kind:"專屬",price:0,treasure:true,equip:"clover",desc:"在草地裡找到的人才有，會繞著你發光。"}
 ];
 const isDone=id=>state.done.has(id);
+/* 分成好幾小關的練習：每一小關都通過，才能去點地圖上的燈籠。其他練習玩完就能點 */
+const PARTS={scene:3,listen1:2,listen2:3,tiles:5,pinyin:4,reading:4,chain:6};
+const CHAIN_PARTS=["zoo_chain","hakka_food","field_trip_pack","bus_directions","health_center","weather_outfit"];
+const partOk=(m,i)=>!!state.parts[m.id]?.includes(i);
+const partsLeft=m=>isDone(m.id)?[]:Array.from({length:PARTS[m.id]||0},(_,i)=>i).filter(i=>!partOk(m,i));
+const canLight=m=>!partsLeft(m).length;
+function passPart(m,i){
+  if(i<0||partOk(m,i))return;
+  (state.parts[m.id]=state.parts[m.id]||[]).push(i);saveProgress();
+}
+/* 選課的分頁上，通過的小關打勾 */
+const markParts=(m,li)=>{if(li>=0)COURSE.set(m,li);$$("#module-screen .ls-tabs button").forEach((b,i)=>b.classList.toggle("ok",partOk(m,i)))};
 const nextModule=()=>REC_ORDER.map(DEF).find(m=>!isDone(m.id))||null;
 const SPOKEN_PASS=80,SPOKEN_XP=10;
 const LV_STEPS=[0,60,150,300,500,800];
@@ -1204,7 +1258,7 @@ const LV_STEPS=[0,60,150,300,500,800];
 const state={
   lit:0,bank:0,xp:0,plays:0,done:new Set(),spoken:new Set(),wordCards:new Set(),heard:new Set(),
   owned:new Set(),equipped:{cap:false,charm:false,bg:"",gold:false,fest:false},
-  night:false,inModule:false,panelOpen:false,talking:false,menuOpen:false
+  parts:{},wish:{},badges:new Set(),night:false,inModule:false,panelOpen:false,talking:false,menuOpen:false
 };
 
 /* ===== 聲音：音效與背景音樂各自的音量（0–100），自動存在 localStorage ===== */
@@ -1330,7 +1384,7 @@ function saveProgress(){
     localStorage.setItem(PROGRESS_KEY,JSON.stringify({
       v:1,bank:state.bank,xp:state.xp,plays:state.plays,night:state.night,
       done:[...state.done],spoken:[...state.spoken],wordCards:[...state.wordCards],heard:[...state.heard],
-      owned:[...state.owned],equipped:state.equipped,
+      owned:[...state.owned],equipped:state.equipped,parts:state.parts,wish:state.wish,badges:[...state.badges],
       lanterns:LANTERNS.flatMap((l,i)=>l.lit?[i]:[]),found:[...treasures.found]
     }));
   }catch{if(!progressSaveFailed){progressSaveFailed=true;toast("這個瀏覽器無法儲存進度，關掉後會重來喔。")}}
@@ -1346,6 +1400,10 @@ function loadProgress(){
     state.done=modules(d.done);state.spoken=modules(d.spoken);state.wordCards=modules(d.wordCards);state.heard=new Set(list(d.heard));
     state.owned=new Set(list(d.owned).filter(id=>SHOP.some(it=>it.id===id)));
     state.equipped={cap:false,charm:false,bg:"",gold:false,fest:false,...d.equipped};
+    state.wish=d.wish&&typeof d.wish==="object"?{wish:!!d.wish.wish,vote:!!d.wish.vote,day:String(d.wish.day||"")}:{};
+    state.badges=new Set(list(d.badges));
+    state.parts={};
+    Object.entries(d.parts||{}).forEach(([id,v])=>{if(PARTS[id])state.parts[id]=[...new Set(list(v).filter(i=>Number.isInteger(i)&&i>=0&&i<PARTS[id]))]});
     state.lit=Math.min(TOTAL_LIT,state.done.size);
     const lit=new Set(list(d.lanterns));
     LANTERNS.forEach((l,i)=>l.lit=lit.has(i));
@@ -1459,6 +1517,9 @@ const MASCOTS=[
 /* 矮地燈沿石板路兩側交錯，由街口往街尾排；第三盞最靠近家門 */
 const LANTERNS=[3610,3388,3166,2944,2722,2500,2278,2056,1834,1612,1390,1168,946,724,502,280]
  .map((y,i)=>({x:roadX(y)+(i%2?112:-112),y,lit:false,home:i===2}));
+
+/* 許願池：一進遊戲就看得到的路邊 */
+const POOL={x:485,y:3400,h:215};
 
 const player={x:roadX(3420)+32,y:3420,vx:0,vy:0,dir:"right",faceRight:true,moving:false,walkPhase:0,target:null,autoDoor:false};
 
@@ -1954,6 +2015,7 @@ function render(time, view){
   NPCS.filter(n=>visible(n.x,n.y,210,210,280,65)).forEach(n=>items.push({y:n.y,draw:()=>drawPerson(ctx,n,time,false)}));
   MASCOTS.filter(m=>visible(m.x,m.y,325,325,m.h+200,150)).forEach(m=>items.push({y:m.y,draw:()=>drawMascot(ctx,m,time)}));
   items.push({y:player.y,draw:()=>drawPerson(ctx,{x:player.x,y:player.y,skin:"#f7cfa5",hair:"#6e4520",top:"#3a7bd5",pants:"#2b3a5e"},time,true)});
+  if(visible(POOL.x,POOL.y,220,220,300,80))items.push({y:POOL.y,draw:()=>drawPool(ctx,time)});
   items.push(...treasureDrawItems(ctx,time));
   items.sort((a,b)=>a.y-b.y).forEach(i=>i.draw());
   if(player.target&&!player.autoDoor){
@@ -2068,6 +2130,8 @@ function interact(){
       {label:"用燈籠換裝飾",main:true,fn:()=>{closeDialogue();openPanel("store")}},
       {label:"好喔",fn:closeDialogue}
     ],"npc-ming");
+  }else if(nearTarget.kind==="pool"){
+    openPanel("wish");
   }else if(nearTarget.kind==="mascot"){
     talkTo(nearTarget.mascot);
   }else{
@@ -2147,6 +2211,7 @@ function closeDialogue(){
 const TOOLS=[
  {id:"quest",name:"任務",ic:"task"},
  {id:"collect",name:"收藏冊",ic:"bag"},
+ {id:"wish",name:"許願池",ic:"wish"},
  {id:"map",name:"地圖",ic:"map"},
  {id:"book",name:"課本",ic:"book"},
  {id:"settings",name:"設定",ic:"gear"}
@@ -2202,6 +2267,7 @@ const PANEL_META={
   quest:{title:"任務",sub:"下一步先玩這個就好",ic:"task"},
   collect:{title:"收藏冊",sub:"燈籠、詞卡和裝飾都在這裡",ic:"bag"},
   store:{title:"阿明伯的雜貨店",sub:"用燈籠換新裝飾",ic:"lantern"},
+  wish:{title:"許願池",sub:"想學什麼、想玩什麼，寫下來告訴我們",ic:"wish"},
   map:{title:"地圖",sub:"石板路串起整個客庄，點建築快速移動",ic:"map"},
   book:{title:"課本",sub:"想練哪一課，直接點進去",ic:"book"},
   settings:{title:"設定",sub:"聲音、畫面和操作",ic:"gear"},
@@ -2224,7 +2290,7 @@ function openPanel(id){
     <div class="panel-body" id="panel-body"></div>`;
   $("#panel-overlay").classList.add("open");
   $("#panel-close").addEventListener("click",()=>{sClick();closePanel()});
-  ({quest:renderQuest,collect:renderCollect,store:renderStore,map:renderMap,book:renderBook,settings:renderSettings,about:b=>renderDoc(b,ABOUT_HTML),privacy:b=>renderDoc(b,PRIVACY_HTML)})[id]($("#panel-body"));
+  ({quest:renderQuest,collect:renderCollect,store:renderStore,wish:renderWish,map:renderMap,book:renderBook,settings:renderSettings,about:b=>renderDoc(b,ABOUT_HTML),privacy:b=>renderDoc(b,PRIVACY_HTML)})[id]($("#panel-body"));
 }
 function closePanel(){
   toolbar.querySelector(".tool-btn.active")?.classList.remove("active");
@@ -2324,8 +2390,10 @@ function renderStore(body,say){
   }));
   $("#store-collect").addEventListener("click",()=>{sClick();openPanel("collect")});
 }
-function renderCollect(body){
+function renderCollect(body,tab){
+  if(tab==="badge"){renderBadges(body);return}
   body.innerHTML=`
+    ${collectTabs()}
     <div class="collect-top">
       ${charCardHTML()}
       <div class="lantern-stats">
@@ -2351,6 +2419,7 @@ function renderCollect(body){
           <span>${has?m.name+"・點了聽示範":"完成「"+m.name+"」拿到"}</span>
         </button>`}).join("")}
     </div>`;
+  bindCollectTabs(body);
   body.querySelector("#collection-player-name").textContent=playerName.textContent;
   body.querySelector("#char-card .char-stage>img").alt=playerName.textContent;
   body.querySelectorAll("[data-info]").forEach(b=>b.addEventListener("click",e=>{
@@ -2477,7 +2546,10 @@ const ABOUT_HTML=`
       <li>繪本〈𠊎中意讀書〉：文 LettaMachoga，圖 Wiehan de Jager，African Storybook Initiative（CC BY 4.0）</li>
     </ul>
     <h3>聯絡我們</h3>
-    <p><a href="mailto:youthhakkaservice@gmail.com">youthhakkaservice@gmail.com</a></p>
+    <ul>
+      <li>聯絡信箱：<a href="mailto:youthhakkaservice@gmail.com">youthhakkaservice@gmail.com</a></li>
+      <li>聯絡電話：<a href="tel:0285217255">02-8521-7255</a> 吳小姐</li>
+    </ul>
     <p class="copy">© 來上客實驗室</p>`;
 /* 沿用 demo_v2 的隱私權說明；改功能時兩邊要一起核對 */
 const PRIVACY_HTML=`
@@ -2580,7 +2652,7 @@ function renderSettings(body){
       return;
     }
     clearTimeout(resetArmed);
-    state.lit=0;state.bank=0;state.xp=0;state.plays=0;state.done.clear();state.spoken.clear();state.wordCards.clear();state.heard.clear();
+    state.parts={};state.wish={};state.badges.clear();state.lit=0;state.bank=0;state.xp=0;state.plays=0;state.done.clear();state.spoken.clear();state.wordCards.clear();state.heard.clear();
     state.owned.clear();state.equipped={cap:false,charm:false,bg:"",gold:false,fest:false};
     LANTERNS.forEach(l=>l.lit=false);
     hideTreasures();
@@ -2617,6 +2689,7 @@ function enterModule(id){
     quiz.def=m;quiz.idx=0;quiz.correct=0;quiz.scores=[];
     buildModule(m);
     $("#module-screen").classList.add("open");
+    track("lesson_start",{lesson:m.id});
     if(!m.embed&&!m.game)showQuestion();
   });
 }
@@ -2663,6 +2736,8 @@ function buildEmbed(m){
   <section id="module-screen" class="embed">
     <div class="mod-head">
       <div><div class="mod-sub">${m.group}・在${m.where}</div><div class="mod-title"><h2>${m.name}</h2><span class="grade-badge slant-sm">${m.grade}</span></div></div>
+      <span class="em-parts slant-sm" id="em-parts"${PARTS[m.id]?"":" hidden"}></span>
+      ${COURSE.head(m)}
       <button class="mod-leave slant-sm em-done" id="em-done" hidden>去點燈籠</button>
       <button class="mod-leave slant-sm" id="mod-leave">先離開</button>
     </div>
@@ -2672,10 +2747,22 @@ function buildEmbed(m){
   <div id="settle"></div>`;
   $("#mod-leave").addEventListener("click",leaveModule);
   $("#em-done").addEventListener("click",()=>{sClick();finishQuiz()});
+  emParts(m);
+}
+/* 內嵌的關卡在標題列寫通過幾個任務 */
+function emParts(m){
+  const n=PARTS[m.id];if(!n)return;
+  const ok=isDone(m.id)?n:n-partsLeft(m).length;
+  $("#em-parts").textContent=ok===n?"任務全部通過":`通過 ${ok} / ${n} 個任務`;
+  if(canLight(m)&&!isDone(m.id))$("#em-done").hidden=false;
 }
 /* 裡面的頁面完成時會通知過來，這時才出現「去點燈籠」 */
 window.addEventListener("message",e=>{
-  if(e.origin===location.origin&&e.data?.type==="embed-complete"&&e.source===$("#em-frame")?.contentWindow){$("#em-done").hidden=false}
+  if(e.origin===location.origin&&e.data?.type==="embed-complete"&&e.source===$("#em-frame")?.contentWindow){
+    const m=quiz.def;
+    if(PARTS[m.id]){passPart(m,CHAIN_PARTS.indexOf(e.data.scenario));emParts(m)}
+    if(canLight(m))$("#em-done").hidden=false;
+  }
 });
 function closeEmbed(){$("#em-frame")?.remove()} /* 離開時關掉，聲音和麥克風才會停 */
 function buildModule(m){
@@ -2993,6 +3080,7 @@ function exitToStreet(night,line){
     closeEmbed();const ms=$("#module-screen");if(ms)ms.classList.remove("open");
     const st=$("#settle");if(st)st.classList.remove("open");
   },()=>{
+    checkBadges();
     if(line)showDialogue(NPC_LINES[m.npc].name,line,[{label:"好喔",main:true,fn:closeDialogue}],NPC_SPRITE[m.npc]);
   });
 }
@@ -3003,9 +3091,9 @@ function leaveModule(){
 function finishQuiz(){
   const m=quiz.def,total=m.game?quiz.total:m.qs.length;
   const first=!isDone(m.id);
-  const stars=m.embed?1:quiz.correct>=total?3:quiz.correct>=Math.ceil(total*.6)?2:quiz.correct>=1?1:0;
   const litBefore=state.lit;
   if(first)state.done.add(m.id);
+  track("lesson_complete",{lesson:m.id});
   state.lit=Math.min(TOTAL_LIT,state.done.size);
   const litGain=state.lit-litBefore;
   const reward=first?{bank:10,xp:30}:{bank:2,xp:5};
@@ -3029,32 +3117,18 @@ function finishQuiz(){
   sFanfare();
   stopVoice();GAMES[m.game]?.stop();
   closeEmbed();
-  const settle=$("#settle"),q0=m.qs[0]||{},card=m.card||WORD_ART[m.id]||q0.imgs?.[0]||q0.pic||q0.book;
-  settle.className="story";
+  /* 結算只看燈亮起來：暗背景、一盞燈，下面一行寫拿到什麼 */
+  const settle=$("#settle"),lamp="assets/template-preview/deco-groundlamp",sparks=Array.from({length:12},(_,i)=>`<i style="--a:${i*30}deg;--r:${i%2?205:165}px"></i>`).join("");
+  settle.className="se-night"+(litGain?" fresh":"");
   settle.innerHTML=`
-    ${stageHTML(m).replace(/ id="[^"]*"/g,"")}
-    <div class="se-top">
-      <p>${m.name}・結算</p>
-      <h2>${litGain?"燈籠點亮了！":first?"完成了！":"講完了！"}</h2>
-      ${m.embed?"":`<div class="settle-stars">${[0,1,2].map(i=>starSVG(i<stars)).join("")}</div>`}
-    </div>
-    <div class="mod-controls se-box">
-      <p class="se-score"><b>${m.embed?m.name+"完成":`${m.mode==="choice"&&m.game!=="listen"?"一次答對":"答對"} ${quiz.correct}／${total} ${m.game==="radio"?"段":"題"}`}</b><span>已完成 ${state.done.size}／${MODULE_DEFS.length} 個練習</span></p>
-      <div class="se-row">
-        ${litGain?`<div class="se-chip">${icon("lantern")}<span>點亮燈籠</span><b>${state.lit}／${TOTAL_LIT}</b></div>`:""}
-        <div class="se-chip">${icon("lantern")}<span>可用燈籠</span><b>+${reward.bank}</b></div>
-        <div class="se-chip">${icon("spark")}<span>經驗</span><b>+${reward.xp+spokenBonus}</b>${spokenBonus?"<small>含口說達標</small>":""}</div>
-        <div class="se-chip se-word">${card?`<img src="${card}" alt="">`:icon("book")}<span>詞卡${first?"入手":""}</span><b>${m.word}</b></div>
-      </div>
+    <div class="se-lamp"><span class="se-rays"></span><span class="se-spark">${sparks}</span><img class="off" src="${lamp}-off.webp" alt=""><img class="on" src="${lamp}.webp" alt="點亮的花布燈籠"></div>
+    <div class="se-info">
+      <h2>${litGain?"燈籠點亮了！":first?"完成了！":"再練一次，更熟了！"}</h2>
+      <p class="se-line"><span>${m.name}</span>${litGain?`<span>點亮 <b>${state.lit}／${TOTAL_LIT}</b></span>`:""}<span>可用燈籠 <b>+${reward.bank}</b></span><span>經驗 <b>+${reward.xp+spokenBonus}</b>${spokenBonus?"（含口說達標）":""}</span>${first?`<span>詞卡 <b>${m.word}</b></span>`:""}</p>
       <button class="gbtn gbtn-red slant-sm" id="settle-back">回街道看燈籠</button>
     </div>`;
-  settle.querySelector(".st-stage").classList.add("happy");
-  settle.querySelector(".st-food").innerHTML=`<img src="assets/template-preview/deco-groundlamp${stars?"":"-off"}.webp" alt="">`;
-  settle.querySelector(".st-food").classList.add("pop","glow");
-  const cheer=settle.querySelector(".st-npc-say");
-  if(NPC_SPRITE[m.npc]){cheer.innerHTML=`<b>${stars>2?"全部都對，好厲害喔！":stars?"完成了喔，做得很好啊！":"沒關係，下次再來練喔！"}</b>`;cheer.classList.add("long")}
-  else cheer.hidden=true;
   settle.classList.add("open");
+  if(litGain)[659,784,988,1319].forEach((f,i)=>setTimeout(()=>beep(f,.22,"triangle",.05),850+i*90));
   $("#settle-back").addEventListener("click",()=>{
     sClick();
     exitToStreet(true,NPC_LINES[m.npc].done);
@@ -3123,6 +3197,7 @@ setTimeout(()=>toast("沿著石板路走，到家門口按 F，選一個關卡�
 </script>
 <script src="api-base.js"></script>
 <script src="games/shell.js"></script>
+<script src="games/course.js"></script>
 <script src="games/hakka-keyboard.js"></script>
 <script src="games/asr.js"></script>
 <script src="games/speak.js"></script>
@@ -3148,6 +3223,7 @@ setTimeout(()=>toast("沿著石板路走，到家門口按 F，選一個關卡�
 <script src="vendor/phaser.min.js"></script>
 <script src="mascot-talk.js"></script>
 <script src="phaser-street.js"></script>
+<script src="wish.js"></script>
 <script src="treasures.js"></script>
 </body>
 </html>

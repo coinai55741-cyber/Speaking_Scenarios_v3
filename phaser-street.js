@@ -22,7 +22,8 @@ class StreetScene extends Phaser.Scene {
       ...BUILDINGS.map(b => ({ x: b.doorX, y: b.doorY + 34, kind: "building", b,
         label: b.modules.length ? b.name + "・選關卡" : b.name })),
       ...NPCS.map(npc => ({ x: npc.x, y: npc.y, kind: "npc", npc, label: "跟" + npc.name + "說話" })),
-      ...MASCOTS.map(mascot => ({ x: mascot.x, y: mascot.y, kind: "mascot", mascot, label: "跟" + mascot.name + "說話" }))
+      ...MASCOTS.map(mascot => ({ x: mascot.x, y: mascot.y, kind: "mascot", mascot, label: "跟" + mascot.name + "說話" })),
+      { x: POOL.x, y: POOL.y, kind: "pool", label: "去許願" }
     ];
     const camera = this.cameras.main;
     camera.setBounds(-3000, -40, WORLD.w + 6000, WORLD.h + 80);
@@ -76,7 +77,9 @@ class StreetScene extends Phaser.Scene {
 
   /* 點到的人物或吉祥物（含頭上的名牌）；重疊時選站在前面的 */
   personAt(point) {
-    return this.spots.filter(spot => spot.kind !== "building" && Math.abs(point.x - spot.x) < (spot.mascot ? 52 : 34) &&
+    const pool = this.spots.find(spot => spot.kind === "pool");
+    if (Math.abs(point.x - pool.x) < 95 && point.y < pool.y + 15 && point.y > pool.y - POOL.h) return pool;
+    return this.spots.filter(spot => (spot.npc || spot.mascot) && Math.abs(point.x - spot.x) < (spot.mascot ? 52 : 34) &&
       point.y < spot.y + 20 && point.y > spot.y - (spot.mascot ? spot.mascot.h : NPC_SPRITE_H[spot.npc.id]) - 34)
       .sort((a, b) => b.y - a.y)[0];
   }
@@ -84,14 +87,14 @@ class StreetScene extends Phaser.Scene {
   /* 走到旁邊就開口說話 */
   walkUpTo(spot) {
     player.autoDoor = false;
-    if (Phaser.Math.Distance.BetweenPoints(player, spot) < 100) {
+    if (Phaser.Math.Distance.BetweenPoints(player, spot) < (spot.kind === "pool" ? 135 : 100)) {
       player.target = null;
       nearTarget = spot;
       interact();
       return;
     }
     const side = player.x < spot.x ? -1 : 1;
-    player.target = { x: Phaser.Math.Clamp(spot.x + side * 70, 46, WORLD.w - 46), y: spot.y + 12, talk: spot };
+    player.target = { x: Phaser.Math.Clamp(spot.x + side * (spot.kind === "pool" ? 115 : 70), 46, WORLD.w - 46), y: spot.y + 12, talk: spot };
   }
 
   /* 靠近吉祥物時先跟牠說話，不被旁邊的建築搶走 */
