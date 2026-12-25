@@ -211,15 +211,14 @@ function checkBadges(){
   const got=newBadges();
   if(got.length)toast(`拿到成就「${got.map(b=>b.name).join("」「")}」！在收藏冊看得到喔。`);
 }
-const collectTabs=on=>`<div class="sub-tabs" role="tablist">
-  <button role="tab" class="slant-sm" data-ct="" aria-selected="${!on}">收藏</button>
-  <button role="tab" class="slant-sm" data-ct="badge" aria-selected="${!!on}">成就 ${BADGES.filter(b=>b.ok()).length} / ${BADGES.length}</button></div>`;
+const collectTabs=(on="")=>`<div class="sub-tabs" role="tablist">${[["","收藏"],["badge",`成就 ${BADGES.filter(b=>b.ok()).length} / ${BADGES.length}`],["record","練習紀錄"]]
+  .map(([id,t])=>`<button role="tab" class="slant-sm" data-ct="${id}" aria-selected="${on===id}">${t}</button>`).join("")}</div>`;
 function bindCollectTabs(body){
   body.querySelectorAll("[data-ct]").forEach(b=>b.addEventListener("click",()=>{sClick();renderCollect(body,b.dataset.ct);body.scrollTop=0}));
 }
 function renderBadges(body){
   const now=levelOf(state.xp);
-  body.innerHTML=collectTabs(true)+`<h3 class="lv-h">等級稱號<small>現在的經驗 ${state.xp}</small>${infoBtn("level","等級")}</h3>
+  body.innerHTML=collectTabs("badge")+`<h3 class="lv-h">等級稱號<small>現在的經驗 ${state.xp}</small>${infoBtn("level","等級")}</h3>
   <ol class="lv-list">${LEVELS.map(([xp,t],i)=>`<li class="${i+1<now?"ok":i+1===now?"now":""}"><i>Lv.${i+1}</i><b>${t}</b><small>${i+1===now?"現在的稱號":i+1<now?"拿過了":`經驗 ${xp}`}</small></li>`).join("")}</ol>
   <h3 class="lv-h">成就</h3><div class="badge-grid">${BADGES.map(b=>`<div class="badge-card${b.ok()?" ok":""}"><i>${icon(b.ic)}</i><b>${b.name}</b><span>${b.ok()?"拿到了":b.how}</span></div>`).join("")}</div>`;
   bindInfo(body);

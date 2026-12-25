@@ -145,7 +145,7 @@ GAMES.listen=(()=>{
     run++;stopVoice();sFanfare();
     const L=lessons[li];
     quiz.correct=right;quiz.total=list.length;quiz.scores=list.map((_,i)=>i<right?100:0);
-    GAMES.over(m,{title:`${L.g}　${L.n} 完成！`,big:`${right} / ${list.length}`,
+    GAMES.over(m,{rec:[right,list.length],title:`${L.g}　${L.n} 完成！`,big:`${right} / ${list.length}`,
       text:right===list.length?"明信片全部寄出去了！":`寄出 ${right} 張明信片，剩下的再練一次就會更熟。`,
       part:{i:li,names:lessons.map(x=>x.n),ok:right>=Math.ceil(list.length*.6),need:"答對六成",go:i=>{li=i;start()}},btns:[["再練一次",start]]});
   }

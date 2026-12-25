@@ -212,7 +212,7 @@ GAMES.tiles=(()=>{
     $("#gt-say").hidden=true;$("#module-screen").classList.remove("saying");
     const n=L.w.length,self=n-given.size;
     quiz.correct=self;quiz.total=n;quiz.scores=L.w.map((_,i)=>given.has(i)?0:100);
-    GAMES.over(m,{title:`${L.g}　${L.n} 完成！`,big:`${self} / ${n}`,
+    GAMES.over(m,{rec:[self,n],title:`${L.g}　${L.n} 完成！`,big:`${self} / ${n}`,
       text:given.size?`10 個詞全部完成！其中 ${self} 個是自己拼對的，${given.size} 個看過解答。`:"太厲害了！10 個詞全部自己拼對，沒有看解答！",
       stats:`<p class="go-stats"><span>開口說 <b>${right} / ${list.length}</b></span></p>`,
       part:{i:li,names:TILE_DATA.map(x=>x.n),ok:self>=Math.ceil(n*.6),need:"自己拼對六成",go:i=>{li=i;load()}},btns:[["重新開始",load]]});

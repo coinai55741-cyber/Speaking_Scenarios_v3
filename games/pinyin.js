@@ -128,7 +128,7 @@ GAMES.pinyin=(()=>{
     run++;mic.abort();stopVoice();stage="over";sFanfare();
     const n=list.length;
     quiz.correct=right;quiz.total=n;quiz.scores=list.map((_,i)=>i<right?100:0);
-    GAMES.over(m,{title:`${PINYIN_DATA[li].g} 完成！`,big:`${right} / ${n}`,text:right===n?"字幕全部修好，電影放完了！":`修好 ${right} 段字幕，剩下的可以再玩一次。`,
+    GAMES.over(m,{rec:[right,n],title:`${PINYIN_DATA[li].g} 完成！`,big:`${right} / ${n}`,text:right===n?"字幕全部修好，電影放完了！":`修好 ${right} 段字幕，剩下的可以再玩一次。`,
       part:{i:li,names:PINYIN_DATA.map(x=>x.g),ok:right>=Math.ceil(n*.6),need:"通過六成",go:i=>{li=i;start()}},btns:[["再玩一次",start]]});
   }
   return {build,stop(){run++;mic?.abort();stage="over";document.removeEventListener("keydown",onKey)}};

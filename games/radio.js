@@ -240,7 +240,7 @@ GAMES.radio=(()=>{
     run++;stopVoice();sFanfare();
     const n=RADIO_Q.length;
     quiz.correct=cleanN;quiz.total=n;quiz.scores=RADIO_Q.map((_,k)=>k<cleanN?100:70);
-    GAMES.over(m,{title:"訊號恢復正常！",big:`${sig}%`,
+    GAMES.over(m,{rec:[cleanN,n],title:"訊號恢復正常！",big:`${sig}%`,
       text:cleanN===n?"十段全部一次答對 —— 你的聽力超強！今天的客庄廣播，大家都能聽得清清楚楚囉。":`十段廣播全部修復完成！有 ${n-cleanN} 段答錯過一次以上，歡迎再挑戰一次。`,
       stats:`<p class="go-stats"><span>一次答對 <b>${cleanN} / ${n}</b></span><span>最高連勝 <b>${best}</b></span></p>`,
       btns:[["連續播放十段",playAll],["再玩一次",start]]});

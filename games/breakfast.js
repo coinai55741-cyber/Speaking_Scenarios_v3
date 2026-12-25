@@ -96,7 +96,7 @@ GAMES.breakfast=(()=>{
     run++;mic.abort();stopVoice();dropMine();sFanfare();
     const n=star.size,all=n===Q.length,skip=Q.length-fin.size;
     quiz.correct=n;quiz.total=Q.length;quiz.scores=Q.map((_,i)=>star.has(i)?100:0);
-    GAMES.over(m,{title:skip?"還沒答完喔！":all?"恭喜你完成第 1 課「𠊎好食个東西」！":"完成第 1 課！",big:`${n} 顆星`,
+    GAMES.over(m,{rec:[n,Q.length],title:skip?"還沒答完喔！":all?"恭喜你完成第 1 課「𠊎好食个東西」！":"完成第 1 課！",big:`${n} 顆星`,
       text:skip?`還有 ${skip} 題跳過了，全部答完才能點亮燈籠。`:all?"看懂食物圖片・選出生詞・認得拼音・完成第 1 課測驗":`你拿到 ${n} 顆星，可繼續挑戰滿星喔！`,
       stats:`<div class="bf-end${skip?" lock":""}"><img src="assets/breakfast/medal.webp" alt="完成測驗獎牌"><div>${Q.map((_,i)=>starSVG(star.has(i))).join("")}</div></div>`,
       todo:skip?["回去答完",()=>{at=-1;$("#g-over").hidden=true;next()}]:null,btns:[["再玩一次",begin]]});

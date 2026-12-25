@@ -92,7 +92,7 @@ GAMES.reading=(()=>{
     run++;done=true;mic.abort();stopVoice();sFanfare();
     const n=passed.size,t=L().w.length;
     quiz.correct=n;quiz.total=t;quiz.scores=L().w.map((_,i)=>passed.has(i)?100:0);
-    GAMES.over(m,{title:"本課朗讀完成！",big:`${n} / ${t}`,text:`${L().g}　共通過 ${n} / ${t} 句${n===t?"，整卷錄好了！":"，斷掉的地方可以再唸一次。"}`,
+    GAMES.over(m,{rec:[n,t],title:"本課朗讀完成！",big:`${n} / ${t}`,text:`${L().g}　共通過 ${n} / ${t} 句${n===t?"，整卷錄好了！":"，斷掉的地方可以再唸一次。"}`,
       part:{i:li,names:READING_DATA.map(x=>x.g),ok:n>=Math.ceil(t*.6),need:"唸過六成",go:i=>{li=i;start()}},btns:[["再唸一次",start]],
       stats:`<div class="tp-done">${tape(L().g.split(" ")[1])}${Object.keys(takes).length?`<p><button class="mod-btn slant-sm" id="tp-play">${icon("volume")}<span>播放我的錄音帶</span></button><small>錄音只留在這個頁面，重唸或離開後就會清除。</small></p>`:""}</div>`});
     $("#tp-play")?.addEventListener("click",playTape);

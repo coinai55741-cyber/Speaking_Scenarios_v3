@@ -198,7 +198,7 @@ GAMES.story=(()=>{
     quiz.total=P.length;quiz.correct=V.filter(v=>v.x>=.5).length;quiz.scores=V.map(v=>Math.round(v.x*100));
     /* 先看整體，再比三段：每段先看讀對幾個字，其他評語放小一點 */
     const low=V.reduce((b,v,k)=>v.x<V[b].x?k:b,0),sum=V.reduce((a,v)=>[a[0]+v.r.ok,a[1]+v.r.n],[0,0]),great=V.every(v=>v.x>=.95);
-    GAMES.over(m,{title:"謝謝你，讀故事給我聽！",
+    GAMES.over(m,{rec:sum,title:"謝謝你，讀故事給我聽！",
       big:`<img class="sy-medal" src="assets/breakfast/medal.webp" alt="朗讀任務完成獎牌"><span class="sy-total"><small>三段一共讀對</small><b>${sum[0]}</b><i>/ ${sum[1]} 字</i></span>`,
       text:great?"三段都讀得很完整，真厲害！":`「${P[low].t}」這段最值得再練一次。`,
       stats:`<div class="sy-sum">${V.map((v,k)=>`<article class="${!great&&k===low?"low":""}"><h4><i>${k+1}</i>${P[k].t}</h4>

@@ -314,7 +314,7 @@ GAMES.scene=(()=>{
     quiz.correct=good;quiz.total=n;quiz.scores=score.map(x=>x===3?100:x===2?50:0);
     e("again").hidden=e("light").hidden=false;hint(`點上面的${GOT[li].n}，可以重聽每個詞。`);
     sFanfare();
-    GAMES.over(m,{title:`${L.title} 完成！`,big:`${GOT[li].n} ${lit.size} / ${n}`,text:lit.size===n?`${GOT[li].full}其中 ${good} 個詞拿到三顆星。`:`再玩一次，就能集滿全部的${GOT[li].n}囉！`,
+    GAMES.over(m,{rec:[lit.size,n],title:`${L.title} 完成！`,big:`${GOT[li].n} ${lit.size} / ${n}`,text:lit.size===n?`${GOT[li].full}其中 ${good} 個詞拿到三顆星。`:`再玩一次，就能集滿全部的${GOT[li].n}囉！`,
       btns:[["重聽詞語",()=>{$("#g-over").hidden=true;hint(`點上面的${GOT[li].n}，可以重聽每個詞。`)}],["再玩一次",begin]],part:{i:li,names:SCENE_DATA.map(d=>d.title),ok:lit.size===n,need:"唸完每個詞",go:i=>{li=i;load()}}});
     e("light").hidden=!canLight(m);
   }

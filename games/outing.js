@@ -105,7 +105,7 @@ GAMES.outing=(()=>{
     run++;mic?.abort();stopVoice();sFanfare();
     const n=okay.filter(Boolean).length,skip=Q.length-fin.size;
     quiz.correct=n;quiz.total=Q.length;quiz.scores=okay.map(o=>o?100:0);
-    GAMES.over(m,{title:skip?"還沒答完喔！":n===Q.length?"恭喜完成！解鎖新徽章！":"挑戰結束！",big:`${score} 分`,
+    GAMES.over(m,{rec:[score,100],title:skip?"還沒答完喔！":n===Q.length?"恭喜完成！解鎖新徽章！":"挑戰結束！",big:`${score} 分`,
       text:skip?`還有 ${skip} 題跳過了，全部答完才能點亮燈籠。`:n===Q.length?"聽得懂，也說得出！你完成第 1 課的聲音挑戰！":`完成 ${n} / ${Q.length} 題，再挑戰一次，五題都說對就能解鎖「客庄好聲音徽章」。`,
       stats:`<img class="ou-badge${n===Q.length?"":" lock"}" src="${A}badge.webp" alt="客庄好聲音徽章${n===Q.length?"已解鎖":"未解鎖"}">`,
       todo:skip?["回去答完",()=>{at=-1;$("#g-over").hidden=true;next()}]:null,btns:[["重新開始",begin]]});

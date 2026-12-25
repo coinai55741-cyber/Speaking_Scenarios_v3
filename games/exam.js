@@ -143,7 +143,7 @@ const examGame=C=>{
     halt();sFanfare();view="over";
     const n=count(),all=n===N;
     quiz.total=N;quiz.correct=n;quiz.scores=rec.map(r=>r?r.score:0);
-    GAMES.over(m,{title:all?C.win:"測驗結算成績",big:`<img class="ou-badge${all?"":" lock"}" src="${A}badge.webp" alt="${C.badge}徽章${all?"":"（還沒解鎖）"}"><span class="ex-avg"><small>平均總分</small>${mean()}<i>/ 100</i></span>`,
+    GAMES.over(m,{rec:[mean(),100],title:all?C.win:"測驗結算成績",big:`<img class="ou-badge${all?"":" lock"}" src="${A}badge.webp" alt="${C.badge}徽章${all?"":"（還沒解鎖）"}"><span class="ex-avg"><small>平均總分</small>${mean()}<i>/ 100</i></span>`,
       text:all?C.winText:`完成 ${n} / ${N} 題，全部答完才能點亮燈籠，拿到「${C.badge}」徽章。`,
       stats:`<div class="ex-list" tabindex="0" aria-label="每一題的成績">${Q.map((q,i)=>{const r=rec[i];return `<article class="${r?r.score>=80?"":"mid":"none"}"><h4><span>第 ${i+1} 題</span>${q.t}<em>${r?r.score+" 分":"未作答"}</em></h4><p>${q.q}</p>
         ${r?`${C.points?"":`<p class="said"><i>作答</i>${esc(r.text)}</p>`}<div class="ex-dims"><div><i>切題程度</i>${esc(r.relevance)}</div><div><i>${C.dims[0]}</i>${esc(r.vocabulary)}</div><div><i>${C.dims[1]}</i>${esc(r.grammar)}</div></div><p><i>總評</i>${esc(r.critique)}</p>`:""}

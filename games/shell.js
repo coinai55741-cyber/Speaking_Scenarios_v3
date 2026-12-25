@@ -10,7 +10,8 @@ const GAMES={
   /* 一課玩完：成績、再玩、下一課、去點燈籠 */
   /* part：有分小關的練習。{i 第幾小關, names 每一小關的名字, ok 這次有沒有通過, need 通過條件, go(i) 換到那一小關}
      小關沒有全部通過前，主按鈕是「下一小關」，全部通過才出現「去點燈籠」 */
-  over(m,{title,big,text,stats="",btns,part,todo}){
+  over(m,{title,big,text,stats="",btns,part,todo,rec}){
+    if(!todo)addRecord(m,part?.i,rec);  /* rec：[這次成績, 滿分]，寫進收藏冊的練習紀錄 */
     let main=[lightLabel(m),finishQuiz,"main"],all=false;
     if(todo){main=[...todo,"main"];btns.push([leaveLabel(),leaveModule,"back"])}  /* todo：題目還沒答完，主按鈕換成回去作答 */
     if(part){

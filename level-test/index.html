@@ -1510,7 +1510,9 @@ ${q.target ? `參考指標/標準示範：${q.target}` : ''}
     function trackExamComplete() {
       /* 告訴外層的客庄：有作答並進到結算頁，可以去點燈籠 */
       if (window.parent !== window && state.screen === 'result' && state.log.some(Boolean)) {
-        window.parent.postMessage({ type: 'embed-complete' }, location.origin);
+        /* 全部題目都評完才附上平均總分，給收藏冊的練習紀錄 */
+        const full = state.log.filter(Boolean).length >= examQuestions.length && !state.log.some(x => x && x.pending);
+        window.parent.postMessage({ type: 'embed-complete', session: String(state.examSessionId), score: full ? averageOf(state.log) : null }, location.origin);
       }
       if (state.completeTracked || state.screen !== 'result' || state.log.some(x => x && x.pending)) return;
       state.completeTracked = true;

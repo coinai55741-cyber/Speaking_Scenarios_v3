@@ -1268,7 +1268,7 @@ const LV_STEPS=LEVELS.map(l=>l[0]),lvTitle=lv=>LEVELS[lv-1][1];
 const state={
   lit:0,bank:0,xp:0,plays:0,done:new Set(),spoken:new Set(),wordCards:new Set(),heard:new Set(),
   owned:new Set(),equipped:{cap:false,charm:false,bg:"",gold:false,fest:false},
-  parts:{},wish:{},badges:new Set(),night:false,inModule:false,panelOpen:false,talking:false,menuOpen:false
+  parts:{},records:{},wish:{},badges:new Set(),night:false,inModule:false,panelOpen:false,talking:false,menuOpen:false
 };
 
 /* ===== 聲音：音效與背景音樂各自的音量（0–100），自動存在 localStorage ===== */
@@ -1394,14 +1394,14 @@ function saveProgress(){
     localStorage.setItem(PROGRESS_KEY,JSON.stringify({
       v:1,bank:state.bank,xp:state.xp,plays:state.plays,night:state.night,
       done:[...state.done],spoken:[...state.spoken],wordCards:[...state.wordCards],heard:[...state.heard],
-      owned:[...state.owned],equipped:state.equipped,parts:state.parts,wish:state.wish,badges:[...state.badges],
+      owned:[...state.owned],equipped:state.equipped,parts:state.parts,records:state.records,wish:state.wish,badges:[...state.badges],
       lanterns:LANTERNS.flatMap((l,i)=>l.lit?[i]:[]),found:[...treasures.found]
     }));
   }catch{if(!progressSaveFailed){progressSaveFailed=true;toast("這個瀏覽器無法儲存進度，關掉後會重來喔。")}}
 }
-function loadProgress(){
-  let d=null;
-  try{d=JSON.parse(localStorage.getItem(PROGRESS_KEY))}catch{}
+function loadProgress(given){ /* given：進度碼帶進來的進度；沒有就讀這台存的 */
+  let d=given||null;
+  if(!d)try{d=JSON.parse(localStorage.getItem(PROGRESS_KEY))}catch{}
   if(d&&typeof d==="object"){
     const num=v=>Number.isFinite(v)&&v>0?Math.floor(v):0;
     const list=v=>Array.isArray(v)?v:[];
@@ -1409,15 +1409,19 @@ function loadProgress(){
     state.bank=num(d.bank);state.xp=num(d.xp);state.plays=num(d.plays);state.night=!!d.night;
     state.done=modules(d.done);state.spoken=modules(d.spoken);state.wordCards=modules(d.wordCards);state.heard=new Set(list(d.heard));
     state.owned=new Set(list(d.owned).filter(id=>SHOP.some(it=>it.id===id)));
-    state.equipped={cap:false,charm:false,bg:"",gold:false,fest:false,...d.equipped};
+    state.equipped={cap:false,charm:false,bg:"",gold:false,fest:false};
+    /* 只收認得的裝飾，而且要真的擁有 */
+    const worn=d.equipped||{};
+    SHOP.filter(it=>state.owned.has(it.id)&&(isBg(it)?worn.bg===it.id:worn[equipKey(it)]===true)).forEach(it=>setWear(it,true));
     state.wish=d.wish&&typeof d.wish==="object"?{wish:!!d.wish.wish,vote:!!d.wish.vote,day:String(d.wish.day||"")}:{};
-    state.badges=new Set(list(d.badges));
+    state.badges=new Set(list(d.badges).filter(id=>BADGES.some(b=>b.id===id)));
+    state.records=cleanRecords(d.records);
     state.parts={};
     Object.entries(d.parts||{}).forEach(([id,v])=>{if(PARTS[id])state.parts[id]=[...new Set(list(v).filter(i=>Number.isInteger(i)&&i>=0&&i<PARTS[id]))]});
     state.lit=Math.min(TOTAL_LIT,state.done.size);
     const lit=new Set(list(d.lanterns));
     LANTERNS.forEach((l,i)=>l.lit=lit.has(i));
-    treasures.found=new Map(list(d.found).filter(f=>Array.isArray(f)&&f.length===2));
+    treasures.found=new Map(list(d.found).filter(f=>Array.isArray(f)&&isFoundPlace(f[0],f[1])));
   }
   progressReady=true;
   refreshHUD();
@@ -2284,7 +2288,7 @@ const PANEL_META={
   about:{title:"關於遊戲",sub:"來上客客庄",ic:"book"},
   privacy:{title:"隱私權說明",sub:"玩遊戲時會用到哪些資料",ic:"book"}
 };
-function hideInfoTip(){$("#card-share")?.close();$("#info-tip")?.classList.remove("show");infoTipBtn=null}
+function hideInfoTip(){$("#card-share")?.close();$("#code-box")?.close();$("#info-tip")?.classList.remove("show");infoTipBtn=null}
 function openPanel(id){
   hideInfoTip();
   toolbar.querySelectorAll(".tool-btn").forEach(button=>{
@@ -2419,6 +2423,7 @@ function faceMing(){
 addEventListener("resize",faceMing);
 function renderCollect(body,tab){
   if(tab==="badge"){renderBadges(body);return}
+  if(tab==="record"){renderRecords(body);return}
   body.innerHTML=`
     ${collectTabs()}
     <div class="collect-top">
@@ -2581,7 +2586,7 @@ const ABOUT_HTML=`
     <p class="copy">© 來上客實驗室</p>`;
 /* 沿用 demo_v2 的隱私權說明；改功能時兩邊要一起核對 */
 const PRIVACY_HTML=`
-    <p class="privacy-updated">最後更新：2026 年 12 月 25 日</p>
+    <p class="privacy-updated">最後更新：2026 年 12 月 26 日</p>
     <p>「來上客客庄」是「來上客實驗室」的客語口說遊戲。「來上客實驗室」是客家委員會「來上客－12 年國教客語文學習入口網站」的延伸網站，用小遊戲練習說客語。這份說明告訴你，玩遊戲時有哪些資料會被用到、用在哪裡。</p>
     <p>遊戲還在製作中，下面提到的部分功能會陸續開放。</p>
     <h3>一、我們不會蒐集的</h3>
@@ -2602,7 +2607,8 @@ const PRIVACY_HTML=`
     <h3>四、許願池與票選</h3>
     <p>許願池和票選不需要留下姓名。你填寫的主題、想法、身分和勾選的項目，會作為「來上客」規劃未來內容的參考。為了保護你的隱私，<strong>補充說明裡請不要寫姓名、學校或聯絡方式。</strong></p>
     <h3>五、存在你裝置上的資料</h3>
-    <p>遊戲進度、角色名字、選的主角、音量和你送出過的願望，會存在你自己瀏覽器的「本機儲存空間」，方便下次繼續玩，不會傳給我們。清除瀏覽器資料就會刪掉。</p>
+    <p>遊戲進度、練習紀錄（每關最高分、練習次數和日期）、角色名字、選的主角、音量和你送出過的願望，會存在你自己瀏覽器的「本機儲存空間」，方便下次繼續玩，不會傳給我們。在設定按「清除紀錄」或清除瀏覽器資料就會刪掉。</p>
+    <p>「進度碼」是把進度和角色名字變成一串文字，在你的裝置上產生，不會傳給我們，也不包含你寫過的願望。拿到這串文字的人看得到你的進度，請只傳給自己。</p>
     <h3>六、其他外部服務</h3>
     <p>網站會從這些地方載入內容：</p>
     <ul>
@@ -2637,11 +2643,14 @@ function renderSettings(body){
         <button class="switch" id="set-night" aria-checked="${state.night}"><i></i></button></div>
       <div class="set-row"><div><b>換人練習</b><span>進度全部重來，換一個新名字</span></div><div class="spacer"></div>
         <button class="gbtn slant-sm" id="set-reset" style="min-height:48px;padding:8px 24px">清除紀錄</button></div>
+      <div class="set-row code-row"><div><b>進度碼</b><span>把進度帶到另一台電腦或手機</span></div><div class="spacer"></div>
+        <button class="gbtn slant-sm" id="code-copy">複製進度碼</button><button class="gbtn slant-sm" id="code-paste">貼上進度碼</button></div>
     </div>
     <h3 class="sec">進度說明</h3>
     <div class="controls-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
       <div><b>自動儲存</b>進度只存在這台裝置的這個瀏覽器，換電腦、換瀏覽器或清掉瀏覽資料就會不見喔。</div>
-      <div><b>共用電腦換人玩</b>先按上面的「清除紀錄」，進度會重來，也會換一個新的角色名字。清除後就救不回來了喔。</div>
+      <div><b>換裝置繼續玩</b>在這台按「複製進度碼」傳給自己，再到另一台按「貼上進度碼」。之後又玩了新的進度，要重新複製一次。</div>
+      <div><b>共用電腦換人玩</b>先按上面的「清除紀錄」，進度會重來，這台裝置上送出過的願望和投票也會刪掉，再換一個新的角色名字。清除後就救不回來了喔。</div>
     </div>
     <h3 class="sec">操作方式</h3>
     <div class="controls-grid">
@@ -2670,6 +2679,8 @@ function renderSettings(body){
   $("#set-night").addEventListener("click",e=>{
     state.night=!state.night;e.currentTarget.setAttribute("aria-checked",state.night);sClick();refreshHUD();
   });
+  $("#code-copy").addEventListener("click",e=>openCodeCopy(e.currentTarget));
+  $("#code-paste").addEventListener("click",e=>openCodePaste(e.currentTarget));
   let resetArmed=0;
   $("#set-reset").addEventListener("click",e=>{
     /* 清掉就救不回來，要按第二次才執行 */
@@ -2680,10 +2691,13 @@ function renderSettings(body){
       return;
     }
     clearTimeout(resetArmed);
-    state.parts={};state.wish={};state.badges.clear();state.lit=0;state.bank=0;state.xp=0;state.plays=0;state.done.clear();state.spoken.clear();state.wordCards.clear();state.heard.clear();
+    state.parts={};state.records={};state.wish={};state.badges.clear();state.lit=0;state.bank=0;state.xp=0;state.plays=0;state.done.clear();state.spoken.clear();state.wordCards.clear();state.heard.clear();
     state.owned.clear();state.equipped={cap:false,charm:false,bg:"",gold:false,fest:false};
     LANTERNS.forEach(l=>l.lit=false);
     hideTreasures();
+    /* 送出過的願望、投票和勾到一半的票也不留給下一位 */
+    voteDraft.clear();
+    try{localStorage.removeItem("hakkaParticipationResponses")}catch{}
     playerName.textContent=newPlayerName();
     sClick();refreshHUD(true);closePanel();
     toast("紀錄清好了，這次你叫「"+playerName.textContent+"」喔。");
@@ -2805,6 +2819,7 @@ function emParts(m){
 window.addEventListener("message",e=>{
   if(e.origin===location.origin&&e.data?.type==="embed-complete"&&e.source===$("#em-frame")?.contentWindow){
     const m=quiz.def;
+    embedRecord(m,e.data);
     if(PARTS[m.id]){const had=canLight(m);passPart(m,CHAIN_PARTS.indexOf(e.data.scenario));emParts(m);if(!had)GAMES.ready(m,"看任務結果")}
     if(canLight(m))$("#em-done").hidden=false;
   }
@@ -3275,6 +3290,8 @@ setTimeout(()=>toast("沿著石板路走，到家門口按 F，選一個關卡�
 <script src="phaser-street.js"></script>
 <script src="wish.js"></script>
 <script src="card-share.js"></script>
+<script src="records.js"></script>
+<script src="progress-code.js"></script>
 <script src="treasures.js"></script>
 </body>
 </html>
