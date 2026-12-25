@@ -107,7 +107,7 @@ GAMES.pinyin=(()=>{
   }
   function result(r){
     if(stage!=="say")return;
-    if(r.down){say(HakkaSpeak.DOWN,"bad");$("#pn-next").hidden=true;$("#pn-skip").disabled=true;return} /* 照 v2：服務暫停時鎖住這題 */
+    if(r.down){say(HakkaSpeak.DOWN,"bad");$("#pn-next").hidden=true;return} /* 服務暫停時這題不算，可以先跳過 */
     $("#pn-skip").disabled=false;
     if(r.silent){say("沒聽到聲音，請靠近麥克風再唸一次。");return}
     if(r.pass){passed();return}

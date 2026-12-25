@@ -218,7 +218,7 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
 .cc-name{display:flex;align-items:center;gap:9px}
 .cc-name i{flex:none;font-style:normal;font-weight:900;font-size:15px;background:var(--ink);color:var(--yellow);padding:3px 12px}
 .cc-name b{font-size:21px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cc-title{margin:3px 0 8px;font-size:13.5px;font-weight:700;color:var(--mut)}
+.cc-title{margin:3px 0 8px;font-size:16px;font-weight:900;color:var(--red)}
 /* 等待評分：主角黑影原地走路（走路圖第二列＝側面，第 1 格是站姿，播後 6 格） */
 .wait-card{position:fixed;left:50%;top:42%;z-index:60;width:min(300px,82vw);padding:14px 22px 13px;transform:translate(-50%,-50%) skewX(-6deg);text-align:center;pointer-events:none;
   background:var(--yellow);border:4px solid var(--ink);box-shadow:7px 7px 0 var(--ink);animation:waitIn .22s ease-out}
@@ -562,6 +562,7 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
 <link rel="stylesheet" href="games/games3.css">
 <link rel="stylesheet" href="games/games4.css">
 <link rel="stylesheet" href="wish.css">
+<link rel="stylesheet" href="games/games5.css">
 </head>
 <body>
 <div id="game">
@@ -1121,6 +1122,8 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
 .se-info{position:relative;margin-bottom:auto;text-align:center;color:#fff;max-width:100%}
 .se-info h2{margin:0;font-size:clamp(34px,5.4vw,60px);font-weight:900;color:var(--yellow);letter-spacing:.06em;line-height:1.25;text-shadow:0 4px 0 #12122b}
 .se-line{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 26px;margin:6px 0 20px;font-size:18px;font-weight:700}.se-line b{color:var(--yellow);font-size:1.2em}
+.se-lv{display:table;margin:-6px auto 20px;background:var(--yellow);color:var(--ink);font-size:23px;font-weight:900;padding:5px 30px 5px 0}.se-lv i{display:inline-block;font-style:normal;background:var(--red);color:#fff;padding:3px 18px 3px 26px;margin:-5px 14px -5px 0}
+@media(max-height:560px){.se-lv{font-size:17px;margin:-6px auto 10px}}
 .se-info .gbtn{min-width:min(360px,86vw);min-height:60px;font-size:22px}
 /* 剛點亮：先看到暗的燈，再亮起來、光散開，最後才出現文字 */
 .fresh .se-lamp .off{animation:seOff 1.2s linear}.fresh .se-lamp .on{animation:seOn 1.45s ease-out}
@@ -1202,7 +1205,7 @@ const VS=n=>"https://d1b8el2rvgr6a8.cloudfront.net/ihakka/public/media/scene_gam
 const MODULE_DEFS=[
  /* 題目、客語用字、拼音、示範音和圖都照 demo_v2 同名單元；q.w 客語、q.py 拼音、q.zh 華語、q.au 示範音 */
  {id:"scene",game:"scene",name:"客語互動場景",group:"基礎學習",loc:"home",where:"家",stage:1,grade:"1–2 年級",npc:"ama",mode:"speak",how:"玩遊戲、跟著唸",word:"果子",card:LS("fruit-banana"),qs:[]},
- {id:"breakfast",game:"breakfast",name:"我要吃早餐",group:"基礎學習",loc:"home",where:"家",stage:1,grade:"1 年級",npc:"ama",mode:"speak",word:"飯",food:true,card:BF("rice"),say:"你好食麼个？",qs:[]},
+ {id:"breakfast",game:"breakfast",name:"我要吃早餐",group:"基礎學習",loc:"home",where:"家",stage:1,grade:"1 年級",npc:"ama",mode:"speak",word:"飯",food:true,card:BF("rice"),say:"你愛食麼个？",qs:[]},
  {id:"outing",game:"outing",name:"戶外教學趣",group:"基礎學習",loc:"hall",where:"公廳",stage:2,grade:"2–3 年級",npc:"bird",mode:"speak",how:"聽一聽、講看啊",word:"公廳",card:"assets/outing/q1.webp",qs:[]},
  {id:"listen1",game:"listen",gradeKey:"3年",name:"聽音辨字 1",group:"基礎學習",loc:"school",where:"學校",stage:2,grade:"3 年級",npc:"qing",mode:"choice",how:"打客語字",listen:true,word:"豆腐",card:LS("w-tofu"),say:"仔細聽喔！",qs:[]},
  {id:"tiles",game:"tiles",name:"字磚拼拼樂",group:"基礎學習",loc:"yard",where:"曬穀場",stage:2,grade:"3–4 年級",npc:"skink",mode:"choice",how:"拼字磚",word:"粄圓",card:"assets/tiles/7d0838016421.webp",qs:[]},
@@ -1240,11 +1243,13 @@ const SHOP=[
 ];
 const isDone=id=>state.done.has(id);
 /* 分成好幾小關的練習：每一小關都通過，才能去點地圖上的燈籠。其他練習玩完就能點 */
-const PARTS={scene:3,listen1:2,listen2:3,tiles:5,pinyin:4,reading:4,chain:6};
+const PARTS={wherehome:3,scene:3,listen1:2,listen2:3,tiles:5,pinyin:4,reading:4,chain:6};
 const CHAIN_PARTS=["zoo_chain","hakka_food","field_trip_pack","bus_directions","health_center","weather_outfit"];
 const partOk=(m,i)=>!!state.parts[m.id]?.includes(i);
-const partsLeft=m=>isDone(m.id)?[]:Array.from({length:PARTS[m.id]||0},(_,i)=>i).filter(i=>!partOk(m,i));
+const partsLeft=m=>Array.from({length:PARTS[m.id]||0},(_,i)=>i).filter(i=>!partOk(m,i));
 const canLight=m=>!partsLeft(m).length;
+/* 燈籠點過了就只算再練一次，按鈕不再寫「去點燈籠」 */
+const lightLabel=m=>isDone(m.id)?"完成練習":"去點燈籠";
 function passPart(m,i){
   if(i<0||partOk(m,i))return;
   (state.parts[m.id]=state.parts[m.id]||[]).push(i);saveProgress();
@@ -1253,7 +1258,9 @@ function passPart(m,i){
 const markParts=(m,li)=>{if(li>=0)COURSE.set(m,li);$$("#module-screen .ls-tabs button").forEach((b,i)=>b.classList.toggle("ok",partOk(m,i)))};
 const nextModule=()=>REC_ORDER.map(DEF).find(m=>!isDone(m.id))||null;
 const SPOKEN_PASS=80,SPOKEN_XP=10;
-const LV_STEPS=[0,60,150,300,500,800];
+/* 等級：經驗門檻＋稱號。16 關全部點亮＝480 經驗，剛好升到 Lv.8；門檻不高於舊版同一級，舊進度不會掉級 */
+const LEVELS=[[0,"客庄新朋友"],[30,"巷口小鄰居"],[90,"禾埕小幫手"],[150,"花布小學徒"],[240,"茶香小掌櫃"],[330,"客話小達人"],[420,"提燈引路人"],[480,"滿庄點燈人"],[560,"客庄說書人"],[700,"客庄守燈人"]];
+const LV_STEPS=LEVELS.map(l=>l[0]),lvTitle=lv=>LEVELS[lv-1][1];
 
 const state={
   lit:0,bank:0,xp:0,plays:0,done:new Set(),spoken:new Set(),wordCards:new Set(),heard:new Set(),
@@ -1356,7 +1363,7 @@ function refreshHUD(bump){
   const lv=levelOf(state.xp),next=LV_STEPS[lv]||null,prev=LV_STEPS[lv-1];
   $("#lv-chip").textContent="Lv."+lv;
   $("#xp-fill").style.width=(next?Math.min(100,(state.xp-prev)/(next-prev)*100):100)+"%";
-  $("#xp-note").textContent=next?`經驗 ${state.xp} / ${next}`:`經驗 ${state.xp}（最高等級）`;
+  $("#xp-note").textContent=`${lvTitle(lv)}　`+(next?`經驗 ${state.xp} / ${next}`:`經驗 ${state.xp}（滿級）`);
   $("#chip-lit").innerHTML=icon("lantern")+`點亮 ${state.lit} / ${TOTAL_LIT}`;
   $("#chip-bank").innerHTML=icon("lantern")+`可用 ${state.bank}`;
   if(bump){["#chip-lit","#chip-bank"].forEach(s=>{const el=$(s);el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump")})}
@@ -1413,7 +1420,7 @@ function loadProgress(){
   refreshHUD();
 }
 /* 同時開兩個分頁時跟著最新進度，舊分頁才不會蓋掉新紀錄 */
-window.addEventListener("storage",e=>{if(e.key===PROGRESS_KEY&&e.newValue&&e.newValue!==e.oldValue){progressReady=false;loadProgress()}});
+window.addEventListener("storage",e=>{if(progressReady&&e.key===PROGRESS_KEY&&e.newValue&&e.newValue!==e.oldValue){progressReady=false;loadProgress()}});
 
 /* ===== 街道世界（Canvas） ===== */
 const WORLD={w:2020,h:3800};
@@ -2256,7 +2263,7 @@ function charCardHTML(){
     <div class="cc-pic">${charCardArt()}</div>
     <div class="cc-info">
       <div class="cc-name"><i class="slant-sm">Lv.${lv}</i><b id="collection-player-name"></b></div>
-      <p class="cc-title">週末回客庄的學生</p>
+      <p class="cc-title">${lvTitle(lv)}</p>
       <div class="cc-hero" role="group" aria-label="選主角">${[["boy","男生"],["girl","女生"]].map(([id,t])=>`<button data-hero="${id}" aria-pressed="${hero===id}">${t}</button>`).join("")}</div>
       <div class="cc-exp"><span>經驗</span><div><i style="width:${pct}%"></i></div><small>${next?state.xp+" / "+next:"已滿級"}</small></div>
       <ul class="cc-stats"><li><b>${state.lit}</b>燈籠</li><li><b>${state.wordCards.size}</b>詞卡</li><li><b>${state.owned.size}</b>裝飾</li></ul>
@@ -2278,7 +2285,7 @@ function openPanel(id){
   toolbar.querySelectorAll(".tool-btn").forEach(button=>{
     button.classList.toggle("active",button.dataset.tool===(id==="about"||id==="privacy"?"settings":id));
   });
-  closeDialogue();closeLocMenu();
+  closeDialogue();closeLocMenu();holdBack();
   state.panelOpen=true;
   const meta=PANEL_META[id];
   $("#panel").innerHTML=`
@@ -2529,7 +2536,7 @@ function renderBook(body){
     body.scrollTop=0;
   }));
   body.querySelectorAll("[data-module]").forEach(b=>b.addEventListener("click",()=>{
-    sClick();closePanel();enterModule(b.dataset.module);
+    const from=backFrom("book");sClick();closePanel();enterModule(b.dataset.module,from);
   }));
 }
 const ABOUT_HTML=`
@@ -2681,9 +2688,24 @@ function transition(sub,title,midFn,doneFn){
 
 /* ===== 模組引擎（全部模組共用） ===== */
 const quiz={def:null,idx:0,correct:0,answered:false,holding:false,holdStart:0,scores:[],attempts:0};
-function enterModule(id){
+/* 上一頁：從許願池、課本進關卡時記住是哪個面板、捲到哪裡，離開就回到那裡；從街道進去的回街道 */
+const BACK_NAME={wish:"許願池",book:"課本"};
+const backFrom=panel=>({panel,name:BACK_NAME[panel],top:$("#panel-body").scrollTop});
+const leaveLabel=()=>quiz.back?"先回"+quiz.back.name:"先回街道";
+/* 瀏覽器和手機的上一頁鍵：打開畫面時多放一格紀錄，按上一頁就只關掉目前的畫面，不會離開網站 */
+function holdBack(){if(!history.state?.hold)history.pushState({hold:true},"")}
+window.addEventListener("popstate",()=>{
+  if(history.state?.hold)return;
+  if($("#fade").classList.contains("on")){holdBack();return}
+  const end=$("#settle.open #settle-back");
+  if(end)end.click();
+  else if(state.inModule)leaveModule();
+  else{closePanel();closeDialogue();closeLocMenu()}
+});
+function enterModule(id,back=null){
   if(state.inModule)return;
   const m=DEF(id);if(!m)return;
+  quiz.back=back;holdBack();
   transition(m.where+"・"+m.group,m.name,()=>{
     state.inModule=true;applyVolume();
     quiz.def=m;quiz.idx=0;quiz.correct=0;quiz.scores=[];
@@ -2691,6 +2713,7 @@ function enterModule(id){
     $("#module-screen").classList.add("open");
     track("lesson_start",{lesson:m.id});
     if(!m.embed&&!m.game)showQuestion();
+    if(PARTS[m.id])GAMES.ready(m); /* 上次全部完成、還沒點燈就離開：一進來先提醒 */
   });
 }
 /* 情境關卡：淡背景＋人物＋前景桌面三層，題目的圖放在桌上 */
@@ -2738,11 +2761,12 @@ function buildEmbed(m){
       <div><div class="mod-sub">${m.group}・在${m.where}</div><div class="mod-title"><h2>${m.name}</h2><span class="grade-badge slant-sm">${m.grade}</span></div></div>
       <span class="em-parts slant-sm" id="em-parts"${PARTS[m.id]?"":" hidden"}></span>
       ${COURSE.head(m)}
-      <button class="mod-leave slant-sm em-done" id="em-done" hidden>去點燈籠</button>
+      <button class="mod-leave slant-sm em-done" id="em-done" hidden>${lightLabel(m)}</button>
       <button class="mod-leave slant-sm" id="mod-leave">先離開</button>
     </div>
     <div class="em-body"><p>正在打開${m.name}，等一下喔…</p>
       <iframe id="em-frame" src="${m.embed}" title="${m.name}" allow="microphone; autoplay"></iframe></div>
+    <div class="g-over" id="g-over" hidden></div>
   </section>
   <div id="settle"></div>`;
   $("#mod-leave").addEventListener("click",leaveModule);
@@ -2752,7 +2776,7 @@ function buildEmbed(m){
 /* 內嵌的關卡在標題列寫通過幾個任務 */
 function emParts(m){
   const n=PARTS[m.id];if(!n)return;
-  const ok=isDone(m.id)?n:n-partsLeft(m).length;
+  const ok=n-partsLeft(m).length;
   $("#em-parts").textContent=ok===n?"任務全部通過":`通過 ${ok} / ${n} 個任務`;
   if(canLight(m)&&!isDone(m.id))$("#em-done").hidden=false;
 }
@@ -2760,7 +2784,7 @@ function emParts(m){
 window.addEventListener("message",e=>{
   if(e.origin===location.origin&&e.data?.type==="embed-complete"&&e.source===$("#em-frame")?.contentWindow){
     const m=quiz.def;
-    if(PARTS[m.id]){passPart(m,CHAIN_PARTS.indexOf(e.data.scenario));emParts(m)}
+    if(PARTS[m.id]){const had=canLight(m);passPart(m,CHAIN_PARTS.indexOf(e.data.scenario));emParts(m);if(!had)GAMES.ready(m,"看任務結果")}
     if(canLight(m))$("#em-done").hidden=false;
   }
 });
@@ -3068,20 +3092,22 @@ function nextQuestion(){
   if(quiz.idx>=quiz.def.qs.length-1){finishQuiz();return}
   quiz.idx++;showQuestion();
 }
-function exitToStreet(night,line){
-  const m=quiz.def;stopVoice();GAMES[m.game]?.stop();
+function exitToStreet(night,line,street){
+  const m=quiz.def,back=street?null:quiz.back;stopVoice();GAMES[m.game]?.stop();
   const b=BUILDINGS.find(v=>v.id===m.loc);
   if(night)state.night=true;
   refreshHUD();
-  player.x=b.doorX;player.y=b.doorY+86;player.target=null;player.autoDoor=false;
+  player.target=null;player.autoDoor=false;
+  if(!back){player.x=b.doorX;player.y=b.doorY+86}
 
-  transition(night?"夜晚的客庄":"來上客客庄",b.name,()=>{
+  transition(back?"來上客客庄":night?"夜晚的客庄":"來上客客庄",back?back.name:b.name,()=>{
     state.inModule=false;muteBgm(false);
     closeEmbed();const ms=$("#module-screen");if(ms)ms.classList.remove("open");
     const st=$("#settle");if(st)st.classList.remove("open");
+    if(back){openPanel(back.panel);$("#panel-body").scrollTop=back.top}
   },()=>{
     checkBadges();
-    if(line)showDialogue(NPC_LINES[m.npc].name,line,[{label:"好喔",main:true,fn:closeDialogue}],NPC_SPRITE[m.npc]);
+    if(line&&!back)showDialogue(NPC_LINES[m.npc].name,line,[{label:"好喔",main:true,fn:closeDialogue}],NPC_SPRITE[m.npc]);
   });
 }
 function leaveModule(){
@@ -3091,7 +3117,7 @@ function leaveModule(){
 function finishQuiz(){
   const m=quiz.def,total=m.game?quiz.total:m.qs.length;
   const first=!isDone(m.id);
-  const litBefore=state.lit;
+  const litBefore=state.lit,lvBefore=levelOf(state.xp);
   if(first)state.done.add(m.id);
   track("lesson_complete",{lesson:m.id});
   state.lit=Math.min(TOTAL_LIT,state.done.size);
@@ -3104,6 +3130,7 @@ function finishQuiz(){
   state.plays++;
   state.wordCards.add(m.id);
   state.bank+=reward.bank;state.xp+=reward.xp+spokenBonus;
+  const lvNow=levelOf(state.xp);
   if(first){
     const location=BUILDINGS.find(b=>b.id===m.loc);
     const unlit=LANTERNS.filter(l=>!l.lit);
@@ -3125,7 +3152,8 @@ function finishQuiz(){
     <div class="se-info">
       <h2>${litGain?"燈籠點亮了！":first?"完成了！":"再練一次，更熟了！"}</h2>
       <p class="se-line"><span>${m.name}</span>${litGain?`<span>點亮 <b>${state.lit}／${TOTAL_LIT}</b></span>`:""}<span>可用燈籠 <b>+${reward.bank}</b></span><span>經驗 <b>+${reward.xp+spokenBonus}</b>${spokenBonus?"（含口說達標）":""}</span>${first?`<span>詞卡 <b>${m.word}</b></span>`:""}</p>
-      <button class="gbtn gbtn-red slant-sm" id="settle-back">回街道看燈籠</button>
+      ${lvNow>lvBefore?`<p class="se-lv slant-sm"><i>升級！Lv.${lvNow}</i>${lvTitle(lvNow)}</p>`:""}
+      ${quiz.back?`<button class="gbtn gbtn-red slant-sm" id="settle-back">回${quiz.back.name}</button><button class="gbtn slant-sm" id="settle-street">到街道看燈籠</button>`:`<button class="gbtn gbtn-red slant-sm" id="settle-back">回街道看燈籠</button>`}
     </div>`;
   settle.classList.add("open");
   if(litGain)[659,784,988,1319].forEach((f,i)=>setTimeout(()=>beep(f,.22,"triangle",.05),850+i*90));
@@ -3133,6 +3161,7 @@ function finishQuiz(){
     sClick();
     exitToStreet(true,NPC_LINES[m.npc].done);
   });
+  $("#settle-street")?.addEventListener("click",()=>{sClick();exitToStreet(true,NPC_LINES[m.npc].done,true)});
 }
 
 const PLAYER_NAME_KEY="hakka-phaser-player-name",USED_NAMES_KEY="hakka-phaser-used-names";

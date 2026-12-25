@@ -36,7 +36,6 @@ a.mod-btn{text-decoration:none;color:var(--ink)}
 .gt-dock{grid-column:1/-1;position:relative;min-height:148px}
 .gt-tray{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:9px 10px;padding:13px 34px 16px;background:var(--ink);clip-path:polygon(18px 0,100% 4%,calc(100% - 18px) 100%,0 96%);height:100%}
 .gt-tray .tl-tile{--s:clamp(46px,min(7.6dvh,5.2vw),58px);border-width:3px;box-shadow:inset 0 -5px 0 #e3c98f,0 0 0 2px #fff}
-.gt-tray .tl-tile[data-gone]{visibility:hidden}
 .gt-text{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;background:var(--paper);border:5px solid var(--ink);box-shadow:7px 7px 0 rgba(20,20,20,.8);padding:8px 24px 10px;overflow:auto}
 .gt-text[hidden],.g-tiles:not(.reading) .gt-text{display:none}
 .gt-text.in{animation:gtText .4s cubic-bezier(.2,1.2,.4,1) .75s backwards}

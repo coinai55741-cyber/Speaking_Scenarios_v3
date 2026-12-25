@@ -1,6 +1,6 @@
 /* AI 考官口說測驗：網路世界（8 題）、巷口帶路（10 題）共用。
    步驟照 demo_v2/networld 與 village-walk：開始挑戰 → 看圖想一想 → 錄音 → 再按一次送出 → 辨識＋AI 考官評分 → 講評 → 下一題 → 結算成績。
-   服務暫停時停在題目頁、不給分數；網路世界可以翻頁略過，巷口帶路要答完才能往下走 */
+   服務暫停時停在題目頁、不給分數；題目可以翻頁略過，全部答完才能點燈 */
 const examGame=C=>{
   const Q=EXAM_DATA[C.data],A=`assets/${C.data}/`,N=Q.length;
   const AI_DOWN=HakkaSpeak.AI_DOWN,SILENT="沒有聽清楚你的回答，請再錄一次。";
@@ -93,7 +93,7 @@ const examGame=C=>{
     b.innerHTML=icon("mic")+`<span>${st==="rec"?"說完了，送出":st==="wait"?"評分中⋯⋯":C.recLabel}</span>`;
     b.classList.toggle("on",st==="rec");b.disabled=st==="wait";$("#ex-time").textContent=mmss(sec);$("#ex-pic").classList.toggle("rec",st==="rec");
     if($("#ex-hint")&&st==="rec"&&hint){hint=false;$("#ex-tip").hidden=true}
-    if($("#ex-next"))$("#ex-next").disabled=lock===at||st==="wait";
+    if($("#ex-next"))$("#ex-next").disabled=st==="wait";
   }
   async function record(){
     if(st==="rec")return send();
@@ -125,7 +125,7 @@ const examGame=C=>{
     go(at,"done");sGood();setTimeout(()=>beep(1568,.2,"triangle",.05),260);
   }
   function done(){
-    const q=Q[at],r=rec[at],last=at===N-1;
+    const q=Q[at],r=rec[at],last=at===N-1||count()===N;
     $("#ex-pic .ex-stamp").innerHTML=C.points?"辨識成功<small>本題 +10 分</small>":"回答完成！";
     $("#ex-side").innerHTML=`${head(q)}
       <div class="ex-res${r.score>=80?"":" mid"}"><div class="ex-score"><small>AI 考官</small><b>${r.score}</b><i>分</i></div>
@@ -138,17 +138,17 @@ const examGame=C=>{
     $("#ex-ok").addEventListener("click",()=>{sClick();next()});
     $("#ex-ok").focus({preventScroll:true});
   }
-  function next(){at<N-1?go(at+1,"ask"):over()}
+  function next(){count()<N&&at<N-1?go(at+1,rec[at+1]?"done":"ask"):over()}
   function over(){
     halt();sFanfare();view="over";
     const n=count(),all=n===N;
     quiz.total=N;quiz.correct=n;quiz.scores=rec.map(r=>r?r.score:0);
     GAMES.over(m,{title:all?C.win:"測驗結算成績",big:`<img class="ou-badge${all?"":" lock"}" src="${A}badge.webp" alt="${C.badge}徽章${all?"":"（還沒解鎖）"}"><span class="ex-avg"><small>平均總分</small>${mean()}<i>/ 100</i></span>`,
-      text:all?C.winText:`完成 ${n} / ${N} 題，全部答完就能拿到「${C.badge}」徽章。`,
+      text:all?C.winText:`完成 ${n} / ${N} 題，全部答完才能點亮燈籠，拿到「${C.badge}」徽章。`,
       stats:`<div class="ex-list" tabindex="0" aria-label="每一題的成績">${Q.map((q,i)=>{const r=rec[i];return `<article class="${r?r.score>=80?"":"mid":"none"}"><h4><span>第 ${i+1} 題</span>${q.t}<em>${r?r.score+" 分":"未作答"}</em></h4><p>${q.q}</p>
         ${r?`${C.points?"":`<p class="said"><i>作答</i>${esc(r.text)}</p>`}<div class="ex-dims"><div><i>切題程度</i>${esc(r.relevance)}</div><div><i>${C.dims[0]}</i>${esc(r.vocabulary)}</div><div><i>${C.dims[1]}</i>${esc(r.grammar)}</div></div><p><i>總評</i>${esc(r.critique)}</p>`:""}
         <p class="tar"><i>示範</i>${esc(r?r.target:q.target)}</p>${r?`<button class="mod-btn slant-sm ex-own" data-i="${i}">${icon("volume")}<span>聽我的錄音（${r.dur} 秒）</span></button>`:""}</article>`}).join("")}</div>`,
-      btns:[["重新挑戰",begin]]});
+      todo:all?null:[`回去答第 ${rec.findIndex(r=>!r)+1} 題`,()=>go(rec.findIndex(r=>!r),"ask")],btns:[["重新挑戰",begin]]});
     $$("#g-over .ex-own").forEach(b=>b.addEventListener("click",()=>listen(+b.dataset.i,b)));
   }
   return {build,stop(){halt();wipe();tape=null}};
@@ -176,14 +176,14 @@ ${dims}
 }`,
   userPrompt:`學生作答語音轉譯文字：「${text}」（錄音時長約 ${dur} 秒）\n請依據轉譯內容進行客語評閱並回傳 JSON。`});
 
-GAMES.networld=examGame({data:"networld",cls:"ex-net",bg:"scene-classroom-bg.webp",flip:true,recLabel:"開始回答",finish:"完成測驗",
+GAMES.networld=examGame({data:"networld",cls:"ex-net",bg:"scene-network-bg.webp",flip:true,recLabel:"開始回答",finish:"完成測驗",
   title:"口說辨識挑戰",intro:"用客語說出你的想法，完成 8 題口說挑戰！",facts:["共 8 題","使用客語回答","完成挑戰獲得徽章"],
   bar:(i,m)=>`<i></i><i></i><i></i><span>${m.name}／第 ${i+1} 題</span>`,criLabel:"考官講評",tarLabel:"客語示範金句",dims:["客語用詞道地度","語法流暢度"],
   say:["切合情境與題目要求。","客語詞彙運用適當。","語法通順完整。","作答切題，掌握客語口說表達重點。"],
   win:"恭喜完成！",badge:"網路素養小達人",winText:"你完成了「網路世界」口說辨識測驗！<br><b>善用網路・判讀資訊・尊重他人・保護個資</b>",
   prompt:examPrompt(["你是一位客家委員會「客語能力認證」口說測驗之專業資深評審委員。\n請嚴格依據國中口說情境測驗標準（四縣腔），針對學生的口語作答進行專業評分與講評。","國中第一課 網路世界"],
     "1. 切題度（35%）：是否符合情境與題目要求。\n2. 客語詞彙道地度（35%）：是否使用自然道地的客語詞彙。\n3. 語法流暢度（30%）：句型連貫性。",85)});
-GAMES.walk=examGame({data:"walk",cls:"ex-walk",bg:"scene-hillview-bg.webp",points:true,walk:true,recLabel:"開始錄音",finish:"完成挑戰",
+GAMES.walk=examGame({data:"walk",cls:"ex-walk",bg:"scene-hillview-bg.webp",points:true,walk:true,flip:true,recLabel:"開始錄音",finish:"完成挑戰",
   title:"客莊客巷學客語",intro:"走進客莊，用客語完成 10 項口說任務。",facts:["10 題口說任務","半開放＋開放口說","客語語音辨識"],
   bar:i=>`<span>客莊走讀・第 ${i+1} 站</span>`,criLabel:"走讀講評",tarLabel:"客莊示範金句",dims:["客莊詞彙道地度","語意流暢度"],
   say:["切合走讀情境與任務要求。","客語詞彙運用適當。","語意通順完整。","觀察仔細，客語表達自然通順！"],

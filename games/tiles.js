@@ -2,17 +2,17 @@
    十個詞拼完再抽三個「開口說」。步驟、題目、判定照 demo_v2/classroom-stage-2.html */
 GAMES.tiles=(()=>{
   const DIR="assets/tiles/";
-  let m,li,L,idx,cur,placed,solved,given,combo,busy,mic,run=0,right,said,list,at,miss;
+  let m,li,L,idx,cur,placed,solved,given,combo,busy,mic,run=0,right,said,list,at,miss,fresh;
   const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
   const later=(fn,ms)=>{const r=run;setTimeout(()=>{if(r===run&&state.inModule&&quiz.def===m)fn()},ms)};
   const au=o=>VF+o.u+".mp3",left=()=>L.w.map((_,i)=>i).filter(i=>!solved.has(i));
   const slots=()=>$$("#gt-slots .tl-slot"),tiles=()=>$$("#gt-tray .tl-tile");
 
   function build(def){
-    m=def;li=0;
+    m=def;li=0;fresh=true;
     $("#module-root").innerHTML=`
     <section id="module-screen" class="story g-tiles">
-      <div class="tl-rays"></div>
+      <div class="pr-bg"></div>
       ${GAMES.head(m)}
       <div class="ls-tabs" id="gt-tabs" role="group" aria-label="選課"></div>
       <div class="gt-body">
@@ -37,7 +37,7 @@ GAMES.tiles=(()=>{
         </div>
       </div>
       <div class="gt-say" id="gt-say" hidden></div>
-      <div class="tl-cut" id="tl-cut" aria-hidden="true" hidden></div>
+      <div class="pr-cut" id="tl-cut" aria-hidden="true" hidden></div>
       <div class="g-over" id="g-over" hidden></div>
     </section>
     <div id="settle"></div>`;
@@ -64,17 +64,18 @@ GAMES.tiles=(()=>{
     const pool=shuffle(L.w.flatMap(o=>[...o.w])),tilt=[-4,3,-2,5,-3,2];
     $("#gt-tray").innerHTML=pool.map((c,i)=>`<button class="tl-tile" data-c="${c}" style="--r:${tilt[i%6]}deg;--d:${(i*.025).toFixed(3)}s">${c}</button>`).join("");
     tiles().forEach(b=>b.addEventListener("click",()=>pick(b)));
-    hud();cut(L.n);later(next,1100);
+    hud();cut(L.n,next,fresh?850:0);fresh=false;
   }
   function hud(){
     $("#mod-qcount").textContent=`${solved.size} / ${L.w.length}`;
     $("#gt-heat").style.width=solved.size/L.w.length*100+"%";
   }
-  function cut(text){
+  /* 印刷滾筒過場；wait：剛進關卡時黑幕還沒打開，等一下再跑 */
+  function cut(text,then,wait=0){
     const c=$("#tl-cut");
-    c.innerHTML=`<i></i><i></i><img src="${npcPortraitUrl(NPC_SPRITE[m.npc])}" alt=""><b>${text}</b>`;
+    c.innerHTML=`<div class="pr-bg"></div><div class="pr-band"><b>${text}</b></div><div class="pr-run"><img src="assets/tiles/press-run.webp" alt=""></div>`;
     c.classList.toggle("long",text.length>3);
-    c.hidden=true;void c.offsetWidth;c.hidden=false;later(()=>{c.hidden=true},1150);
+    c.style.setProperty("--wait",wait+"ms");c.hidden=true;void c.offsetWidth;c.hidden=false;later(then,wait+1500);later(()=>{c.hidden=true},wait+1750);
   }
   function next(){
     const l=left();if(!l.length){finish();return}
@@ -108,7 +109,7 @@ GAMES.tiles=(()=>{
       later(()=>{if(cur&&!busy)$("#gt-ask").innerHTML=`<small>請拼出</small><b>「${cur.c}」</b>`,$("#gt-ask").classList.remove("bad")},1300)},620);
   }
   const ask=(t,cls="")=>{$("#gt-ask").className="gt-ask "+cls;$("#gt-ask").innerHTML=`<p>${t}</p>`};
-  /* 拼好一個詞：字磚用掉、東西飛進場景、課文原句出現 */
+  /* 拼好一個詞：字磚用掉、東西飛進場景、課文原句出現。用掉的字磚留在字盤上，看得出拿走了哪些 */
   function done(shown){
     busy=true;solved.add(idx);if(shown){given.add(idx);combo=0}
     placed.forEach(b=>{b.dataset.gone=1;b.classList.add("used");b.disabled=true});
@@ -118,10 +119,8 @@ GAMES.tiles=(()=>{
     $("#gt-ask").className="gt-ask good";
     $("#gt-ask").innerHTML=`<small>${shown?"解答":combo>2?`連對 ${combo} 題！`:"答對了！"}</small><b>${cur.w}</b>`;
     hud();fly(idx);sentence(cur);
-    playVoice(au(cur));later(proceed,3000);
+    playVoice(au(cur));
   }
-  /* 使用者正在聽課文原句時，等播完再換下一題 */
-  function proceed(){if(voice&&$("#gt-text").classList.contains("playing")){later(proceed,400);return}next()}
   function fly(i){
     const g=$(`#gt-svg [data-i="${i}"]`),im=g.firstElementChild,to=im.getBoundingClientRect(),box=$(".gt-scene").getBoundingClientRect(),o=L.w[i];
     if(matchMedia("(prefers-reduced-motion:reduce)").matches){g.classList.add("on");return}
@@ -131,12 +130,15 @@ GAMES.tiles=(()=>{
     document.body.appendChild(f);
     const s=h*k/to.height,dx=box.left+box.width/2-to.left-to.width/2,dy=box.top+box.height/2-to.top-to.height/2;
     const big=`translate(${dx}px,${dy}px) scale(${s})`,r=run;
-    f.animate([{transform:`translate(${dx}px,${dy}px) scale(0) rotate(-25deg)`,easing:"cubic-bezier(.2,1.5,.4,1)"},{transform:big,offset:.35},{transform:big,offset:.65,easing:"cubic-bezier(.6,0,.7,1)"},{transform:"none"}],{duration:1150})
+    f.animate([{transform:`translate(${dx}px,${dy}px) scale(.15)`,easing:"cubic-bezier(.2,1.5,.4,1)"},{transform:big,offset:.35},{transform:big,offset:.65,easing:"cubic-bezier(.6,0,.7,1)"},{transform:"none"}],{duration:1150})
       .onfinish=()=>{f.remove();if(r===run){g.classList.add("on","pop");beep(180,.1,"triangle",.08)}};
   }
   function sentence(o){
     const t=$("#gt-text");t.hidden=false;t.className="gt-text";void t.offsetWidth;t.classList.add("in");
-    t.innerHTML=`<div><span class="slant-sm">${o.r}</span><small>${o.c}</small><button class="mod-btn slant-sm" id="gt-spk">${icon("volume")}<span>聽這句</span></button></div><p>${o.h.split(o.w).join(`<em>${o.w}</em>`)}</p><p class="py">${o.p}</p>`;
+    t.innerHTML=`<div><span class="slant-sm">${o.r}</span><small>${o.c}</small><button class="mod-btn slant-sm" id="gt-spk">${icon("volume")}<span>聽這句</span></button></div><p>${o.h.split(o.w).join(`<em>${o.w}</em>`)}</p><p class="py">${o.p}</p><button class="mod-btn slant-sm go" id="gt-go">${left().length?"繼續":"開口說挑戰"}</button>`;
+    /* 不自動換題：想聽幾次句子都可以，按「繼續」才往下 */
+    $("#gt-go").addEventListener("click",()=>{sClick();stopVoice();t.classList.remove("playing");next()},{once:true});
+    later(()=>$("#gt-go")?.focus({preventScroll:true}),1250);
     $("#module-screen").classList.add("reading");
     $("#gt-spk").addEventListener("click",()=>{
       playVoice(VF+o.s);const v=voice;t.classList.add("playing");
@@ -167,7 +169,7 @@ GAMES.tiles=(()=>{
   function finish(){
     cur=null;busy=true;stopVoice();$("#gt-slots").innerHTML="";$("#gt-ask").innerHTML=`<small>全部好咧</small><b>10 個詞全部拼完！</b>`;
     ["hint","ans","skip","play"].forEach(k=>{$("#gt-"+k).disabled=true});
-    sFanfare();later(()=>{cut("開口說挑戰");later(startSay,1000)},900);
+    sFanfare();later(()=>{cut("開口說挑戰",startSay)},900);
   }
   function startSay(){
     const h=L.w.filter((_,i)=>given.has(i)),e=L.w.filter((_,i)=>!given.has(i));

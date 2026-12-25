@@ -1,0 +1,243 @@
+/* ===== 字磚拼拼樂：庄裡的活字印刷店。字磚是鉛字、答案排進排字槽、場景是剛印好的紙 ===== */
+#module-screen.story.g-tiles{--wood:#a8713c;--wood2:#6b4020;--slot:#4d2c13;--sheet:#fffaec;background:#ead9bb}
+.pr-bg{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(255,248,230,.16),rgba(255,248,230,.16)),url("../assets/template-preview/scene-press-bg.webp") 50% 100%/cover}
+/* 視窗比較方正時上半會空：背景放大往右上靠，讓架子和印刷機補進來；山狗太、場景、題目也跟著放大 */
+@media(min-width:761px) and (max-aspect-ratio:3/2) and (min-aspect-ratio:1/1) and (min-height:700px){
+  #module-screen.g-tiles .pr-bg{background-size:cover,auto 138%;background-position:0 0,88% 0}
+  #module-screen.g-tiles .gt-body{grid-template-columns:minmax(0,1.85fr) minmax(300px,1fr)}
+  #module-screen.g-tiles .gt-npc{height:min(360px,calc(100dvh - 590px))}
+  #module-screen.g-tiles .gt-scene{align-self:end}
+}
+/* 直立平板：改成上下排 */
+@media(min-width:761px) and (max-aspect-ratio:1/1){
+  #module-screen.g-tiles .pr-bg{background-position:0 0,80% 0}
+  #module-screen.g-tiles .gt-body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:20px}
+  #module-screen.g-tiles .gt-scene{width:min(100%,86dvh)}
+  #module-screen.g-tiles .gt-npc{height:min(230px,19dvh)}#module-screen.g-tiles .gt-slots{align-self:center}#module-screen.g-tiles .gt-tray .tl-tile{--s:62px}
+}
+/* 場景：夾在繩子上的印刷紙 */
+#module-screen.g-tiles .gt-scene{transform:none;padding:12px;border:0;border-radius:5px;background:var(--sheet);box-shadow:0 0 0 3px var(--ink),0 8px 0 3px rgba(74,40,14,.45),0 18px 22px rgba(60,34,12,.3)}
+#module-screen.g-tiles .gt-scene svg{border-radius:3px;box-shadow:0 0 0 2px rgba(74,40,14,.5)}
+.g-tiles .gt-scene::before,.g-tiles .gt-scene::after{content:"";position:absolute;top:-19px;width:15px;height:38px;border:2.5px solid var(--ink);border-radius:4px;background:linear-gradient(#e0ab6a 45%,var(--ink) 45% 51%,#c98c4a 51%)}
+.g-tiles .gt-scene::before{left:9%}.g-tiles .gt-scene::after{left:44%}
+#module-screen.g-tiles .gt-heat{right:16px;top:-17px;clip-path:none;border-radius:10px;background:var(--ink)}
+.g-tiles .gt-heat i{transform:none;border-radius:8px;background:rgba(255,255,255,.3)}.g-tiles .gt-heat b{background:#ffd36b;border-radius:8px}
+#module-screen.g-tiles .gt-ask{transform:none;margin:0;background:var(--sheet);color:var(--ink);border:3px solid var(--ink);border-radius:12px;box-shadow:0 5px 0 var(--wood2)}
+.g-tiles .gt-ask small{background:var(--red);clip-path:none;border-radius:6px}.g-tiles .gt-ask b{color:var(--ink)}
+#module-screen.g-tiles .gt-ask.good{background:#e3f3d6}#module-screen.g-tiles .gt-ask.good small{background:#3b7d3a}
+#module-screen.g-tiles .gt-ask.bad{background:#fde4d8}
+.g-tiles .gt-ask.in{animation:prUp .35s ease-out backwards}@keyframes prUp{from{transform:translateY(16px);opacity:0}}
+/* 排字槽：鐵框，兩邊有鎖緊的旋鈕 */
+.g-tiles .gt-slots{position:relative;transform:none;align-self:flex-start;gap:8px;flex:none;margin-left:20px;padding:11px;background:linear-gradient(#7d7a76,#57534f 45%,#45413e);border:3px solid var(--ink);border-radius:9px;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 6px 0 #2d2a28}
+.g-tiles .gt-slots::before,.g-tiles .gt-slots::after{content:"";position:absolute;top:50%;width:15px;height:36px;margin-top:-18px;border:3px solid var(--ink);background:repeating-linear-gradient(#a19d97 0 3px,#6d6964 3px 6px)}
+.g-tiles .gt-slots::before{right:100%;border-radius:6px 0 0 6px}.g-tiles .gt-slots::after{left:100%;border-radius:0 6px 6px 0}
+.g-tiles .gt-slots:empty{visibility:hidden}
+.g-tiles .gt-slots .tl-slot{transform:none;border:0;border-radius:6px;background:#2f2b29;box-shadow:inset 0 5px 0 rgba(0,0,0,.45)}
+.g-tiles .gt-slots .tl-slot.next{box-shadow:inset 0 5px 0 rgba(0,0,0,.45),0 0 0 4px #ffe08e}
+.g-tiles .gt-slots .tl-slot.on,.g-tiles .tl-tile{color:#2b1a0d;border:0;border-radius:6px;background:linear-gradient(#fff4d9,#f0d7a6);box-shadow:inset 0 2px 0 #fffdf3,inset 0 0 0 4px rgba(160,110,50,.16),0 0 0 2.5px var(--ink),0 5px 0 2.5px #8d6636}
+.g-tiles .gt-slots .tl-slot.on{animation:prSet .22s ease-out}@keyframes prSet{from{transform:translateY(-24px);opacity:.4}70%{transform:translateY(3px)}}
+.g-tiles .gt-slots.ok{gap:0;animation:prPress .5s ease-out}@keyframes prPress{0%{gap:16px}45%{gap:0;transform:none}65%{transform:translateY(7px) scaleY(.94)}}
+.g-tiles .gt-slots.ok .tl-slot{border:0;background:linear-gradient(#fff0b8,#ffd36b)}
+.g-tiles .gt-slots.bad .tl-slot{background:#f3b79f}
+/* 字盤：一格一個鉛字，拿走就剩空格 */
+#module-screen.g-tiles .gt-tray{clip-path:none;border:3px solid var(--ink);border-radius:10px;gap:14px;padding:15px 24px 19px;background:repeating-linear-gradient(1deg,rgba(60,30,8,.16) 0 2px,transparent 2px 15px),linear-gradient(#a56d38,#8a5729);box-shadow:inset 0 0 0 7px #b98148,inset 0 0 0 9px rgba(50,25,8,.55),0 7px 0 #56330f}
+.g-tiles .gt-tray .tl-tile{transform:none;outline:5px solid var(--slot);outline-offset:2px;box-shadow:inset 0 2px 0 #fffdf3,inset 0 0 0 4px rgba(160,110,50,.16),0 0 0 2px var(--ink);transition:translate .12s,box-shadow .12s;animation:prDrop .3s ease-out var(--d) backwards}
+@keyframes prDrop{from{transform:translateY(-34px);opacity:0}70%{transform:translateY(3px);opacity:1}}
+.g-tiles .gt-tray .tl-tile:hover:not(.used):not(:disabled),.g-tiles .gt-tray .tl-tile:focus-visible:not(.used){color:#2b1a0d;background:linear-gradient(#fffbe9,#ffe3a0);transform:none;translate:0 -4px}
+.g-tiles .gt-tray .tl-tile.used{opacity:1;transform:none;color:rgba(255,240,205,.26);background:#6a4020;box-shadow:inset 0 5px 0 rgba(30,14,3,.5),0 0 0 2px var(--slot)}
+.g-tiles .gt-tray .tl-tile.glow{background:linear-gradient(#fff7cf,#ffd36b);animation:prGlow .4s ease-in-out infinite alternate}@keyframes prGlow{to{transform:translateY(-9px)}}
+#module-screen.g-tiles .gt-text{border:3px solid var(--ink);border-radius:10px;background:var(--sheet);box-shadow:0 6px 0 var(--wood2)}
+.g-tiles .gt-text.in{animation:prInk .45s ease-out .7s backwards}@keyframes prInk{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 -10px 0)}}
+.g-tiles .gt-text span.slant-sm{background:var(--ink)}.g-tiles .gt-text em{background:#ffe08e;box-shadow:0 0 0 3px #ffe08e;color:var(--red)}
+#module-screen.g-tiles .gt-text{padding-right:190px}
+#module-screen.g-tiles .gt-text #gt-go{position:absolute;right:18px;bottom:14px;min-width:150px;min-height:54px;justify-content:center;font-size:20px}
+/* 開口說、成績 */
+.g-tiles .gt-say,.g-tiles .g-over{background:rgba(38,22,8,.66)}
+#module-screen.g-tiles .gs-box,.g-tiles .go-box{border:3px solid var(--ink);border-radius:14px;box-shadow:0 9px 0 rgba(38,22,8,.8);background:var(--sheet);animation:prUp .35s ease-out}
+#module-screen.g-tiles .gs-box{overflow:hidden}
+.g-tiles .gs-box h3,.g-tiles .go-box h3{background:var(--ink);color:var(--yellow)}.g-tiles .go-box h3{border-radius:10px 10px 0 0}.g-tiles .go-box strong,.g-tiles .gs-ans{color:var(--red)}
+.g-tiles .gs-pic{transform:none;border:8px solid var(--sheet);border-radius:5px;box-shadow:0 0 0 3px var(--ink);background:#ffe9b0}
+/* 過場：山狗太推著印刷滾筒從左跑到右，滾過的地方鋪紙、印出課名，紙再往右滑走 */
+.pr-cut{--w:min(54dvh,78vw,500px);--h:min(33dvh,47vw,300px);--t:var(--wait,0s);position:absolute;inset:0;z-index:14;overflow:hidden;pointer-events:none}.pr-cut[hidden]{display:none}
+.pr-cut .pr-bg{animation:prOpen .4s ease-in calc(var(--t) + 1.3s) both}
+@keyframes prOpen{from{clip-path:inset(0)}to{clip-path:inset(0 0 0 100%)}}
+.pr-band{position:absolute;left:0;right:0;top:50%;height:var(--h);translate:0 -50%;animation:prAway .4s ease-in calc(var(--t) + 1.3s) both}
+@keyframes prAway{to{transform:translateX(104vw)}}
+.pr-band b{display:flex;align-items:center;justify-content:center;height:100%;background:repeating-linear-gradient(.6deg,rgba(150,110,60,.07) 0 2px,transparent 2px 9px),var(--sheet);border-block:4px solid var(--ink);box-shadow:inset 0 9px 0 -4px rgba(150,110,60,.3),inset 0 -9px 0 -4px rgba(150,110,60,.3);color:#1d130b;font-size:clamp(64px,13vw,170px);font-weight:900;letter-spacing:.08em;text-indent:.08em;white-space:nowrap;animation:prPaper .85s linear var(--t) both}
+.pr-cut.long .pr-band b{font-size:clamp(46px,10vw,132px)}
+/* 紙的右緣一直跟著滾筒：兩個動畫同樣線性、同樣長度 */
+@keyframes prPaper{from{clip-path:inset(-4px calc(100% + var(--w)*.14) -20px 0)}to{clip-path:inset(-4px calc(var(--w)*-.86) -20px 0)}}
+.pr-run{position:absolute;left:0;bottom:calc(50% - var(--h)*.5 - 14px);width:var(--w);animation:prRun .85s linear var(--t) both}
+.pr-run img{display:block;width:100%;animation:prHop .17s ease-in-out infinite alternate}
+@keyframes prRun{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}@keyframes prHop{to{transform:translateY(-9px) rotate(-1.5deg)}}
+.pr-run::before{content:"";position:absolute;right:92%;top:30%;width:70%;height:48%;background:linear-gradient(90deg,transparent,rgba(107,64,32,.5)) 0 0/100% 6px no-repeat,linear-gradient(90deg,transparent,rgba(107,64,32,.38)) 0 50%/72% 5px no-repeat,linear-gradient(90deg,transparent,rgba(107,64,32,.45)) 0 100%/88% 6px no-repeat}
+@media(max-width:760px){#module-screen.g-tiles .gt-text{padding-right:12px;padding-bottom:12px}#module-screen.g-tiles .gt-text #gt-go{position:static;flex:none;align-self:flex-end;margin-top:auto}#module-screen.g-tiles .gt-scene{padding:7px;margin:10px 5px 10px 0}#module-screen.g-tiles .gt-slots{align-self:center;margin-left:0;padding:8px}#module-screen.g-tiles .gt-tray{gap:12px 11px;padding:15px 12px 17px}.g-tiles .gt-tray .tl-tile{outline-width:3px}.g-tiles .gt-scene::before,.g-tiles .gt-scene::after{top:-11px;width:11px;height:24px}}
+@media(max-height:560px){#module-screen.g-tiles .gt-text{padding-right:150px}#module-screen.g-tiles .gt-text #gt-go{right:12px;bottom:8px;min-width:126px;min-height:42px;font-size:17px}#module-screen.g-tiles .gt-scene{padding:6px;margin-top:12px}#module-screen.g-tiles .gt-slots{padding:6px}#module-screen.g-tiles .gt-tray{gap:10px;padding:11px 16px 12px;box-shadow:inset 0 0 0 4px #b98148,inset 0 0 0 5px rgba(50,25,8,.55),0 4px 0 #56330f}.g-tiles .gt-tray .tl-tile{outline-width:3px;outline-offset:1px}.g-tiles .gt-scene::before,.g-tiles .gt-scene::after{top:-14px;width:11px;height:26px}}
+
+/* ===== 我要吃早餐：黃底斜切操作板，麥克風放中間，用不到的按鈕先收起來 ===== */
+#module-screen.story.g-bf{--ctl:290px}
+#module-screen.g-bf .bf-card{width:min(760px,calc(100% - 28px));padding:18px 42px 12px}
+.bf-top{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#module-screen.g-bf .bf-ask{display:block;font-size:22px;font-weight:900}
+#module-screen.g-bf .bf-stars{position:static;translate:none;flex:none;height:auto;padding:0;background:none;clip-path:none;gap:3px}
+#module-screen.g-bf .bf-stars svg{width:29px;height:29px;color:rgba(20,20,20,.28)}#module-screen.g-bf .bf-stars svg.on{color:var(--red)}
+#module-screen.g-bf .ls-say{min-height:26px;font-size:16.5px;text-align:center}
+.bf-pad{display:grid;grid-template-columns:1fr minmax(210px,1.5fr) 1fr;grid-template-areas:"peek mic words" "mine mic retry";gap:10px 16px}
+#bf-peek{grid-area:peek}#bf-words{grid-area:words}#bf-mic{grid-area:mic}#bf-mine{grid-area:mine}#bf-retry{grid-area:retry}
+#module-screen.g-bf .bf-card .mod-btn{justify-content:center;min-height:48px;padding:4px 8px;font-size:17px}
+#module-screen.g-bf .bf-card #bf-mic{min-height:88px;font-size:27px;gap:12px}#bf-mic .icon{width:34px;height:34px}
+.bf-pad:has(#bf-mine:disabled) :is(#bf-mine,#bf-retry){display:none}
+.bf-pad:has(#bf-mine:disabled) :is(#bf-peek,#bf-words){grid-row:1/3;align-self:center}
+.bf-foot{display:flex;justify-content:center;align-items:center;min-height:50px;margin-top:8px}
+#module-screen.g-bf .bf-card #bf-next{min-width:min(330px,80%);min-height:50px;font-size:21px;background:var(--red);color:#fff;animation:bfNext .3s ease-out}@keyframes bfNext{from{transform:scale(.8);opacity:0}}
+#module-screen.g-bf #bf-next:disabled,.bf-foot:has(#bf-next:not(:disabled)) .bf-skip,.bf-skip:disabled{display:none}
+.bf-skip{min-height:44px;padding:4px 18px;font-size:16px;font-weight:900;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+#module-screen.g-bf.solved #bf-mic{background:#fff!important;color:var(--ink)!important}
+@media(max-width:760px){
+  #module-screen.g-tiles .gt-scene{border-width:7px;box-shadow:0 0 0 2px var(--ink),0 5px 0 2px var(--wood2)}
+  #module-screen.g-tiles .gt-heat{top:-15px;right:8px}
+  #module-screen.g-tiles .gt-slots{align-self:center;padding:7px;margin:12px 0 13px;gap:8px;min-height:0}
+  #module-screen.g-tiles .gt-ask{min-height:56px;padding:4px 14px}#module-screen.g-tiles .gt-tray{padding:14px 10px 18px;gap:13px 9px}
+  #module-screen.story.g-bf{--ctl:262px}
+  #module-screen.g-bf .bf-card{padding:14px 22px 6px 24px}#module-screen.g-bf .bf-ask{font-size:17.5px}
+  #module-screen.g-bf .bf-stars svg{width:21px;height:21px}#module-screen.g-bf .bf-stars{gap:1px}.bf-top{gap:6px}
+  .bf-pad{grid-template-columns:.85fr 1.5fr .85fr;gap:8px 9px}#module-screen.g-bf .bf-card .mod-btn{font-size:15px;padding:4px}#bf-mine .icon{display:none}#module-screen.g-bf .bf-card #bf-mic{font-size:20px;gap:7px}#bf-mic .icon{width:27px;height:27px}
+}
+@media(max-height:560px){
+  #module-screen.g-tiles .gt-scene{border-width:7px;box-shadow:0 0 0 2px var(--ink),0 5px 0 2px var(--wood2)}
+  #module-screen.g-tiles .gt-slots{padding:6px;margin:9px 0 10px;min-height:0;align-self:center}
+  #module-screen.g-tiles .gt-heat{top:auto;bottom:7px;right:8px}
+  #module-screen.g-tiles .gt-ask{min-height:42px}#module-screen.g-tiles .gt-tray{padding:9px 16px 13px;gap:10px 8px;border-radius:14px}
+  #module-screen.story.g-bf{--ctl:172px}
+  #module-screen.g-bf .bf-card{width:min(720px,calc(100% - 24px));padding:7px 34px 3px!important;margin-bottom:6px}
+  #module-screen.g-bf .bf-ask{font-size:16.5px}#module-screen.g-bf .bf-stars svg{width:21px;height:21px}#module-screen.g-bf .ls-say{min-height:18px;font-size:13.5px;line-height:1.3}
+  .bf-pad{gap:6px 12px}#module-screen.g-bf .bf-card .mod-btn{min-height:34px;font-size:14.5px}#module-screen.g-bf .bf-card #bf-mic{min-height:56px;font-size:20px}#bf-mic .icon{width:26px;height:26px}
+  .bf-foot{min-height:34px;margin-top:3px}.bf-skip{min-height:32px;font-size:14px}#module-screen.g-bf .bf-card #bf-next{min-height:34px;font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){.pr-cut *,.hd-pic *,.g-bf .bf-card *{animation-duration:.01s!important;animation-delay:0s!important}}
+@media(max-height:560px){.story:not(.g-exam) .go-btns{flex-wrap:nowrap}.story:not(.g-exam) .go-btns .main{flex:1.4 1 0;min-height:52px;font-size:18px}.story:not(.g-exam) .go-btns .mod-btn:not(.main){flex:1 1 0;min-height:52px;font-size:16px;padding:4px 8px}}
+.bf-end.lock img{filter:grayscale(1);opacity:.55}
+#module-screen.ex-net .ou-bg{object-position:50% 100%}
+
+/* 從許願池、課本進關卡時，點燈後多一顆「到街道看燈籠」 */
+.se-info #settle-street{color:var(--ink);margin-left:6px}
+@media(max-width:600px),(max-height:560px){.se-info #settle-street{margin:8px 0 0}}
+
+/* 成績頁的「先回許願池／課本／街道」：平常黃底，移上去黑底白字 */
+.go-btns .mod-btn.back{background:var(--yellow);color:var(--ink)}
+.go-btns .mod-btn.back:is(:hover,:focus-visible){background:var(--ink);color:#fff}
+
+/* ===== 休假日：一頁三格漫畫。插圖是白底，所以整頁用白紙，不放風景背景 ===== */
+#module-screen.story.g-holi{overflow:hidden;background:radial-gradient(rgba(214,160,20,.2) 2.2px,transparent 2.8px) 0 0/18px 18px,#ffe48f}
+.hd-intro,.hd-play{position:absolute;inset:88px 28px calc(20px + var(--safe-b));max-width:1180px;margin:0 auto;padding:18px 22px;background:#fefefe;border:4px solid var(--ink);border-radius:10px;box-shadow:0 7px 0 rgba(20,20,20,.85);display:grid;gap:12px 14px}
+.hd-intro[hidden],.hd-play[hidden],.g-holi .hd-btns [hidden]{display:none}
+.hd-intro{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px;align-items:center;bottom:auto;top:50%;translate:0 calc(-50% + 34px)}
+.hd-intro>img{display:block;width:100%;max-height:calc(100dvh - 190px);object-fit:contain;border:4px solid var(--ink);background:#fefefe}
+.hd-intro h3{margin:0 0 12px;font-size:clamp(25px,2.6vw,34px);font-weight:900;line-height:1.3}.hd-intro h3::after{content:"";display:block;width:74px;height:7px;margin-top:8px;background:var(--yellow)}
+.hd-intro p{margin:0 0 14px;font-size:18px;font-weight:700;line-height:1.7}.hd-intro .go{width:100%;justify-content:center;min-height:64px;font-size:25px}
+.hd-play{grid-template:"ask ask" auto "main steps" minmax(0,1fr) "note note" auto "btns btns" auto/minmax(0,1fr) minmax(200px,25%)}
+.hd-ask{grid-area:ask;padding-left:16px;border-left:8px solid var(--red)}
+.hd-ask small{font-size:14px;font-weight:700;color:var(--mut)}.hd-ask b{display:block;font-size:clamp(24px,2.5vw,33px);font-weight:900;line-height:1.25}
+.hd-ask p,.hd-ask strong{display:block;margin:2px 0 0;font-size:18px;font-weight:700;line-height:1.45}.hd-ask strong{font-size:21px;font-weight:900}
+.hd-ask strong{width:fit-content;background:linear-gradient(transparent 58%,#ffe48f 58%)}
+.hd-pic{grid-area:main;position:relative;min-height:0;display:flex;flex-direction:column;border:4px solid var(--ink);background:#fefefe;overflow:hidden}
+.hd-said{position:relative;flex:none;z-index:1;align-self:center;width:min(94%,720px);margin-top:12px;min-height:74px;max-height:46%;overflow:auto;padding:5px 26px 8px;border:4px solid var(--ink);border-radius:34px;background:#fff;text-align:center}
+.hd-said small{display:block;font-size:13px;font-weight:700;color:var(--mut)}.hd-said b{display:block;font-size:26px;font-weight:900;line-height:1.35}.hd-said.long b{font-size:20px}
+.hd-said.empty b{color:#a9a294;letter-spacing:.3em}
+/* 看圖說故事那格是旁白，用方框 */
+.hd-pic.tell .hd-said{border-radius:4px;background:#fff6cf}.hd-pic.tell .hd-tail{display:none}
+.hd-mid{flex:1;min-height:0;container-type:size;display:flex;align-items:flex-start;justify-content:center}
+.hd-art{position:relative;flex:none;width:min(100cqw,150cqh);aspect-ratio:3/2}.hd-art img{display:block;width:100%;height:100%}
+/* 先是鉛筆稿；送出後畫筆從左刷到右，顏色跟著筆塗上去 */
+#hd-img{filter:grayscale(1) opacity(.55)}.hd-art .hd-ink{position:absolute;inset:0;clip-path:inset(0 100% 0 0)}.sent .hd-ink{clip-path:none}
+.hd-pic.in .hd-art{animation:hdIn .3s ease-out}@keyframes hdIn{from{opacity:0;transform:translateY(12px)}}
+/* 筆桿長到伸出螢幕外：從畫面外伸進來、斜著來回刷，塗完抽回去；邊緣是柔的，像水彩暈開 */
+#hd-pic{overflow:visible;z-index:5}
+.hd-art .hd-brush{position:absolute;z-index:3;width:auto;height:348%;max-width:none;max-height:none;opacity:0;pointer-events:none;translate:-50% -100%;transform-origin:50% 100%}
+.paint .hd-ink{-webkit-mask:linear-gradient(96deg,#000 46%,transparent 54%) 0 0/220% 100% no-repeat;mask:linear-gradient(96deg,#000 46%,transparent 54%) 0 0/220% 100% no-repeat;animation:hdInk 1.7s .3s linear backwards}
+@keyframes hdInk{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
+.paint .hd-brush{animation:hdRun 2.3s linear,hdStroke .34s ease-in-out 7 alternate}
+@keyframes hdRun{0%{opacity:1;left:0;translate:210% -165%;animation-timing-function:ease-out}13%{left:0;translate:-50% -100%}87%{left:100%;translate:-50% -100%;animation-timing-function:ease-in}100%{opacity:1;left:100%;translate:210% -165%}}
+@keyframes hdStroke{from{top:58%;transform:rotate(22deg)}to{top:94%;transform:rotate(27deg)}}
+/* 第一格原圖印了「⋯」小泡泡，用紙色蓋掉 */
+.hd-pic[data-i="0"] .hd-art::before{content:"";position:absolute;z-index:1;left:73.8%;top:3%;width:15.5%;height:20.5%;border-radius:0 0 0 40%;background:#fefefe}
+.hd-tail{position:absolute;z-index:2;left:var(--x);top:-5px;width:34px;height:calc(var(--h) - 1%);overflow:visible}.hd-tail path{fill:#fff;stroke:var(--ink);stroke-width:4px;stroke-linejoin:round}
+.hd-stamp{display:none;position:absolute;right:3%;bottom:5%;background:var(--red);color:#fff;font-size:22px;font-weight:900;padding:2px 20px;transform:rotate(-6deg);border:3px solid var(--ink)}.sent .hd-stamp{display:block}.paint .hd-stamp{animation:rdStamp .35s cubic-bezier(.3,1.6,.5,1) 2.1s backwards}
+.hd-steps{grid-area:steps;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr);gap:14px}
+.hd-steps button{position:relative;min-width:0;min-height:0;padding:0;border:4px solid var(--ink);background:#fefefe;overflow:hidden;color:var(--ink);cursor:pointer}
+.hd-steps img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:grayscale(1) opacity(.38)}.hd-steps .ok img{filter:none}
+.hd-steps span{position:absolute;left:0;top:0;display:flex;align-items:center;gap:7px;padding:2px 12px 3px 4px;background:#fff;border:solid var(--ink);border-width:0 3px 3px 0;font-size:16px;font-weight:900}
+.hd-steps i{font-style:normal;width:25px;line-height:25px;border-radius:50%;background:var(--ink);color:#fff;font-size:14px;text-align:center}.hd-steps .ok i{background:#1f7a38}
+.hd-steps button:not(:disabled):is(:hover,:focus-visible){background:#fff3b0}.hd-steps button:not(:disabled):is(:hover,:focus-visible) span{background:var(--yellow)}.hd-steps button:disabled{cursor:default}
+.hd-note,.hd-cloud{grid-area:note;margin:0;font-size:17px;font-weight:700;line-height:1.45;text-align:center}.hd-note.bad{color:#b0000f}.hd-note.good{color:#1f7a38}
+.hd-cloud:empty,.hd-play:has(.hd-cloud:not(:empty)) .hd-note{display:none}.g-holi .hd-cloud .mini-hint{position:static;margin:0 auto;width:fit-content;max-width:100%;animation:none;transform:none;font-size:17px;padding:2px 16px}
+.hd-btns{grid-area:btns;display:flex;align-items:center;justify-content:center;gap:12px}.hd-btns .mod-btn{justify-content:center;min-height:52px;font-size:17px;padding:4px 20px;white-space:nowrap}
+.hd-btns .st-play{position:static;margin:0;height:62px;border-width:4px;flex:none}.hd-btns .g-mic,#hd-send,#hd-next{min-width:290px;min-height:64px;font-size:24px}
+.hd-btns .g-mic.again{min-width:0;min-height:52px;font-size:17px;background:var(--paper);color:var(--ink)}.hd-btns .g-mic.again .icon{width:20px;height:20px}
+/* 完成：自己的三格漫畫 */
+.g-holi .go-box{width:min(860px,100%)}.g-holi .go-box .sy-medal{height:92px}
+.hd-strip{list-style:none;margin:6px 0 14px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.hd-strip li{border:3px solid var(--ink);background:#fefefe}
+.g-holi .hd-strip img{position:static;translate:none;clip-path:none;z-index:auto;display:block;width:100%;height:auto;max-height:none;margin:0;transform:none;aspect-ratio:3/2}.hd-strip p{margin:0;padding:4px 8px 5px;border-top:3px solid var(--ink);background:#fff6cf;font-size:15px;font-weight:700;line-height:1.35;min-height:49px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:760px){
+  .hd-intro,.hd-play{inset:88px 10px calc(12px + var(--safe-b));padding:12px;gap:9px;border-width:3px}
+  .hd-intro{grid-template-columns:1fr;top:50%;bottom:auto}.hd-intro p{font-size:16.5px;margin-bottom:10px}
+  .hd-play{grid-template:"ask" auto "main" minmax(0,calc(66vw + 56px)) "steps" minmax(76px,1fr) "note" auto "btns" auto/minmax(0,1fr)}
+  .hd-steps{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:9px}.hd-steps button,.hd-pic{border-width:3px}.hd-steps span{font-size:14px;padding:1px 9px 2px 3px}.hd-steps i{width:21px;line-height:21px;font-size:12px}
+  .hd-ask{padding-left:11px;border-left-width:6px}.hd-ask small{font-size:12.5px}.hd-ask b{font-size:22px}.hd-ask p{font-size:15.5px}.hd-ask strong{font-size:17px}
+  .hd-said{margin-top:9px;min-height:62px;padding:3px 18px 6px;border-width:3px;border-radius:26px}.hd-said b{font-size:21px}.hd-said.long b{font-size:17px}.hd-tail{width:24px}.hd-tail path{stroke-width:3px}.hd-stamp{font-size:17px;padding:1px 14px}
+  .hd-note,.g-holi .hd-cloud .mini-hint{font-size:15px}
+  .hd-btns{flex-wrap:wrap;gap:8px}.hd-btns .st-play{height:54px}.hd-btns .g-mic:not(.again),#hd-send,#hd-next{flex:1 1 60%;min-width:0;min-height:56px;font-size:21px}.hd-btns .mod-btn:not(.go,.g-mic:not(.again)){flex:1 1 auto;min-width:max-content;min-height:44px;font-size:15px;padding:3px 6px}
+  #hd-send,#hd-next{order:-1;flex-basis:100%}
+  .hd-strip{gap:6px}.hd-strip p{font-size:12.5px;min-height:43px;padding:3px 5px}
+}
+@media(max-height:560px) and (min-width:561px){
+  .hd-intro,.hd-play{inset:54px 12px 8px;padding:9px 12px;gap:6px 14px;border-width:3px;max-width:none;box-shadow:0 4px 0 rgba(20,20,20,.85)}
+  .hd-intro{translate:none;grid-template-columns:1fr 1fr}.hd-intro>img{max-height:calc(100dvh - 92px);border-width:3px}.hd-intro h3{font-size:21px;margin-bottom:6px}.hd-intro h3::after{height:5px;margin-top:4px}.hd-intro p{font-size:14.5px;line-height:1.5;margin-bottom:7px}.hd-intro .go{min-height:46px;font-size:20px}
+  .hd-play{grid-template:"main ask" auto "main steps" minmax(0,1fr) "main note" auto "main btns" auto/minmax(0,1fr) minmax(0,1.02fr)}
+  .hd-steps{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}.hd-steps button,.hd-pic{border-width:3px}.hd-steps span{font-size:12.5px;padding:0 7px 1px 2px;gap:4px}.hd-steps i{width:18px;line-height:18px;font-size:11px}
+  .hd-ask{padding-left:9px;border-left-width:5px}.hd-ask small{display:none}.hd-ask b{font-size:19px}.hd-ask p{font-size:13.5px;margin:0}.hd-ask strong{font-size:15px;margin:0}
+  .hd-said{margin-top:6px;min-height:46px;padding:0 16px 3px;border-width:3px;border-radius:22px}.hd-said small{font-size:11px}.hd-said b{font-size:18px;line-height:1.25}.hd-said.long b{font-size:14.5px}.hd-tail{width:18px}.hd-tail path{stroke-width:3px}.hd-stamp{font-size:15px;padding:0 12px}
+  .hd-note,.g-holi .hd-cloud .mini-hint{font-size:13px;padding-block:0}
+  .hd-btns{flex-wrap:wrap;gap:6px}.hd-btns .st-play{height:46px}.hd-btns .g-mic:not(.again),#hd-send,#hd-next{flex:1 1 60%;min-width:0;min-height:44px;font-size:18px}#hd-send,#hd-next{order:-1}.hd-btns .mod-btn:not(.go,.g-mic:not(.again)){flex:1 1 auto;min-width:max-content;min-height:36px;font-size:13.5px;padding:1px 6px}
+  .g-holi .go-box .sy-medal{display:none}.hd-strip{width:min(560px,100%);margin:4px auto 8px}.hd-strip p{font-size:12px;min-height:0;-webkit-line-clamp:1}
+}
+
+/* ---- 小關全部完成：暗下來的畫面、一盞等著點亮的燈籠 ---- */
+.g-over:has(.go-all){background:rgba(18,24,48,.86)}
+#module-screen .go-all{display:block;width:min(620px,100%);height:auto;margin-top:0;padding:26px 34px}
+#module-screen .go-all h3{margin:-26px -34px 0}
+#module-screen .go-all strong{display:block;font-size:34px;color:var(--ink);margin:0}
+.ga-lamp{position:relative;height:210px;margin:14px 0 8px}
+#module-screen .ga-lamp img{display:block;position:absolute;inset:0;margin:auto;height:100%;width:auto;translate:none;clip-path:none;z-index:1}
+#module-screen .ga-lamp .on{animation:gaOn 2s ease-in-out infinite alternate}@keyframes gaOn{from{opacity:0}to{opacity:.85}}
+.ga-now .sy-medal{display:none!important}.go-all .go-parts p{display:none}.go-all .go-parts li:has(i:last-child){padding-right:5px}
+@media(max-width:760px){#module-screen .go-all{padding:20px 18px}#module-screen .go-all h3{margin:-20px -18px 0}.ga-lamp{height:170px}#module-screen .go-all strong{font-size:27px}}
+@media(max-height:560px){#module-screen .go-all{width:min(700px,100%);padding:12px 20px 12px 170px}#module-screen .go-all h3{margin:-12px -20px 6px -170px}.ga-lamp{position:absolute;left:14px;top:60px;width:145px;height:calc(100% - 76px);margin:0}#module-screen .ga-lamp img{max-height:190px}#module-screen .go-all strong{font-size:25px}.go-all .go-btns{margin-top:8px;gap:8px}.go-all .go-btns .main{min-height:46px;font-size:18px}}
+@media(prefers-reduced-motion:reduce){#module-screen .ga-lamp .on{animation:none;opacity:.6}}
+
+/* ---- 我要吃早餐：食物一定放在桌面上 ----
+   桌子後緣到對話框之間固定留出放食物的桌面；不夠高就把場景往上移，露出的底色和桌子同色。
+   食物大小跟著人物縮放，矮視窗不會比人還大 */
+#module-screen.story.g-bf{--drop:min(calc(var(--sh) + var(--lift) - 100dvh),calc(var(--sh)*.255 + var(--lift) - var(--ctl)));--fd:min(calc(var(--sh)*.19),calc(var(--h)*.66));background:#bc5518}
+#module-screen.g-bf .st-food{height:var(--fd);bottom:calc(34% - var(--fd)*.36)}
+@media(min-aspect-ratio:23/20) and (min-height:561px){#module-screen.story.g-bf{--top:104px}}
+@media(max-width:760px) and (min-height:561px){#module-screen.story.g-bf{--top:174px}}
+@media(max-width:760px) and (min-height:561px) and (max-height:720px){#module-screen.story.g-bf{--lift:150px}}
+@media(max-height:560px){#module-screen.story.g-bf{--top:50px;--ctl:166px}}
+@media(min-width:761px) and (min-height:561px) and (max-height:720px){
+  #module-screen.story.g-bf{--ctl:222px;--top:92px}
+  #module-screen.g-bf .bf-card{padding:9px 40px 6px;margin-bottom:10px}#module-screen.g-bf .ls-say{min-height:20px;font-size:15px}
+  #module-screen.g-bf .bf-card .mod-btn{min-height:42px}#module-screen.g-bf .bf-card #bf-mic{min-height:68px;font-size:24px}.bf-foot{min-height:42px;margin-top:4px}.bf-skip{min-height:38px}#module-screen.g-bf .bf-card #bf-next{min-height:42px}
+}
+@media(max-width:760px) and (max-height:560px){#module-screen.g-bf .mod-head{left:8px;top:6px;padding:2px 24px 4px 14px}#module-screen.g-bf .mod-leave{top:8px}#module-screen.g-bf .st-bubble{font-size:16px;padding:3px 12px 5px}}
+
+/* ---- 你家在哪：偏高的畫面用直式圖，人物的頭對在標題下面，路面一路鋪到底 ---- */
+@media(max-aspect-ratio:17/10){#module-screen.story.g-where[data-st=talk]{background:#ecd9b8}[data-st=talk] .wh-bg{width:100%;height:auto;max-height:none;top:min(0px,max(calc(115px - 52vw),calc(100dvh - 150vw)))}}
+/* 任務遊戲：「怎麼來」放在校車上方，不蓋校車、瑞容和餅乾；背景貼齊底部，上緣淡出接牆面底色 */
+@media(min-width:861px) and (min-height:561px){
+  #module-screen.g-where:not([data-st=talk]) .wh-brief{bottom:auto;top:max(116px,calc(100dvh - 60vw - 10px))}
+  #module-screen.g-where:not([data-st=talk]) .wh-bg{height:auto;max-height:none;top:min(0px,max(calc(100dvh - 56.28vw),calc(290px - 20.9vw)))}
+}
+@media(min-width:861px) and (min-height:561px) and (max-aspect-ratio:33/20){
+  #module-screen.g-where:not([data-st=talk]) .wh-bg{width:107.5vw;max-width:none;right:auto;top:auto;bottom:0;-webkit-mask:linear-gradient(transparent,#000 14%);mask:linear-gradient(transparent,#000 14%)}
+}

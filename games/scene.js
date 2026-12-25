@@ -32,7 +32,7 @@ GAMES.scene=(()=>{
           <div class="sn-title" id="sn-title"></div>
           <div class="sn-say" id="sn-say" aria-live="polite"></div></div>
         <div class="sn-bar"><p id="sn-hint"></p><div class="sn-acts">
-          <button class="mod-btn slant-sm" id="sn-again" hidden>再玩一次</button><button class="mod-btn slant-sm go" id="sn-light" hidden>去點燈籠</button></div></div>
+          <button class="mod-btn slant-sm" id="sn-again" hidden>再玩一次</button><button class="mod-btn slant-sm go" id="sn-light" hidden>${lightLabel(m)}</button></div></div>
       </div>
       <div class="sn-echo" id="sn-echo" role="dialog" aria-label="跟著唸一次" hidden><div class="sn-card">
         <h3>跟著唸一次</h3><b class="sn-w" id="sn-w"></b><span class="sn-c" id="sn-c"></span>

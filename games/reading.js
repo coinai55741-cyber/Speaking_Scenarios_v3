@@ -73,7 +73,7 @@ GAMES.reading=(()=>{
   function lock(on){$("#rg-next").disabled=$("#rg-skip").disabled=on}
   function result(r){
     $("#module-screen").classList.remove("onair");
-    if(r.down){res("bad",HakkaSpeak.DOWN);lock(true);return} /* 照 v2：服務暫停時鎖住這句 */
+    if(r.down){res("bad",HakkaSpeak.DOWN);lock(true);$("#rg-skip").disabled=false;return} /* 服務暫停時這句不算，可以先跳過 */
     lock(false);
     if(r.silent){sBad();res("bad","沒聽到聲音，請再唸一次");return}
     let k=0;const hit=r.hit,word=new Set();

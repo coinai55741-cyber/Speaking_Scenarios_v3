@@ -107,3 +107,12 @@
   .story .mod-course b,.story .mod-course small{display:none}.story .mod-course em{display:block;font-size:12.5px;line-height:1.2;white-space:nowrap}.story .mod-course .icon{width:20px;height:20px}
 }
 @media(min-width:761px) and (max-width:1200px) and (min-height:561px){#module-screen.g-reading .ls-tabs button{font-size:0}#module-screen.g-reading .ls-tabs b{font-size:15px;margin:0}}
+/* 等級稱號 */
+.lv-h{margin:4px 0 10px;font-size:20px;font-weight:900}.lv-h small{margin-left:12px;font-size:14.5px;font-weight:700;color:var(--mut)}
+.lv-list{list-style:none;margin:0 0 24px;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.lv-list li{background:#fff;border:3px dashed var(--ink);padding:0 6px 9px;text-align:center;color:var(--mut)}
+.lv-list i{display:block;margin:0 -6px 8px;font-style:normal;font-weight:900;font-size:14px;background:#e8dfc6;padding:2px}
+.lv-list b{display:block;font-size:16.5px;font-weight:900;line-height:1.35}.lv-list small{font-size:13px;font-weight:700}
+.lv-list .ok,.lv-list .now{border-style:solid;color:var(--ink)}.lv-list .ok i{background:var(--ink);color:var(--yellow)}
+.lv-list .now{background:var(--yellow);box-shadow:4px 4px 0 var(--ink)}.lv-list .now i{background:var(--red);color:#fff}
+@media(max-width:860px){.lv-list{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}}

@@ -38,7 +38,7 @@ GAMES.wherehome=(()=>{
 
   function build(def){
     m=def;sg=0;li=0;zh=open=true;
-    ["intro-school-friends","teaching-house-arrival-v3","mission1-phone-transport-ui-safe-clean"].forEach(f=>{new Image().src=A+f+".webp"});
+    [...TALL.map(f=>f+(HIGH.matches?"-tall":"")),"mission1-phone-transport-ui-safe-clean"].forEach(f=>{new Image().src=A+f+".webp"});
     $("#module-root").innerHTML=`
     <section id="module-screen" class="story g-where">
       <img class="wh-bg" id="wh-bg" alt="">
@@ -54,11 +54,14 @@ GAMES.wherehome=(()=>{
   }
   function stage(i){
     run++;halt();sg=i;li=0;$("#g-over").hidden=true;
-    $$("#wh-tabs button").forEach((b,k)=>b.classList.toggle("on",k===i));
+    $$("#wh-tabs button").forEach((b,k)=>b.classList.toggle("on",k===i));markParts(m,-1);
     if(i===2){done=[];miss={};idle()}else scene();
   }
   function halt(){hang();stopVoice();tape?.abort();if(url)URL.revokeObjectURL(url);url=got=err="";hint=false}
-  const bg=f=>{const b=$("#wh-bg"),s=A+f+".webp";if(!b.src.endsWith(f+".webp")){b.src=s;b.classList.remove("in");void b.offsetWidth;b.classList.add("in")}};
+  /* 介紹和教學的圖有兩種：寬螢幕用原圖，偏高的畫面用鏡頭拉遠的直式圖（-tall），轉向時跟著換 */
+  const HIGH=matchMedia("(max-aspect-ratio:17/10)"),TALL=["intro-school-friends","teaching-house-arrival-v3"];let bgNow="";
+  const bg=f=>{bgNow=f;const b=$("#wh-bg"),s=A+f+(HIGH.matches&&TALL.includes(f)?"-tall":"")+".webp";if(b.getAttribute("src")!==s){b.src=s;b.classList.remove("in");void b.offsetWidth;b.classList.add("in")}};
+  HIGH.addEventListener("change",()=>{if(bgNow&&$("#wh-bg"))bg(bgNow)});
 
   /* ---- 介紹、教學：對話 ---- */
   function scene(){
@@ -72,7 +75,7 @@ GAMES.wherehome=(()=>{
         <div class="wh-acts"><button class="mod-btn slant-sm" id="wh-fold">${open?"收合文字":"展開文字"}</button><button class="mod-btn slant-sm" id="wh-zh" aria-pressed="${zh}">中文</button><button class="mod-btn slant-sm" id="st-play">${icon("volume")}<span>播放</span></button><button class="mod-btn slant-sm go" id="wh-next">${li===TALK.length-1?"下一階段":"下一句"}</button></div>
       </div>`:`
       <div class="wh-dlg intro"><b class="slant-sm">情境介紹</b><div class="wh-txt">${INTRO.map(x=>`<strong>${x}</strong>`).join("")}</div><div class="wh-acts"><button class="mod-btn slant-sm go" id="wh-next">開始</button></div></div>`;
-    $("#wh-next").addEventListener("click",()=>{sClick();if(!t)stage(1);else if(li<TALK.length-1){li++;scene()}else stage(2)});
+    $("#wh-next").addEventListener("click",()=>{sClick();if(!t){passPart(m,0);if(!GAMES.ready(m))stage(1)}else if(li<TALK.length-1){li++;scene()}else{passPart(m,1);if(!GAMES.ready(m))stage(2)}});
     if(!t)return;
     $("#wh-fold").addEventListener("click",()=>{sClick();open=!open;$(".wh-txt").hidden=!open;$("#wh-fold").textContent=open?"收合文字":"展開文字"});
     $("#wh-zh").addEventListener("click",()=>{sClick();zh=!zh;$(".wh-txt p").hidden=!zh;$("#wh-zh").setAttribute("aria-pressed",zh)});
@@ -160,7 +163,7 @@ GAMES.wherehome=(()=>{
   function over(){
     quiz.correct=4;quiz.total=4;quiz.scores=Object.keys(FRIEND).map(n=>miss[n]?70:100);
     GAMES.over(m,{title:"任務完成！",big:`<img class="sy-medal" src="assets/breakfast/medal.webp" alt="任務完成獎章">`,text:"太好了，到時候大家都可以吃到熱熱的餅乾了！",
-      stats:`<p class="wh-tag">學會「${ASK}」　懂得口說客語</p>`,btns:[["再玩一次",()=>stage(2)],["回任務選單",()=>stage(0)]]});
+      stats:`<p class="wh-tag">學會「${ASK}」　懂得口說客語</p>`,btns:[["再玩一次",()=>stage(2)],["回任務選單",()=>stage(0)]],part:{i:2,names:STAGE,ok:true,go:stage}});
   }
   return {build,stop(){run++;halt();tape=null}};
 })();

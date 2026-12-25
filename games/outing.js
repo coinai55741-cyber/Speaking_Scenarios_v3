@@ -12,7 +12,7 @@ GAMES.outing=(()=>{
       ok:g=>has("公廳","公亭")(g)&&has("伙房","火房")(g)||[..."該係公廳乜係伙房屋"].filter(c=>g.includes(c)).length/9>=.65}
   ];
   const STEPS=["點喇叭，仔細聽客語","看圖片理解意思","點麥克風，跟著說客語","AI 會幫你辨識發音","每答對一題 +20 分","完成 5 題，挑戰滿分！"];
-  let m,at,score,okay,wrong,mic,run=0;
+  let m,at,score,okay,fin,wrong,mic,run=0;
   const q=()=>Q[at];
   const later=(fn,ms)=>{const r=run;setTimeout(()=>{if(r===run&&state.inModule&&quiz.def===m)fn()},ms)};
   const say=(t,cls="")=>{$("#ou-bub").innerHTML=`<b>${t}</b>`;$("#ou-bub").className="ou-bub "+cls};
@@ -56,7 +56,7 @@ GAMES.outing=(()=>{
     begin();
   }
   function begin(){
-    run++;at=0;score=0;okay=Q.map(()=>false);
+    run++;at=0;score=0;okay=Q.map(()=>false);fin=new Set();
     $("#g-over").hidden=true;$("#ou-play").hidden=true;$("#ou-start").hidden=false;hud();
   }
   function hud(){
@@ -80,34 +80,35 @@ GAMES.outing=(()=>{
   }
   function result(r){
     live("");
-    if(r.down){say(HakkaSpeak.DOWN,"bad");$("#ou-skip").hidden=true;$("#ou-open").hidden=true;return} /* 照 v2：服務暫停時這題先鎖住 */
+    if(r.down){say(HakkaSpeak.DOWN,"bad");$("#ou-open").hidden=true;return} /* 服務暫停時這題不算，可以先跳過 */
     $("#ou-skip").hidden=false;
     if(r.silent){say("沒有聽清楚聲音，請靠近麥克風再唸一次。");return}
     if(!r.pass){
       sBad();wrong++;
-      if(wrong>=3){$("#ou-open").hidden=false;$("#ou-skip").hidden=true;say("這題先到這裡，可以按「下一題」繼續，也可以再唸一次。","bad")}
+      if(wrong>=3){fin.add(at);$("#ou-open").hidden=false;$("#ou-skip").hidden=true;say("這題先到這裡，可以按「下一題」繼續，也可以再唸一次。","bad")}
       else say("發音還不太一樣喔！請點「聽一聽」重聽，再挑戰一次。","bad");
       return;
     }
-    okay[at]=true;score+=20;sGood();setTimeout(()=>beep(1568,.2,"triangle",.05),260);
+    okay[at]=true;fin.add(at);score+=20;sGood();setTimeout(()=>beep(1568,.2,"triangle",.05),260);
     $("#module-screen").classList.add("solved");hud();
     say(["太棒了！你說得真清楚！","答對了！你表現真棒！","太棒了！","太棒了！你又答對了！","太厲害了！"][at],"good");
     const last=at===Q.length-1;
     $("#ou-pic").insertAdjacentHTML("beforeend",`<div class="ou-ok"><h4>AI 辨識成功！</h4><strong>答對了！<em>+20 分</em></strong><p>你說的是：</p><div class="ou-said"><b>${q().w}</b><button class="st-play" id="ou-re" aria-label="再聽一次">${icon("volume")}</button></div>
-      <ul>${(last?["聽力完成","口說完成","句型完成"]:["發音完成","單字完成"]).map(t=>`<li>${t}</li>`).join("")}</ul><button class="mod-btn slant-sm go" id="ou-next">${last?"完成挑戰":"下一題"}</button></div>`);
+      <ul>${(last?["聽力完成","口說完成","句型完成"]:["發音完成","單字完成"]).map(t=>`<li>${t}</li>`).join("")}</ul><button class="mod-btn slant-sm go" id="ou-next">${Q.some((_,i)=>i>at&&!fin.has(i))?"下一題":"完成挑戰"}</button></div>`);
     $("#ou-re").addEventListener("click",()=>playVoice(A+"q"+(at+1)+".mp3"));
     $("#ou-next").addEventListener("click",()=>{sClick();next()});
     later(()=>$("#ou-next")?.focus({preventScroll:true}),60);
   }
-  function next(){at++;at<Q.length?show():over()}
+  /* 跳過的題目留著，最後要回來答完才能點燈；唸對，或試過三次，都算答完 */
+  function next(){const k=Q.findIndex((_,i)=>i>at&&!fin.has(i));if(k<0)over();else{at=k;show()}}
   function over(){
-    run++;at=Q.length-1;mic?.abort();stopVoice();sFanfare();
-    const n=okay.filter(Boolean).length;
+    run++;mic?.abort();stopVoice();sFanfare();
+    const n=okay.filter(Boolean).length,skip=Q.length-fin.size;
     quiz.correct=n;quiz.total=Q.length;quiz.scores=okay.map(o=>o?100:0);
-    GAMES.over(m,{title:n===Q.length?"恭喜完成！解鎖新徽章！":"挑戰結束！",big:`${score} 分`,
-      text:n===Q.length?"聽得懂，也說得出！你完成第 1 課的聲音挑戰！":`完成 ${n} / ${Q.length} 題，再挑戰一次，五題都說對就能解鎖「客庄好聲音徽章」。`,
+    GAMES.over(m,{title:skip?"還沒答完喔！":n===Q.length?"恭喜完成！解鎖新徽章！":"挑戰結束！",big:`${score} 分`,
+      text:skip?`還有 ${skip} 題跳過了，全部答完才能點亮燈籠。`:n===Q.length?"聽得懂，也說得出！你完成第 1 課的聲音挑戰！":`完成 ${n} / ${Q.length} 題，再挑戰一次，五題都說對就能解鎖「客庄好聲音徽章」。`,
       stats:`<img class="ou-badge${n===Q.length?"":" lock"}" src="${A}badge.webp" alt="客庄好聲音徽章${n===Q.length?"已解鎖":"未解鎖"}">`,
-      btns:[["重新開始",begin]]});
+      todo:skip?["回去答完",()=>{at=-1;$("#g-over").hidden=true;next()}]:null,btns:[["重新開始",begin]]});
   }
   return {build,stop(){run++;mic?.abort();mic=null}};
 })();

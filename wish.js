@@ -110,7 +110,7 @@ function renderWish(body){
     }
   });
   form.addEventListener("submit",e=>{e.preventDefault();sendWish(form)});
-  form.querySelectorAll("[data-try]").forEach(b=>b.addEventListener("click",()=>{sClick();closePanel();enterModule(b.dataset.try)}));
+  form.querySelectorAll("[data-try]").forEach(b=>b.addEventListener("click",()=>{const from=backFrom("wish");sClick();closePanel();enterModule(b.dataset.try,from)}));
 }
 const voteInput=(g,item,sub)=>{const v=[g,item,sub].join("|");return `<input type="checkbox" name="vote" value="${v}" data-g="${g}" data-i="${item}" data-s="${sub}"${voteDraft.has(v)?" checked":""}>`};
 function voteCard(g,item,sub=""){
@@ -211,6 +211,9 @@ function bindCollectTabs(body){
   body.querySelectorAll("[data-ct]").forEach(b=>b.addEventListener("click",()=>{sClick();renderCollect(body,b.dataset.ct);body.scrollTop=0}));
 }
 function renderBadges(body){
-  body.innerHTML=collectTabs(true)+`<div class="badge-grid">${BADGES.map(b=>`<div class="badge-card${b.ok()?" ok":""}"><i>${icon(b.ic)}</i><b>${b.name}</b><span>${b.ok()?"拿到了":b.how}</span></div>`).join("")}</div>`;
+  const now=levelOf(state.xp);
+  body.innerHTML=collectTabs(true)+`<h3 class="lv-h">等級稱號<small>完成關卡拿經驗，現在有 ${state.xp}</small></h3>
+  <ol class="lv-list">${LEVELS.map(([xp,t],i)=>`<li class="${i+1<now?"ok":i+1===now?"now":""}"><i>Lv.${i+1}</i><b>${t}</b><small>${i+1===now?"現在的稱號":i+1<now?"拿過了":`經驗 ${xp}`}</small></li>`).join("")}</ol>
+  <h3 class="lv-h">成就</h3><div class="badge-grid">${BADGES.map(b=>`<div class="badge-card${b.ok()?" ok":""}"><i>${icon(b.ic)}</i><b>${b.name}</b><span>${b.ok()?"拿到了":b.how}</span></div>`).join("")}</div>`;
   bindCollectTabs(body);
 }
