@@ -1429,12 +1429,12 @@ window.addEventListener("storage",e=>{if(progressReady&&e.key===PROGRESS_KEY&&e.
 const WORLD={w:2020,h:3800};
 const roadX=y=>860+255*Math.sin(y/894);
 const BUILDINGS=[
- {id:"home",name:"家",sub:"互動場景・吃早餐",y:2899,side:-1,w:350,h:235,wall:"#fff1cf",roof:"#d95f33",roof2:"#b34a26",type:"gable",enter:true,sprite:"bld-home",sw:447,door:.68},
+ {id:"home",name:"家",sub:"互動場景・吃早餐",y:2899,side:-1,w:350,h:235,wall:"#fff1cf",roof:"#d95f33",roof2:"#b34a26",type:"gable",enter:true,sprite:"bld-home",sw:476,door:.68},
  {id:"hall",name:"公廳",sub:"戶外教學趣",y:2298,side:1,w:380,h:250,wall:"#f7e8c3",roof:"#d95f33",roof2:"#b34a26",type:"swallow",sprite:"bld-hall",sw:760,gap:45,door:.44},
  {id:"store",name:"雜貨店",sub:"換裝飾找阿明伯",y:1949,side:-1,w:340,h:225,wall:"#ffe9c9",roof:"#d95f33",roof2:"#b34a26",type:"awning",sprite:"bld-store",sw:540,door:.66,sign:[.5,.02]},
  {id:"school",name:"學校",sub:"5 個模組在這裡",y:1502,side:1,w:400,h:290,wall:"#fdf3d8",roof:"#d95f33",roof2:"#b34a26",type:"school",sprite:"bld-school",sw:680,door:.33,sign:[.42,.08]},
  {id:"radio",name:"廣播電台",sub:"廣播・課文朗誦",y:1110,side:-1,w:340,h:240,wall:"#fdf0d2",roof:"#d95f33",roof2:"#b34a26",type:"radio",sprite:"bld-radio",sw:580,door:.72,sign:[.63,.27]},
- {id:"park",name:"公園",sub:"休假日",y:657,side:1,w:360,h:150,wall:"#dff2c8",roof:"#e07b2a",roof2:"#b55d1c",type:"park",sprite:"bld-park",sw:540,door:.35,sign:[.46,.13]},
+ {id:"park",name:"公園",sub:"休假日",y:657,side:1,w:360,h:150,wall:"#dff2c8",roof:"#e07b2a",roof2:"#b55d1c",type:"park",sprite:"bld-park",sw:540,door:.35,sign:[.27,.42]},
  {id:"test",name:"評測站",sub:"分級測驗",y:480,side:-1,w:330,h:230,wall:"#f3e9f7",roof:"#c9502e",roof2:"#a03e22",type:"gable",sprite:"bld-test",sw:570,door:.68,sign:[.7,.4]},
  {id:"yard",name:"曬穀場",sub:"字磚拼拼樂",x:150,y:2050,side:-1,w:340,h:150,wall:"#ffe9a8",roof:"#c99a3f",roof2:"#a87c2a",type:"yard",sprite:"bld-yard",sw:261},
  {id:"street",name:"街道",sub:"連鎖生活任務",x:190,y:1360,side:-1,w:300,h:150,wall:"#ffe9a8",roof:"#e07b2a",roof2:"#b55d1c",type:"sign",sprite:"bld-street",sw:360},
