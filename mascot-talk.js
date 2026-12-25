@@ -26,6 +26,13 @@ const MASCOT_TALK={
   {q:"這裡有藏東西嗎？",say:["有喔！有兩件走失物掉在建築物後面，你繞過去走近一點就會撿到。在哪一棟，我不能說！","草地裡還藏了一株幸運草，要用點的。聽到草沙沙響，就表示很靠近了，在旁邊多點幾下吧！"]}
  ]
 };
+/* 離開對話：q 是玩家按的選項，say 是吉祥物的道別 */
+const MASCOT_BYE={
+ firefly:{q:"我先去試試看！",say:"好啊，快去試！做出來記得回來跟我說喔。"},
+ bird:{q:"我記住了，謝謝你。",say:"嗯，慢慢來。忘記了就再回來問我啊。"},
+ skink:{q:"我吃飽了，先走囉。",say:"好，路上慢慢走。餓了就再過來坐喔。"},
+ lion:{q:"我要出發去冒險！掰掰！",say:"走吧走吧！看到好玩的，要回來找我一起去喔！"}
+};
 let talkClosedAt=0;
 function pickTopic(btn){$$("#dlg-topics .dlg-topic").forEach(b=>b.classList.toggle("on",b===btn))}
 /* 話題清單：聽過的變暗，但還是可以再聽 */
@@ -36,6 +43,7 @@ function talkTo(m,text=m.lines){
     showDialogue(m.name,t.say[at],[{label:"繼續",main:true,fn:()=>play(t,at+1)}],m.sprite);
     $("#dialogue").classList.add("is-talk");
   };
+  $("#toast").classList.remove("show"); /* 上一次的道別先收掉，才不會蓋到對話框 */
   showDialogue(m.name,text,[],m.sprite);
   const list=$("#dlg-topics");
   const add=(label,ic,cls,fn)=>{
@@ -50,7 +58,8 @@ function talkTo(m,text=m.lines){
   };
   MASCOT_TALK[m.id].forEach(t=>add(t.q,"talk",state.heard.has(key(t))?"heard":"",()=>play(t,0)));
   if(b?.modules.length)add("看看"+b.name+"的關卡","play","",()=>{closeDialogue();openLocMenu(b)});
-  add("沒有了。","go","",()=>{talkClosedAt=performance.now();closeDialogue()});
+  const bye=MASCOT_BYE[m.id];
+  add(bye.q,"go","",()=>{talkClosedAt=performance.now();closeDialogue();toast(m.name+"："+bye.say)});
   list.hidden=false;
   $("#dialogue").classList.add("is-talk");
   pickTopic(list.querySelector(".dlg-topic:not(.heard)"));
