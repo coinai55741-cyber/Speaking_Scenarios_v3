@@ -318,5 +318,7 @@ GAMES.scene=(()=>{
       btns:[["重聽詞語",()=>{$("#g-over").hidden=true;hint(`點上面的${GOT[li].n}，可以重聽每個詞。`)}],["再玩一次",begin]],part:{i:li,names:SCENE_DATA.map(d=>d.title),ok:lit.size===n,need:"唸完每個詞",go:i=>{li=i;load()}}});
     e("light").hidden=!canLight(m);
   }
-  return {build,stop(){run++;closeEcho();dragOff?.();clearTimeout(playT);mic=null}};
+  /* 三小關都過：把收齊的木柴、果子、藥品排出來（過關＝全部收齊，所以一定是滿的） */
+  const haul=()=>`<ul class="ga-haul">${GOT.map((g,i)=>`<li><img src="assets/scene/${g.img}1.webp" alt=""><b>${g.n}</b><span>${SCENE_DATA[i].words.length} / ${SCENE_DATA[i].words.length}</span></li>`).join("")}</ul>`;
+  return {build,haul,stop(){run++;closeEcho();dragOff?.();clearTimeout(playT);mic=null}};
 })();

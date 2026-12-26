@@ -1262,7 +1262,7 @@ const markParts=(m,li)=>{if(li>=0){COURSE.set(m,li);trackPage(`play/${m.id}/${li
 const nextModule=()=>REC_ORDER.map(DEF).find(m=>!isDone(m.id))||null;
 const SPOKEN_PASS=80,SPOKEN_XP=10;
 /* 等級：經驗門檻＋稱號。16 關全部點亮＝480 經驗，剛好升到 Lv.8；門檻不高於舊版同一級，舊進度不會掉級 */
-const LEVELS=[[0,"客庄新朋友"],[30,"巷口小鄰居"],[90,"禾埕小幫手"],[150,"花布小學徒"],[240,"茶香小掌櫃"],[330,"客話小達人"],[420,"提燈引路人"],[480,"滿庄點燈人"],[560,"客庄說書人"],[700,"客庄守燈人"]];
+const LEVELS=[[0,"客庄新朋友"],[30,"巷口小鄰居"],[90,"禾埕小幫手"],[150,"花布小學徒"],[240,"茶香小掌櫃"],[330,"客語小達人"],[420,"提燈引路人"],[480,"滿庄點燈人"],[560,"客庄說書人"],[700,"客庄守燈人"]];
 const LV_STEPS=LEVELS.map(l=>l[0]),lvTitle=lv=>LEVELS[lv-1][1];
 
 const state={

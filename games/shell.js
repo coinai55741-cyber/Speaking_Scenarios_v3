@@ -31,7 +31,7 @@ const GAMES={
       }
     }
     const o=$("#g-over");
-    if(all){this.allDone(m,`<p class="ga-now">${part.names[part.i]}：${big}</p>`,btns.filter(Boolean),part.names);return}
+    if(all){this.allDone(m,GAMES[m.game||m.id]?.haul?.()||(big.startsWith("<")?"":`<p class="ga-now">${part.names[part.i]}：${big}</p>`),btns.filter(Boolean),part.names);return}
     o.innerHTML=`<div class="go-box"><img src="${npcPortraitUrl(NPC_SPRITE[m.npc])}" alt=""><h3>${title}</h3><strong>${big}</strong><p>${text}</p>${stats}
       <div class="go-btns"></div>
       <div class="go-courses">${COURSE.over(m,part?.i)}</div></div>`;
@@ -63,7 +63,7 @@ const GAMES={
   ready(m,label="繼續練習"){
     if(isDone(m.id)||!canLight(m))return false;
     const names=$$("#module-screen .ls-tabs button").map(b=>(b.lastChild?.textContent||"").trim());
-    this.allDone(m,"",[[label,()=>{$("#g-over").hidden=true}]],names.length===PARTS[m.id]?names:null);
+    this.allDone(m,GAMES[m.game||m.id]?.haul?.()||"",[[label,()=>{$("#g-over").hidden=true}]],names.length===PARTS[m.id]?names:null);
     return true;
   }
 };
