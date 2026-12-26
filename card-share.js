@@ -8,14 +8,14 @@ async function drawCharCard(){
   const eq={...state.equipped},name=playerName.textContent.trim(),lv=levelOf(state.xp),next=LV_STEPS[lv]||null,prev=LV_STEPS[lv-1],on=SHOP.filter(wearing);
   const wear=[eq.cap&&"cap",eq.scarf&&"scarf"].filter(Boolean).join("-")||"clean",art=id=>`assets/collect/${id}.webp`;
   const family=getComputedStyle(document.body).fontFamily,font=(px,w=900)=>`${w} ${px}px ${family}`;
-  const need={bg:eq.bg?art(eq.bg):"assets/template-preview/scene-park-bg.webp",hero:heroUrl(wear)};
+  const need={bg:eq.bg?art(eq.bg):"assets/template-preview/scene-park-bg.webp",hero:heroUrl(wear),logo:"assets/logo-laishangke.svg"};
   if(eq.gold)need.gold=art("goldframe");
   if(eq.fest)need.fest=art("festlantern");
   if(eq.umbrella)need.umbrella=art("umbrella-closed");
   if(eq.clover)need.clover=art("clover");
   if(eq.charm)need.charm=art("charm");
   on.forEach(it=>need["w-"+it.id]=art(it.id));
-  const words=name+lvTitle(lv)+"Lv.0123456789 /經驗已滿級燈籠詞卡裝飾還沒換上來客庄用客語逛一座小鎮";
+  const words=name+lvTitle(lv)+"Lv.0123456789 /經驗已滿級燈籠詞卡裝飾還沒換上客語冒險的第一站";
   const [pairs]=await Promise.all([Promise.all(Object.entries(need).map(async([k,s])=>[k,await cardImg(s)])),document.fonts.load(font(40),words).catch(()=>{})]);
   const im=Object.fromEntries(pairs),cv=document.createElement("canvas");cv.width=CARD_W;cv.height=CARD_H;
   const c=cv.getContext("2d");c.imageSmoothingQuality="high";c.textBaseline="alphabetic";
@@ -72,8 +72,9 @@ async function drawCharCard(){
     xs.forEach(([a,aw,dx,dw],i)=>ys.forEach(([d,dh,dy,dH],j)=>{if(i!==1||j!==1)c.drawImage(g,a,d,aw,dh,dx,dy,dw,dH)}));
   }
   /* 頁尾 */
-  text("來上客客庄",X,CARD_H-46,46);c.font=font(46);text("用客語逛一座小鎮",X+c.measureText("來上客客庄").width+22,CARD_H-49,27);
-  text(location.host,X+W,CARD_H-49,25,INK,"right");
+  const gh=88,lo=gh*im.logo.width/im.logo.height;c.drawImage(im.logo,X-4,CARD_H-gh-14,lo,gh);
+  text("客語冒險的第一站",X+lo+18,CARD_H-46,34);
+  text("12basic.hakka.gov.tw",X+W,CARD_H-46,30,INK,"right"); /* 卡片下載後改不了，印不會失效的來上客首頁 */
   return new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error("產生圖片失敗")),"image/png"));
 }
 async function openCardShare(btn){
