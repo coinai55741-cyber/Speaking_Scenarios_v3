@@ -1075,7 +1075,7 @@
 
         const apiUrl = getBackendApiUrl(RECOGNIZE_API_PATH);
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 35000);
+        const timeoutId = setTimeout(() => controller.abort(), 58000);
 
         const res = await fetch(apiUrl, {
           method: 'POST',
@@ -1134,7 +1134,7 @@ ${q.target ? `參考指標/標準示範：${q.target}` : ''}
           : `考生已完成口語錄音作答（錄音時長約 ${recordDuration} 秒），但語音辨識未轉出明確文字（可能因環境音或語速輕細）。\n請依據題目情境（題目：「${q.question}」）與考生錄音時長，給予客觀專業的客語認證考官講評、標準示範與合理評分，並回傳評分 JSON。`;
 
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 25000);
+        const timeoutId = setTimeout(() => controller.abort(), 29000);
 
         const res = await fetch(getBackendApiUrl(JUDGE_API_PATH), {
           method: 'POST',
@@ -1146,13 +1146,16 @@ ${q.target ? `參考指標/標準示範：${q.target}` : ''}
 
         if (res.ok) {
           const data = await res.json();
+          // AI 沒給分數就當成沒評到，不補固定分數
+          const n = data.score == null || data.score === "" ? NaN : Number(data.score);
+          if (!Number.isFinite(n)) return null;
           return {
-            score: Math.min(100, Math.max(50, Math.round(Number(data.score) || 78))),
+            score: Math.min(100, Math.max(50, Math.round(n))),
             relevance: data.relevance || '切題回應題目核心。',
             vocabulary: data.vocabulary || '客語詞彙運用自然。',
             grammar: data.grammar || '語意連貫通順。',
             critique: data.critique || '作答表現良好，掌握題目重點。',
-            suggestedExpression: data.suggestedExpression || q.target || '',
+            suggestedExpression: q.target || '',   // 示範只用題目自己的，不顯示 AI 編的客語
             modelUsed: typeof data.modelUsed === 'string' ? data.modelUsed.trim() : '',
             isFromAPI: true
           };

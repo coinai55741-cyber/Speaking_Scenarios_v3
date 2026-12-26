@@ -21,7 +21,7 @@ const MAX_SYSTEM_PROMPT_CHARS = 30000;
 const MAX_USER_PROMPT_CHARS = 12000;
 // 中文字以 UTF-8 計約 3 bytes，請求本體上限依上面兩個字數上限換算並保留 JSON 外框餘裕
 const MAX_BODY_BYTES = 256 * 1024;
-const RATE_LIMIT_PER_MINUTE = 20;
+const RATE_LIMIT_PER_MINUTE = 90; // 同一間教室共用一個 IP，要容得下全班
 const isRateLimitedIp = createRateLimiter(RATE_LIMIT_PER_MINUTE);
 
 const CLAUDE_GROUNDING_RULES = `

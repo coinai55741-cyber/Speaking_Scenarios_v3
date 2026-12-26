@@ -71,7 +71,7 @@ const HakkaSpeak=(()=>{
     const plain=out(match(A,B));
     if(plain.pass||!B.length)return plain;
     const [a,b]=await Promise.all([syllables(want),syllables(got)]);
-    if(!a||!b)return plain;
+    if(!a||!b)return {...plain,unsure:true}; /* 查不到拼音：可能只是同音字，不能說唸錯 */
     const hit=match(a,b);
     return out(a.length===A.length?hit:new Array(A.length).fill(hit.every(Boolean)));
   }
@@ -80,7 +80,7 @@ const HakkaSpeak=(()=>{
     const w=chars(word).join(""),g=chars(got).join("");
     if(!w||!g)return false;if(g.includes(w))return true;
     const [a,b]=await Promise.all([syllables(word),syllables(got)]);
-    return !!a&&!!b&&(" "+b.join(" ")+" ").includes(" "+a.join(" ")+" ");
+    if(!a||!b)return null;return (" "+b.join(" ")+" ").includes(" "+a.join(" ")+" ");
   }
   /* 收音 → 16k 單聲道 WAV */
   function recorder(stream){
@@ -152,6 +152,7 @@ const HakkaSpeak=(()=>{
       if(R.some(x=>x.silent))return {silent:true};
       if(R.some(x=>x.down)||got===null)return {down:true};
       const ok=await Promise.all(P.map(async(p,i)=>R[i].pass&&await contains(p.text,got))),n=ok.filter(Boolean).length;
+      if(P.some((p,i)=>R[i].pass&&ok[i]===null))return {down:true};
       return {pass:n===P.length,partial:n>0&&n<P.length,unheard:!chars(got).length,got,okParts:ok,score:Math.min(...R.map(x=>x.score))};
     }
     async function heard(my,got){
@@ -164,6 +165,7 @@ const HakkaSpeak=(()=>{
       else if(!chars(got).length)r={silent:true};
       else if(s.t.accept){r=await s.t.accept(got);r=typeof r==="object"?{...r,got}:{pass:!!r,got};if(!r.pass&&!s.t.only){const j=await judge(s.t.text,got);r={...j,pass:j.ratio>=(s.t.ratio||1),got}}}
       else{const j=await judge(s.t.text,got);r={...j,pass:j.ratio>=(s.t.ratio||1),got}}
+      if(!r.pass&&r.unsure)r={down:true};
       if(my!==tok)return;
       ses=null;off();onResult({...r,wav:s.wav});
     }

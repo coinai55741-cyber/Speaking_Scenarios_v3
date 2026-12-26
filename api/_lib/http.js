@@ -11,7 +11,7 @@
 const { needsExtraCa, fetchWithExtraCa } = require("./extra-ca");
 
 const BODY_LIMITS = {
-  AUDIO: 2 * 1024 * 1024, // 錄音檔路由（score、speech/recognize）
+  AUDIO: 4.3 * 1024 * 1024, // 分級測驗最長錄 120 秒（16k WAV 約 3.9 MB）；Vercel 上限 4.5 MB。 錄音檔路由（score、speech/recognize）
   TEXT: 64 * 1024 // 一般文字路由（translate、realtime-ticket）
 };
 
@@ -60,7 +60,12 @@ function isAllowedOriginValue(origin) {
  */
 function isAllowedOrigin(req) {
   const origin = requestOrigin(req);
-  if (origin) return isAllowedOriginValue(origin);
+  if (origin) {
+    // 網頁和 API 同一個網址就放行，之後換正式網址不用再改名單
+    const host = String((req.headers && req.headers.host) || "").toLowerCase();
+    try { if (host && new URL(origin).host === host) return true; } catch (e) {}
+    return isAllowedOriginValue(origin);
+  }
   const site = String((req.headers && req.headers["sec-fetch-site"]) || "").toLowerCase();
   return site === "same-origin";
 }

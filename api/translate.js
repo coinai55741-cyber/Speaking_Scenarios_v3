@@ -1,6 +1,6 @@
 /**
  * Vercel Serverless Function: /api/translate（vercel.json 也把 /translate 導到這裡）
- * 客委會 MT：華語→客語漢字、客語漢字→拼音。POST { text, mode }。
+ * 客委會 MT：華語→客語漢字、客語漢字→華語、客語漢字→拼音。POST { text, mode }。
  */
 
 const { BODY_LIMITS, HttpError, guardRequest, sendJson, sendError, readJsonBody } = require("./_lib/http");
@@ -28,6 +28,7 @@ function getCredentials() {
 const MT_MODES = new Set([
   "hakka_zh_hk",            // 華語 → 客語漢字（四縣）
   "hakka_hailu_zh_hk",      // 華語 → 客語漢字（海陸）
+  "hakka_hk_zh",            // 客語漢字 → 華語（四縣；連鎖生活任務用，名稱照 demo_v2 的 chain-quest-prototype）
   "hakka_hk_py",            // 客語漢字（四縣）→ 拼音數字調
   "hakka_hailu_hk_py",      // 客語漢字（海陸）→ 拼音數字調
   "hakka_hk_py_tone",       // 客語漢字（四縣）→ 拼音調型符號

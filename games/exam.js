@@ -23,8 +23,8 @@ const examGame=C=>{
     try{
       const r=await fetch(HakkaSpeak.API+"judge",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(C.prompt(q,text,dur)),signal:c.signal});
       if(r.ok){
-        const d=await r.json(),n=Number(d.score);
-        if(n)return {score:Math.min(100,Math.max(60,Math.round(n))),relevance:d.relevance||C.say[0],vocabulary:d.vocabulary||C.say[1],grammar:d.grammar||C.say[2],critique:d.critique||C.say[3],target:d.suggestedExpression||q.target};
+        const d=await r.json(),n=d.score==null||d.score===""?NaN:Number(d.score);
+        if(Number.isFinite(n))return {score:Math.min(100,Math.max(60,Math.round(n))),relevance:d.relevance||C.say[0],vocabulary:d.vocabulary||C.say[1],grammar:d.grammar||C.say[2],critique:d.critique||C.say[3],target:q.target||""} /* 示範只用題目自己的，不顯示 AI 編的客語 */;
       }
     }catch(e){console.warn("[AI 考官]",e.message)}finally{clearTimeout(t)}
     return null; /* 連不上就不給分數 */

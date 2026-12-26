@@ -105,6 +105,7 @@ module.exports = async function handler(req, res) {
   if (guardRequest(req, res, CORS)) return;
   if (req.method !== "POST") return sendJson(req, res, 405, { error: "Method Not Allowed" }, CORS);
 
+  const startedAt = Date.now();
   try {
     const buffer = await readRawBody(req, BODY_LIMITS.AUDIO);
     const { fields, file } = parseMultipart(req, buffer);
@@ -137,8 +138,9 @@ module.exports = async function handler(req, res) {
 
     const timeoutMs = Number(process.env.HAKKA_FILE_ASR_TIMEOUT_SECONDS || 55) * 1000;
     const pollMs = Number(process.env.HAKKA_FILE_ASR_POLL_SECONDS || 0.8) * 1000;
-    const deadline = Date.now() + timeoutMs;
-    let lastPayload = createPayload;
+    // 從收到請求算起最多 50 秒，留時間下載字幕，要在函式 60 秒上限前回應
+    const deadline = Math.min(Date.now() + timeoutMs, startedAt + 50000);
+    let lastPayload = createPayload, finished = false;
     while (Date.now() < deadline) {
       await new Promise((resolve) => setTimeout(resolve, pollMs));
       const pollResponse = await hakkaFetch(baseUrl, `${baseUrl}/api/v1/subtitle/tasks/${taskId}`, {}, { timeoutMs: 10000 });
@@ -150,8 +152,10 @@ module.exports = async function handler(req, res) {
       if (taskFailed(lastPayload)) {
         throw new HttpError(502, "語音辨識失敗，請再錄一次。", `task ${taskId} failed: ${pollText.slice(0, 300)}`);
       }
-      if (taskIsFinished(lastPayload)) break;
+      if (taskIsFinished(lastPayload)) { finished = true; break; }
     }
+    // 還沒辨識完：回報逾時，不可以當成「沒聽到聲音」
+    if (!finished) throw new HttpError(504, "語音辨識逾時，請稍後再試。", `task ${taskId} not finished`);
 
     const taskPayload = unwrapTaskPayload(lastPayload);
     let text = findFirstText(taskPayload);

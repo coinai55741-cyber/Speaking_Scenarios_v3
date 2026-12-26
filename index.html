@@ -271,7 +271,7 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
 .lstat b{font-size:24px;font-variant-numeric:tabular-nums}
 .lstat span{color:var(--mut);font-weight:700;font-size:14px}
 .lstat .info-btn{margin-left:auto}
-.word-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.word-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
 .word-card{background:#fff;border:3.5px solid var(--ink);padding:15px 13px 12px;text-align:center;
   box-shadow:4px 4px 0 var(--ink);position:relative;overflow:hidden;width:100%}
 .word-card::before{content:"";position:absolute;inset:0 0 auto;height:11px;background:var(--red)}
@@ -279,7 +279,14 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
 .word-card .wc-art img{height:78px;max-width:100%;object-fit:contain}.word-card.locked .wc-art img{filter:grayscale(1)}
 .word-card b{font-size:25px;font-weight:900;display:block;margin-top:3px}
 .word-card span{color:var(--mut);font-size:13.5px;font-weight:700;display:block;line-height:1.5}
-.word-card.locked{opacity:.48;box-shadow:none;border-style:dashed}
+.word-card b{display:flex;align-items:center;justify-content:center;gap:7px}.word-card b svg{width:22px;height:22px;color:var(--red);flex:none}
+.word-card em{font-style:normal;font-size:14.5px;font-weight:700;color:var(--mut);display:block}
+.word-card strong{display:block;margin-top:8px;padding-top:8px;border-top:3px dotted #cfc6ad;font-size:18px;font-weight:900}
+.word-card p{margin:3px 0 0;font-size:14.5px;font-weight:600;line-height:1.55;text-align:left}
+.word-card{display:flex;flex-direction:column}.word-card small{margin-top:auto;padding-top:9px;font-size:13px;font-weight:700;color:var(--mut)}
+@media(max-width:480px){.word-grid{grid-template-columns:1fr 1fr;gap:11px}.word-card{padding:15px 9px 11px}.word-card b{font-size:23px}}
+.word-src{margin:12px 0 0;font-size:13px;line-height:1.6;color:var(--mut)}
+.word-card.locked{background:#f4efe1;box-shadow:none;border-style:dashed}
 .word-card.locked::before{background:#cfc6ad}
 .shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
 .shop-item{background:#fff;border:3.5px solid var(--ink);padding:15px 16px 14px;box-shadow:4px 4px 0 var(--ink)}
@@ -1214,21 +1221,23 @@ const MODULE_DEFS=[
  {id:"tiles",game:"tiles",name:"字磚拼拼樂",group:"基礎學習",loc:"yard",where:"曬穀場",stage:2,grade:"3–4 年級",npc:"skink",mode:"choice",how:"拼字磚",word:"粄圓",card:"assets/tiles/7d0838016421.webp",qs:[]},
  {id:"listen2",game:"listen",gradeKey:"4年",name:"聽音辨字 2",group:"基礎學習",loc:"school",where:"學校",stage:2,grade:"4 年級",npc:"qing",mode:"choice",how:"打客語字",listen:true,word:"月餅",card:LS("w-mooncake"),say:"仔細聽喔！",qs:[]},
  {id:"pinyin",game:"pinyin",name:"拼音磚",group:"基礎學習",loc:"school",where:"學校",stage:3,grade:"5–6 年級",npc:"qing",mode:"speak",how:"拼拼音、開口唸",word:"翕相",card:"assets/pinyin/d4c684f2af44.webp",qs:[]},
- {id:"radio",game:"radio",name:"客庄廣播電台",group:"課堂互動測驗",loc:"radio",where:"廣播電台",stage:3,grade:"5–6 年級",npc:"jialing",mode:"choice",how:"拖拼音修廣播",word:"廣播",card:"assets/radio/253481b7f14e.jpg",qs:[]},
- {id:"story",game:"story",name:"繪本朗讀",group:"課堂互動測驗",loc:"school",where:"學校",stage:3,grade:"4–6 年級",npc:"qing",mode:"speak",how:"大聲唸繪本",word:"繪本",card:"assets/story/01.jpg",qs:[]},
- {id:"wherehome",game:"wherehome",name:"你家在哪",group:"情境應用",loc:"alley",where:"巷口",stage:4,grade:"國小高年級",npc:"firefly",mode:"speak",how:"打電話問朋友",word:"巷口",qs:[]},
+ {id:"radio",game:"radio",name:"客庄廣播電台",group:"課堂互動測驗",loc:"radio",where:"廣播電台",stage:3,grade:"5–6 年級",npc:"jialing",mode:"choice",how:"拖拼音修廣播",word:"奉工",card:"assets/radio/253481b7f14e.jpg",qs:[]},
+ {id:"story",game:"story",name:"繪本朗讀",group:"課堂互動測驗",loc:"school",where:"學校",stage:3,grade:"4–6 年級",npc:"qing",mode:"speak",how:"大聲唸繪本",word:"無閒",card:"assets/story/01.jpg",qs:[]},
+ {id:"wherehome",game:"wherehome",name:"你家在哪",group:"情境應用",loc:"alley",where:"巷口",stage:4,grade:"國小高年級",npc:"firefly",mode:"speak",how:"打電話問朋友",word:"行路",qs:[]},
  {id:"holiday",game:"holiday",name:"休假日",group:"情境應用",loc:"park",where:"公園",stage:4,grade:"國中",npc:"azhe",mode:"speak",how:"看情境、說客語",word:"公園",qs:[]},
- {id:"chain",embed:"chain-quest/index.html",name:"連鎖生活任務",group:"情境應用",loc:"street",where:"街道",stage:4,grade:"國中",npc:"lion",mode:"speak",word:"街道",qs:[]},
+ {id:"chain",embed:"chain-quest/index.html",name:"連鎖生活任務",group:"情境應用",loc:"street",where:"街道",stage:4,grade:"國中",npc:"lion",mode:"speak",word:"遮仔",qs:[]},
  {id:"internet",game:"networld",name:"網路世界",group:"課堂互動測驗",loc:"school",where:"學校",stage:4,grade:"國中",npc:"qing",mode:"speak",how:"看圖說想法",word:"網路",card:"assets/networld/cover.webp",qs:[]},
- {id:"guide",game:"walk",name:"巷口帶路",group:"課堂互動測驗",loc:"alley",where:"巷口",stage:5,grade:"高中",npc:"firefly",mode:"speak",how:"走讀客莊說客語",word:"帶路",card:"assets/walk/cover.webp",qs:[]},
- {id:"reading",game:"reading",name:"課文朗誦",group:"客語認證模擬評分",loc:"radio",where:"廣播電台",stage:5,grade:"認證",npc:"jialing",mode:"speak",how:"照著課文唸",word:"課文",qs:[]},
- {id:"leveltest",embed:"level-test/index.html",name:"分級測驗",group:"客語認證模擬評分",loc:"test",where:"評測站",stage:5,grade:"認證",npc:"system",mode:"choice",word:"測驗",qs:[]}
+ {id:"guide",game:"walk",name:"巷口帶路",group:"課堂互動測驗",loc:"alley",where:"巷口",stage:5,grade:"高中",npc:"firefly",mode:"speak",how:"走讀客莊說客語",word:"大路",card:"assets/walk/cover.webp",qs:[]},
+ {id:"reading",game:"reading",name:"課文朗誦",group:"客語認證模擬評分",loc:"radio",where:"廣播電台",stage:5,grade:"認證",npc:"jialing",mode:"speak",how:"照著課文唸",word:"打嘴鼓",qs:[]},
+ {id:"leveltest",embed:"level-test/index.html",name:"分級測驗",group:"客語認證模擬評分",loc:"test",where:"評測站",stage:5,grade:"認證",npc:"system",mode:"choice",word:"鬧熱",qs:[]}
 ];
 /* 詞卡的圖：關卡本身有圖就用關卡的，沒有的在這裡指定 */
 const WORD_ART={scene:"assets/collect/fruit.webp",breakfast:"assets/template-preview/breakfast-rice.webp",listen1:"assets/listen/e0711ff10aa1.webp",listen2:"assets/listen/696dd9c27602.webp",
- radio:"assets/template-preview/bld-radio.webp",wherehome:"assets/template-preview/bld-alley.webp",holiday:"assets/template-preview/bld-park.webp",chain:"assets/template-preview/bld-street.webp",
- reading:"assets/collect/textbook.webp",leveltest:"assets/template-preview/bld-test.webp"};
+ radio:"assets/pinyin/d7ea7f32ed2c.webp",story:"assets/story/05.jpg",wherehome:"assets/wherehome/transport-walk.webp",holiday:"assets/template-preview/bld-park.webp",chain:"assets/collect/umbrella.webp",
+ reading:"assets/wherehome/intro-school-friends.webp",leveltest:"assets/listen/bfe06067917d.webp"};
 const DEF=id=>MODULE_DEFS.find(m=>m.id===id);
+/* 詞卡在目前腔調的說法（資料在 words.js） */
+const wordForm=id=>WORD_CARDS[id].forms[dialect.id];
 const REC_ORDER=["scene","breakfast","outing","listen1","tiles","listen2","pinyin","radio","story","wherehome","holiday","chain","internet","guide","reading","leveltest"];
 /* 每個地點由站在旁邊的角色說話（選單左下角、關卡回饋、結尾台詞） */
 const LOC_NPC={home:"ama",hall:"bird",yard:"skink",school:"qing",radio:"jialing",park:"azhe",alley:"firefly",street:"lion",test:"system",store:"ming"};
@@ -1262,7 +1271,7 @@ const markParts=(m,li)=>{if(li>=0){COURSE.set(m,li);trackPage(`play/${m.id}/${li
 const nextModule=()=>REC_ORDER.map(DEF).find(m=>!isDone(m.id))||null;
 const SPOKEN_PASS=80,SPOKEN_XP=10;
 /* 等級：經驗門檻＋稱號。16 關全部點亮＝480 經驗，剛好升到 Lv.8；門檻不高於舊版同一級，舊進度不會掉級 */
-const LEVELS=[[0,"客庄新朋友"],[30,"巷口小鄰居"],[90,"禾埕小幫手"],[150,"花布小學徒"],[240,"茶香小掌櫃"],[330,"客語小達人"],[420,"提燈引路人"],[480,"滿庄點燈人"],[560,"客庄說書人"],[700,"客庄守燈人"]];
+const LEVELS=[[0,"客庄新朋友"],[30,"巷口小鄰居"],[90,"禾埕小幫手"],[150,"學堂小學伴"],[240,"茶香小掌櫃"],[330,"客語小達人"],[420,"提燈引路人"],[480,"滿庄點燈人"],[560,"客庄說書人"],[700,"客庄守燈人"]];
 const LV_STEPS=LEVELS.map(l=>l[0]),lvTitle=lv=>LEVELS[lv-1][1];
 
 const state={
@@ -2356,7 +2365,7 @@ const INFO={
   lit:()=>`<b>點亮的燈籠</b>每完成一關，街道就亮 1 盞。有分小關的，要全部通過才能點。<br>同一關只會亮一次，亮了就不會熄掉。${TOTAL_LIT} 盞全亮，就是全部完成了。`,
   bank:()=>`<b>怎麼拿？</b>第一次完成一關 +10，再練一次 +2。<br>找到一件走失物 +${LOST_REWARD}。每天第一次許願或票選，也會送燈籠。<b>怎麼用？</b>拿去雜貨店找阿明伯換裝飾，換了就會扣掉。`,
   wear:()=>`<b>怎麼拿？</b>有的跟阿明伯換；「？？？」的要先在街道上找到，再回來這裡領。<b>怎麼用？</b>按按鈕就能戴上或脫下，不用再花燈籠。換上的樣子會出現在上面的角色卡。`,
-  word:()=>`<b>怎麼拿？</b>每完成一關，就拿到那一關的詞卡，一共 ${MODULE_DEFS.length} 張。<br>灰色的是還沒拿到，卡片下面寫著要完成哪一關。`,
+  word:()=>`<b>怎麼拿？</b>每完成一關，就拿到那一關的詞卡，一共 ${MODULE_DEFS.length} 張。<br>還沒拿到的也可以先點來聽發音；完成那一關，就會出現華語和釋義。`,
   level:()=>`<b>經驗怎麼來？</b>第一次完成一關 +30，再練一次 +5。<br>口說關卡平均 ${SPOKEN_PASS} 分以上，第一次達標再 +${SPOKEN_XP}。經驗夠了就會升級，換新的稱號。`
 };
 const infoBtn=(k,name)=>`<button class="info-btn" data-info="${k}" aria-label="${name}說明">i</button>`;
@@ -2451,13 +2460,14 @@ function renderCollect(body,tab){
     <h3 class="sec">詞卡${infoBtn("word","詞卡")}</h3>
     <div class="word-grid">
       ${MODULE_DEFS.map(m=>{
-        const has=state.wordCards.has(m.id);
-        return `<button class="word-card ${has?"":"locked"}" data-word="${m.id}" ${has?"":"disabled"}>
+        const has=state.wordCards.has(m.id),c=WORD_CARDS[m.id],f=wordForm(m.id);
+        return `<button class="word-card ${has?"":"locked"}" data-word="${m.id}" aria-label="${f.w}，點了聽發音">
           <div class="wc-art"><img src="${WORD_ART[m.id]||m.card}" alt="" loading="lazy"></div>
-          <b>${m.word}</b>
-          <span>${has?m.name+"・點了聽示範":"完成「"+m.name+"」拿到"}</span>
+          <b>${f.w}${icon("volume")}</b><em>${f.py}</em>
+          ${has?`<strong>${c.zh}</strong><p>${f.def||c.def}</p><small>${m.name}</small>`:`<small>完成「${m.name}」，就會出現華語和釋義</small>`}
         </button>`}).join("")}
-    </div>`;
+    </div>
+    <p class="word-src">用字、拼音、釋義：教育部《臺灣客語辭典》。發音：來上客教材。</p>`;
   bindCollectTabs(body);
   body.querySelector("#collection-player-name").textContent=playerName.textContent;
   body.querySelector("#char-card .char-stage>img").alt=playerName.textContent;
@@ -2471,8 +2481,9 @@ function renderCollect(body,tab){
     body.querySelector(`[data-hero="${hero}"]`).focus({preventScroll:true});
   }));
   body.querySelectorAll("[data-word]").forEach(b=>b.addEventListener("click",()=>{
-    const m=DEF(b.dataset.word);sGood();
-    toast("示範音：「"+m.word+"」。跟著唸一次吧。");
+    const id=b.dataset.word,f=wordForm(id);
+    playVoice(`assets/words/${dialect.id}/${id}.mp3`);
+    toast("聽聽看：「"+f.w+"」");
   }));
   body.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()=>{
     const it=SHOP.find(s=>s.id===b.dataset.buy);
@@ -2583,6 +2594,8 @@ const ABOUT_HTML=`
       <li>字型：Noto Sans TC、源石黑體（SIL OFL 授權）</li>
       <li>圖像：部分圖像以 AI 工具生成，再由人工挑選修整</li>
       <li>繪本〈𠊎中意讀書〉：文 LettaMachoga，圖 Wiehan de Jager，African Storybook Initiative（CC BY 4.0）</li>
+      <li>詞卡用字、拼音、釋義：教育部《臺灣客語辭典》（CC BY-ND 3.0 臺灣）</li>
+      <li>詞卡發音：來上客 12 年國教客語文學習入口網站教材（客家委員會，政府資料開放授權條款第 1 版）</li>
     </ul>
     <h3>聯絡我們</h3>
     <ul>
@@ -3196,7 +3209,7 @@ function finishQuiz(){
     <div class="se-lamp"><span class="se-rays"></span><span class="se-spark">${sparks}</span><img class="off" src="${lamp}-off.webp" alt=""><img class="on" src="${lamp}.webp" alt="點亮的花布燈籠"></div>
     <div class="se-info">
       <h2>${litGain?"燈籠點亮了！":first?"完成了！":"再練一次，更熟了！"}</h2>
-      <p class="se-line"><span>${m.name}</span>${litGain?`<span>點亮 <b>${state.lit}／${TOTAL_LIT}</b></span>`:""}<span>可用燈籠 <b>+${reward.bank}</b></span><span>經驗 <b>+${reward.xp+spokenBonus}</b>${spokenBonus?"（含口說達標）":""}</span>${first?`<span>詞卡 <b>${m.word}</b></span>`:""}</p>
+      <p class="se-line"><span>${m.name}</span>${litGain?`<span>點亮 <b>${state.lit}／${TOTAL_LIT}</b></span>`:""}<span>可用燈籠 <b>+${reward.bank}</b></span><span>經驗 <b>+${reward.xp+spokenBonus}</b>${spokenBonus?"（含口說達標）":""}</span>${first?`<span>詞卡 <b>${wordForm(m.id).w}</b></span>`:""}</p>
       ${lvNow>lvBefore?`<p class="se-lv slant-sm"><i>升級！Lv.${lvNow}</i>${lvTitle(lvNow)}</p>`:""}
       ${quiz.back?`<button class="gbtn gbtn-red slant-sm" id="settle-back">回${quiz.back.name}</button><button class="gbtn slant-sm" id="settle-street">到街道看燈籠</button>`:`<button class="gbtn gbtn-red slant-sm" id="settle-back">回街道看燈籠</button>`}
     </div>`;
@@ -3269,6 +3282,7 @@ refreshHUD();
 setTimeout(()=>toast("沿著石板路走，到家門口按 F，選一個關卡玩吧。"),600);
 
 </script>
+<script src="words.js"></script>
 <script src="api-base.js"></script>
 <script src="games/shell.js"></script>
 <script src="games/course.js"></script>

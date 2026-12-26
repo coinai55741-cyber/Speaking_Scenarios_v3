@@ -141,8 +141,9 @@ GAMES.wherehome=(()=>{
   async function send(){
     if(st!=="ask"||!got)return;
     const r=run;stopVoice();st="wait";mission();
-    const ok=clean(got)===clean(ASK)||cards(got)===clean(ASK)||(await HakkaSpeak.judge(ASK,got)).pass;
+    const j=clean(got)===clean(ASK)||cards(got)===clean(ASK)?{pass:true}:await HakkaSpeak.judge(ASK,got),ok=j.pass;
     if(r!==run||st!=="wait")return;
+    if(!ok&&j.unsure){st="ask";mission(DOWN,true);return}
     if(!ok){sBad(true);miss[who]=1;st="ask";mission("還差一點，請重新錄音唸出問句。",true);return}
     sGood(true);st="reply";hint=false;mission();
     later(()=>answer(),650);

@@ -658,9 +658,9 @@ const SCENARIOS_GRAPH = {
         altKeywords: ["文化園區", "文化", "北方", "向北", "往北", "北邊", "直走", "直行", "紅綠燈", "一個紅綠燈", "右邊", "向右", "右轉", "正手", "左前方", "倒手前", "倒手", "左邊"],
         npcRole: "熱心阿婆",
         npcAvatar: "👵",
-        npcSuccessResponse: "「哎唷～聽你恁樣講好清楚喔，恁仔細喔小朋友！」",
+        npcSuccessResponse: "「哎唷～聽你這樣說好清楚喔，謝謝你呀小朋友！」",
         mandarinNpcSuccessResponse: "「哎唷～聽你這樣說好清楚喔，謝謝你呀小朋友！」",
-        npcRetryResponse: "「阿婆笑等講：『小朋友，阿婆𠊎看得識地圖喔，頭擺有學過指北針！你看地圖右下角个指針，愛向哪一個方向行、去哪位呢？你再看等指針摎阿婆講好無？』」",
+        npcRetryResponse: "「阿婆笑著說：『小朋友，阿婆我看得懂地圖喔，以前有學過看指北針！你看地圖右下角的指針，從這裡是要往哪一個方向走、去哪裡呢？你再看著指針跟阿婆說一次好嗎？』」",
         mandarinNpcRetryResponse: "「阿婆笑著說：『小朋友，阿婆我看得懂地圖喔，以前有學過看指北針！你看地圖右下角的指針，從這裡是要往哪一個方向走、去哪裡呢？你再看著指針跟阿婆說一次好嗎？』」",
         nextNodeId: null
       }
@@ -1083,6 +1083,8 @@ const BUS_ARRIVE_ROUTES = {
 const SERVICE_DOWN_MSG = "⚠️ 客語辨識服務暫停中，不是你說錯喔。請稍後再試，或先去玩別關。";
 const AI_DOWN_MSG = "⚠️ AI 評分現在比較忙，不是你說錯喔。請等一下再說一次。";
 /* 等比較久時的說明：讓人知道還在等，不是當掉 */
+// 角色台詞只用 AI 回的；沒給，或夾了自己編的客語，就不顯示（不拿預寫的句子代替）
+const aiReply = (r) => { const t = String(r.dynamicNpcResponse || "").trim(); return /[𠊎𫣆𢯭摎毋恁个]/u.test(t) ? "" : t; };
 const AI_WAIT_MSGS = [[0, "聽到了！AI 正在想怎麼回答你，請稍候⋯⋯"], [5000, "AI 正在仔細想，有時要等十幾秒，請再等一下喔。"], [14000, "AI 今天比較忙，還在回答。遊戲沒有壞掉，不用重新整理喔。"]];
 const NO_SPEECH_MSG = "⚠️ 沒有聽清楚你說的話，請再說一次。";
 const MIC_UNAVAILABLE_MSG = "⚠️ 無法使用麥克風，請允許麥克風權限後再試一次。";
@@ -1184,6 +1186,8 @@ class HakkaASRAdapter {
     let pending = [];
     let segments = {};
     let ownedStream = null;
+    let stopped = false;
+    const ticketAbort = new AbortController();
 
     function currentText() {
       return Object.keys(segments)
@@ -1243,13 +1247,35 @@ class HakkaASRAdapter {
       if (closed) { try { stream.getTracks().forEach(t => t.stop()); } catch (e) {} return; }
       try {
         ownedStream = stream;
+        if (stopped) stopAudio();
+        else {
+          // 先收音、把聲音存著，邊等連線；不然開頭講的話會漏掉
+          audioContext = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
+          sourceNode = audioContext.createMediaStreamSource(stream);
+          processorNode = audioContext.createScriptProcessor(4096, 1, 1);
+          processorNode.onaudioprocess = (event) => {
+            if (closed || (ws && ws.readyState > 1)) return;
+            const pcm = HakkaASRAdapter.downsample(event.inputBuffer.getChannelData(0), audioContext.sampleRate, 16000);
+            if (ready) {
+              try { ws.send(pcm.buffer); } catch (e) {}
+            } else if (pending.length < 240) {
+              pending.push(pcm.buffer);
+            }
+          };
+          sourceNode.connect(processorNode);
+          processorNode.connect(audioContext.destination);
+        }
 
         // 1. 向後端取票 (/api/realtime-ticket)
+        const ticketTimer = setTimeout(() => ticketAbort.abort(), 12000);
         const ticketRes = await fetch(API_BASE + "/api/realtime-ticket", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ language: "hak" })
+          body: JSON.stringify({ language: "hak" }),
+          signal: ticketAbort.signal
         });
+        clearTimeout(ticketTimer);
 
         if (!ticketRes.ok) throw new Error(`取票失敗 HTTP ${ticketRes.status}`);
         const ticketData = await ticketRes.json();
@@ -1289,24 +1315,6 @@ class HakkaASRAdapter {
 
         // 還沒準備好（沒收到 180）就斷線＝服務沒連上
         ws.onclose = () => { if (!closed) { if (ready) finish(); else failServiceDown(); } };
-
-        // 3. 擷取音訊並即時轉為 16kHz PCM
-        audioContext = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioContext.state === "suspended") await audioContext.resume();
-
-        sourceNode = audioContext.createMediaStreamSource(stream);
-        processorNode = audioContext.createScriptProcessor(4096, 1, 1);
-        processorNode.onaudioprocess = (event) => {
-          if (!ws || ws.readyState > 1 || closed) return;
-          const pcm = HakkaASRAdapter.downsample(event.inputBuffer.getChannelData(0), audioContext.sampleRate, 16000);
-          if (ready) {
-            try { ws.send(pcm.buffer); } catch (e) {}
-          } else if (pending.length < 80) {
-            pending.push(pcm.buffer);
-          }
-        };
-        sourceNode.connect(processorNode);
-        processorNode.connect(audioContext.destination);
       } catch (err) {
         console.warn("[HakkaASRAdapter] 客委會即時 ASR 連線失敗：", err);
         failServiceDown();
@@ -1316,13 +1324,15 @@ class HakkaASRAdapter {
     return {
       stop: () => {
         stopAudio();
-        // 還在取票／連線時按停止：等它連上把錄好的音送完，最多等 5 秒；連不上就當服務暫停
-        const deadline = Date.now() + 5000;
+        // 還在取票／連線時按停止：等它連上把錄好的音送完，最多等 14 秒（和其他關一樣）；連不上就當服務暫停
+        if (stopped) return;
+        stopped = true;
+        const deadline = Date.now() + 14000;
         const tryEnd = () => {
           if (closed) return;
           if (ready && ws && ws.readyState === 1) {
             try { ws.send("EOS"); } catch (e) {}
-            setTimeout(() => finish(), 1200);
+            setTimeout(() => finish(), 8000); // 平常收到結束訊號就會先結束，這裡只是保險
             return;
           }
           if (Date.now() > deadline) { failServiceDown(); return; }
@@ -1358,8 +1368,31 @@ class HakkaToMandarinAdapter {
     engine: "external_mt", // "external_mt" (客委會 API) | "builtin" (本機字典)
     endpoint: API_BASE + "/api/translate",
     apiKey: "",
-    timeout: 4000
+    timeout: 10000
   };
+
+  /** 華語 → 客語漢字：角色台詞用。只用客委會 API，連不上就回空字串，不自己編 */
+  static async toHakka(mandarinText) {
+    const text = String(mandarinText || "").trim();
+    if (!text || text.length > 200) return "";
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), this.config.timeout);
+    try {
+      const res = await fetch(this.config.endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, mode: "hakka_zh_hk" }),
+        signal: controller.signal
+      });
+      const data = res.ok ? await res.json() : null;
+      return data && data.ok ? String(data.output || "").trim() : "";
+    } catch (err) {
+      console.warn("[HakkaToMandarinAdapter] 華語轉客語連不上：", err);
+      return "";
+    } finally {
+      clearTimeout(timer);
+    }
+  }
 
   // 內建 60+ 組高頻生活情境客語詞彙對照表
   static HAKKA_MANDARIN_DICT = [
@@ -1433,16 +1466,16 @@ class HakkaToMandarinAdapter {
             "Content-Type": "application/json",
             ...(this.config.apiKey ? { Authorization: `Bearer ${this.config.apiKey}` } : {})
           },
-          body: JSON.stringify({ text: hakkaText, input: hakkaText, source_lang: "hakka", target_lang: "zh-TW" }),
+          body: JSON.stringify({ text: hakkaText, mode: "hakka_hk_zh" }),
           signal: controller.signal
         });
         clearTimeout(timer);
 
         if (res.ok) {
           const data = await res.json();
-          if (data.ok && data.translatedText) {
+          if (data.ok && data.output) {
             return {
-              mandarinText: data.translatedText,
+              mandarinText: data.output,
               hitTerms: ["客委會API轉譯"]
             };
           }
@@ -1607,7 +1640,8 @@ class LLMServiceAdapter {
       `     * 【判定】：isMatch: false。`,
       `     * 【NPC 對話 (dynamicNpcResponse)】：NPC 根據學生說的話做出真實生動的情境引導與回絕，引導他完成本關目標！`,
       `     * 🚫【嚴禁命令背誦特定台詞】：NPC 絕對【嚴禁】在對話中直接命令學生說出特定句型（例：【絕對嚴禁】說『請說：...』、『你跟我說「...」』、『你大聲說「...」好嗎？』、『請你唸出...』）！NPC 應透過自然的生活觀察與親切提問來啟發學生，保持真實日常感。`,
-      `4. 輸出規範：請嚴格回傳標準 JSON 格式。`
+      `4. 【台詞語言】：dynamicNpcResponse 與 feedback 一律只用自然的華語（國語）書寫，不論學生說的是客語還是華語。🚫 嚴禁自行編寫或夾雜客語字詞句子（例如 𠊎、毋、恁仔細、摎、个），料理名稱（粄條、米苔目等）除外。`,
+      `5. 輸出規範：請嚴格回傳標準 JSON 格式。`
     ].join("\n");
   }
 
@@ -1653,7 +1687,7 @@ class LLMServiceAdapter {
       `  "hitKeywords": ["命中之概念詞"],`,
       `  "missingKeywords": ["缺漏之概念詞"],`,
       `  "feedback": "教學引導短評",`,
-      `  "dynamicNpcResponse": "NPC 角色針對學生發言的情境回覆對話（20-35字，親切自然生活口語）"`,
+      `  "dynamicNpcResponse": "NPC 角色針對學生發言的情境回覆對話（20-35字，親切自然的華語，嚴禁自行編寫客語）"`,
       `}`
     ].filter(Boolean).join("\n");
   }
@@ -1888,7 +1922,7 @@ class LLMServiceAdapter {
       if (matchedChoice) {
         dynamicNpcResponse = isMandarin
           ? (matchedChoice.mandarinGuideResponse || matchedChoice.guideResponse || "「好的，往這個方向走喔！」")
-          : (matchedChoice.guideResponse || "「好个，照等這隻方向行喔！」");
+          : (matchedChoice.guideResponse || "「好的，往這個方向走喔！」");
       } else {
         dynamicNpcResponse = isMandarin
           ? (nodeConfig.mandarinNpcSuccessResponse || nodeConfig.npcSuccessResponse || "「很好！說得非常清楚！」")
@@ -2132,56 +2166,38 @@ class SpeechService {
     let feedbackMsg = isMatch ? "辨識成功！語意明確且符合情境交流。" : "情境語意未達標，請參考提示再說一次。";
 
     if (askingForRecommendation) {
-      customNpcResponse = isMandarinMode
-        ? "「我們店裡的招牌是現煮湯粄條跟客家小炒，香噴噴的，你要來一碗哪一樣呢？」"
-        : "「𠊎兜店裡个招牌係現煮湯粄條同客家小炒，當香喔，你愛食哪一隻呢？」";
+      customNpcResponse = "「我們店裡的招牌是現煮湯粄條跟客家小炒，香噴噴的，你要來一碗哪一樣呢？」";
       feedbackMsg = "老闆已為您推薦招牌菜色，請開口點選想吃的餐點喔！";
     } else if (unavailableFoodOrdered) {
-      customNpcResponse = isMandarinMode
-        ? `「喔！同學，我們是現煮客家熱炒小吃店，沒有賣${unavailableFoodOrdered}啦！要不要來一碗我們招牌的現煮湯粄條或客家小炒呢？」`
-        : `「喔！同學，𠊎兜係現煮客家小吃店，無賣${unavailableFoodOrdered}啦！愛來一碗招牌湯粄條無？」`;
+      customNpcResponse = `「喔！同學，我們是現煮客家熱炒小吃店，沒有賣${unavailableFoodOrdered}啦！要不要來一碗我們招牌的現煮湯粄條或客家小炒呢？」`;
       feedbackMsg = `小吃店未販售「${unavailableFoodOrdered}」，請參考菜單點選湯粄條或客家小炒喔！`;
     } else if (isColdClothesWarning) {
-      customNpcResponse = isMandarinMode
-        ? "「哎呀！外面寒風刺骨只有十度，穿短袖短褲出門會感冒著涼啦！快去換厚外套或大衣穿暖再出門！」"
-        : "「哎呀！外背風當冷，著短袖會冷著啦！遽遽去換大衫穿暖暖喔！」";
+      customNpcResponse = "「哎呀！外面寒風刺骨只有十度，穿短袖短褲出門會感冒著涼啦！快去換厚外套或大衣穿暖再出門！」";
       feedbackMsg = "天氣寒冷，請選擇大衣、毛衣或圍巾等保暖衣物喔！";
     } else if (isHotClothesWarning) {
-      customNpcResponse = isMandarinMode
-        ? "「哎呀！外面太陽好大好熱、氣溫三十多度，穿厚大衣和毛衣出門會滿頭大汗中暑啦！快去換清涼短袖、戴上遮陽帽喔！」"
-        : "「哎呀！外背日頭當大當熱，著大衫會流汗著痧啦！遽遽換短袖戴帽仔喔！」";
+      customNpcResponse = "「哎呀！外面太陽好大好熱、氣溫三十多度，穿厚大衣和毛衣出門會滿頭大汗中暑啦！快去換清涼短袖、戴上遮陽帽喔！」";
       feedbackMsg = "天氣炎熱，請選擇短袖、遮陽帽等輕便防曬衣物喔！";
     } else if (isRainGearWarning) {
-      customNpcResponse = isMandarinMode
-        ? "「看著窗外滴滴答答在下雨呢！不帶雨傘或雨衣出門，衣服和書包馬上就會淋成落湯雞感冒啦！快去玄關拿雨傘或穿上雨衣再出門喔！」"
-        : "「看著外背落雨呢！無帶遮仔著雨衣，衫同書包會淋濕濕啦！遽遽去拿遮仔著雨衣出門喔！」";
+      customNpcResponse = "「看著窗外滴滴答答在下雨呢！不帶雨傘或雨衣出門，衣服和書包馬上就會淋成落湯雞感冒啦！快去玄關拿雨傘或穿上雨衣再出門喔！」";
       feedbackMsg = "下雨天路滑容易淋濕，請記得帶雨傘或穿雨衣喔！";
     } else if (nid === "zoo_meet_point" && (hasMissingPersons || !isMatch)) {
-      customNpcResponse = isMandarinMode
-        ? "「那我們再等一下下，等全部人都到齊、都參觀完了之後再出發喔！」"
-        : "「該𠊎兜過等一下仔，等全部人都到齊、都參觀好後再出發喔！」";
+      customNpcResponse = "「那我們再等一下下，等全部人都到齊、都參觀完了之後再出發喔！」";
       feedbackMsg = "同學尚未全員到齊或尚未完成參觀報告，請等大家都到齊後再向老師報告出發喔！";
     } else if (nid === "bus_arrive" && isOfferingToWalkTogether && !isMatch) {
-      customNpcResponse = isMandarinMode
-        ? "「哎唷～小朋友你真貼心！不過阿婆想學看地圖自己走，你指著地圖跟我說說看，我們要先往哪個方向走、去哪裡呢？你會不會看指針呢？」"
-        : "「哎唷～細妹仔/細倈仔你正經當貼心！毋過阿婆想學看地圖仰般自家行，你比等地圖摎阿婆講，𫣆俚愛先向哪一個方向行、去哪位呢？你曉得看指針無？」";
+      customNpcResponse = "「哎唷～小朋友你真貼心！不過阿婆想學看地圖自己走，你指著地圖跟我說說看，我們要先往哪個方向走、去哪裡呢？你會不會看指針呢？」";
       feedbackMsg = "阿婆很稱讚您的貼心，但她想學習看地圖自己走，請看著地圖指針說明走法喔！";
     } else if (isMatch && nid === "zoo_start" && /打折|算便宜|優惠/.test(normalizedCleanText)) {
-      customNpcResponse = isMandarinMode
-        ? "「同學，學生票已經是優惠票價了，沒辦法再打折囉！這是你們的三張學生票，祝你們玩得開心！」"
-        : "「同學，學生票已經係優惠價了，無辦法過打折囉！這係你兜个三張學生票，祝你兜搞得歡喜！」";
+      customNpcResponse = "「同學，學生票已經是優惠票價了，沒辦法再打折囉！這是你們的三張學生票，祝你們玩得開心！」";
       feedbackMsg = "成功購票！售票員已向您說明票價規定。";
     } else if (isMatch && nid === "food_step1" && /打折|算便宜|生日|優惠/.test(normalizedCleanText)) {
-      customNpcResponse = isMandarinMode
-        ? "「我們小本經營沒辦法打折啦，但我幫你湯頭煮大碗一點！這是你的餐點，請稍坐等候喔！」"
-        : "「𠊎兜小本生意無辦法打折啦，但𠊎幫你湯煮大碗一點！這係你點个餐，請去坐等喔！」";
+      customNpcResponse = "「我們小本經營沒辦法打折啦，但我幫你湯頭煮大碗一點！這是你的餐點，請稍坐等候喔！」";
       feedbackMsg = "成功點餐！老闆已幽默說明並幫您準備餐點。";
     } else if (studentHasWrongQuantity) {
       customNpcResponse = isMandarinMode ? (nodeConfig.mandarinNpcRetryResponse || nodeConfig.npcRetryResponse) : nodeConfig.npcRetryResponse;
       feedbackMsg = "數量不符，請確認正確數量後再試一次。";
     } else if (requiresPoliteness && !studentHasPoliteness) {
       customNpcResponse = isMandarinMode ? (nodeConfig.mandarinNpcRetryResponse || nodeConfig.npcRetryResponse) : nodeConfig.npcRetryResponse;
-      feedbackMsg = "缺少道謝或禮貌問候，請記得說聲謝謝（客語：恁仔細）喔！";
+      feedbackMsg = "缺少道謝或禮貌問候，請記得說聲謝謝喔！";
     } else if (!isMatch) {
       customNpcResponse = isMandarinMode ? (nodeConfig.mandarinNpcRetryResponse || nodeConfig.npcRetryResponse) : nodeConfig.npcRetryResponse;
       feedbackMsg = "語意未達標，請參考情境提示再說一次。";
@@ -2375,7 +2391,7 @@ class GraphStateManager {
     this.initFreshScenario(scenarioId);
   }
 
-  addChatMessage({ stageId, stageTitle, sender, speakerName, avatar, text, isMatch = true }) {
+  addChatMessage({ stageId, stageTitle, sender, speakerName, avatar, text, textZh, isMatch = true }) {
     if (!this.chatHistory) this.chatHistory = [];
     const now = new Date();
     const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -2387,6 +2403,7 @@ class GraphStateManager {
       speakerName: speakerName || (sender === "user" ? "你" : "NPC"),
       avatar: avatar || (sender === "user" ? "🧒" : "👵"),
       text: text || "",
+      textZh: textZh || "", // 角色台詞的華語原句，只給 AI 看對話歷程用
       isMatch: isMatch !== undefined ? isMatch : true,
       time: timeStr
     };
@@ -2400,7 +2417,7 @@ class GraphStateManager {
     const lines = ["【本情境先前對話歷程（學生已說過的內容與 NPC 回應紀錄）】："];
     this.chatHistory.forEach((msg) => {
       const roleStr = msg.sender === "user" ? "學生" : msg.speakerName;
-      lines.push(`- [${msg.stageTitle}] ${roleStr}: ${msg.text}`);
+      lines.push(`- [${msg.stageTitle}] ${roleStr}: ${msg.textZh || msg.text}`);
     });
     return lines.join("\n");
   }
@@ -3612,6 +3629,11 @@ class UIController {
       scenario,
       speechMode: this.state.speechMode,
       dialogueHistoryText
+    }).then(async (r) => {
+      // AI 用華語回，再由客委會 API 轉成客語給學生看；轉不出來就顯示華語原句
+      r.replyZh = aiReply(r);
+      r.reply = (r.isFromAPI && !isMandarinMode && await HakkaToMandarinAdapter.toHakka(r.replyZh)) || r.replyZh;
+      return r;
     }).finally(() => {
       waitTimers.forEach(clearTimeout);
       if (this.els.statusTip) {
@@ -3620,7 +3642,7 @@ class UIController {
       }
     });
     // AI（Gemini）連不上：一般使用者鎖住這題；開發者模式照舊顯示本地規則判定
-    if (!evalResult.isFromAPI && !evalResult.isRateLimited && !this.state.isDevMode) {
+    if (!evalResult.isFromAPI && !this.state.isDevMode) {
       this.updatePipelineStep(3, "fail", evalResult);
       this.showServiceNotice(AI_DOWN_MSG, "ai");
       return;
@@ -3645,7 +3667,7 @@ class UIController {
       if (this.els.statusDot) this.els.statusDot.className = "status-dot is-success";
 
       const currentNode = this.state.getCurrentNode();
-      dynamicReply = evalResult.dynamicNpcResponse || nodeConfig.mandarinNpcSuccessResponse || nodeConfig.npcSuccessResponse;
+      dynamicReply = evalResult.reply;
 
       // 若為「選擇節點」
       if (currentNode.nodeType === "選擇") {
@@ -3724,19 +3746,19 @@ class UIController {
         if (this.els.nextStepBtnText) this.els.nextStepBtnText.textContent = "繼續前進 ➔";
         if (this.els.nextStepBtn) this.els.nextStepBtn.hidden = false;
       }
-      if (this.els.npcResponseSection) this.els.npcResponseSection.hidden = false;
+      if (this.els.npcResponseSection) this.els.npcResponseSection.hidden = !dynamicReply;
     } else {
       SoundFX.error();
       if (this.els.statusDot) this.els.statusDot.className = "status-dot is-error";
       if (this.els.nextStepBtn) this.els.nextStepBtn.hidden = true;
-      dynamicReply = evalResult.dynamicNpcResponse || (isMandarinMode ? (nodeConfig.mandarinNpcRetryResponse || nodeConfig.npcRetryResponse) : nodeConfig.npcRetryResponse);
+      dynamicReply = evalResult.reply;
       if (this.els.npcDialogText) {
         this.els.npcDialogText.textContent = dynamicReply;
       }
       if (this.els.statusTip) {
         this.els.statusTip.textContent = isMandarinMode ? "⚠️ 華語語意未達標，請依照提示再試一次。" : "⚠️ 發音或關鍵字未命中，請參考提示再試一次。";
       }
-      if (this.els.npcResponseSection) this.els.npcResponseSection.hidden = false;
+      if (this.els.npcResponseSection) this.els.npcResponseSection.hidden = !dynamicReply;
     }
 
     // 💬 同步寫入 LINE 連續對話歷程
@@ -3750,13 +3772,14 @@ class UIController {
       text: userText,
       isMatch: evalResult.isMatch
     });
-    this.state.addChatMessage({
+    if (dynamicReply) this.state.addChatMessage({
       stageId: this.state.currentNodeId,
       stageTitle: stageTitle,
       sender: "npc",
       speakerName: nodeConfig.npcRole || "NPC",
       avatar: nodeConfig.npcAvatar || "👵",
       text: dynamicReply,
+      textZh: evalResult.replyZh,
       isMatch: evalResult.isMatch
     });
     this.renderChatStream();
@@ -4181,7 +4204,7 @@ class UIController {
 
     // 2. NPC 回應區塊
     if (this.els.npcResponseSection) {
-      this.els.npcResponseSection.hidden = false;
+      this.els.npcResponseSection.hidden = !savedInteraction.dynamicReply;
     }
     if (this.els.npcAvatar) {
       this.els.npcAvatar.textContent = savedInteraction.npcAvatar || node.npcAvatar || "👵";
@@ -4505,7 +4528,7 @@ class UIController {
       } else {
         this.els.statusTip.textContent = isMandarin
           ? "請在下方點選桌上的物品（水壺、雨傘、毛巾、點心）開始整理！"
-          : "請在下方點選桌頂个東西（水壺、遮仔、毛巾、點心）開始整理！";
+          : "請在下方點選桌上的物品（水壺、雨傘、毛巾、點心）開始整理！";
       }
     }
 
