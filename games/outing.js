@@ -84,12 +84,12 @@ GAMES.outing=(()=>{
     $("#ou-skip").hidden=false;
     if(r.silent){say("沒有聽清楚聲音，請靠近麥克風再唸一次。");return}
     if(!r.pass){
-      sBad();wrong++;
+      sBad(true);wrong++;
       if(wrong>=3){fin.add(at);$("#ou-open").hidden=false;$("#ou-skip").hidden=true;say("這題先到這裡，可以按「下一題」繼續，也可以再唸一次。","bad")}
       else say("發音還不太一樣喔！請點「聽一聽」重聽，再挑戰一次。","bad");
       return;
     }
-    okay[at]=true;fin.add(at);score+=20;sGood();setTimeout(()=>beep(1568,.2,"triangle",.05),260);
+    okay[at]=true;fin.add(at);score+=20;sGood(true);setTimeout(()=>beep(1568,.2,"triangle",.05),260);
     $("#module-screen").classList.add("solved");hud();
     say(["太棒了！你說得真清楚！","答對了！你表現真棒！","太棒了！","太棒了！你又答對了！","太厲害了！"][at],"good");
     const last=at===Q.length-1;

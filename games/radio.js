@@ -162,7 +162,7 @@ GAMES.radio=(()=>{
       if(Object.keys(done).length===q().span.length)finish();
       return;
     }
-    clean=false;combo=0;hud();sBad();
+    clean=false;combo=0;hud();sBad(true);
     s.classList.remove("bad");void s.offsetWidth;s.classList.add("bad");setTimeout(()=>s.classList.remove("bad"),720);
     const p=$(".rd-panel");p.classList.remove("quake");void p.offsetWidth;p.classList.add("quake");
     const bare=x=>x.replace(/[ˊˇˋ+]/g,"");
@@ -179,7 +179,7 @@ GAMES.radio=(()=>{
   function finish(){
     fixed++;
     if(clean){combo++;cleanN++;sig=Math.min(100,sig+12);best=Math.max(best,combo)}else{combo=0;sig=Math.min(100,sig+7)}
-    hud();sGood();
+    hud();sGood(clean);
     $("#rd-ans").disabled=true;$("#rd-rec").disabled=false;$("#rd-next").disabled=i>=RADIO_Q.length-1;
     /* 雜訊收掉，這句話的圖出現 */
     $("#rd-pic").alt=`${line().role}：${line().ch.join("")}`;

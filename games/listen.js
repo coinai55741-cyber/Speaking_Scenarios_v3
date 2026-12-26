@@ -115,12 +115,12 @@ GAMES.listen=(()=>{
     const inp=$("#ls-inp"),ans=clean(inp.value);
     if(!ans){say("請先輸入客語正字再送出。");return}
     if(ans!==clean(q().w)){
-      tries++;sBad();
+      tries++;sBad(true);
       inp.className="";void inp.offsetWidth;inp.className="bad";later(()=>{inp.className=""},450);
       say(tries>=3?"還是不對喔。再仔細聽一次 —— 也可以點「跳過這題」看答案。":"和錄音不太一樣喔。再聽一次試試看。","bad");
       return;
     }
-    right++;sGood();$("#module-screen").classList.add("stamped");
+    right++;sGood(true);$("#module-screen").classList.add("stamped");
     say(tries?`答對了（共試了 ${tries+1} 次）`:"一次就答對了！","good");
     reveal();tip("蓋好郵戳，可以寄了！");
     later(()=>playVoice(q().au),420);

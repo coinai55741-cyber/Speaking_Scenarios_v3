@@ -85,7 +85,7 @@ GAMES.reading=(()=>{
     res(r.pass?"good":"bad",r.pass?r.ok===r.n?"全部念對了，非常棒！":"通過了！":"聲波斷掉了，再試一次把它接起來！",i=>hit[i]?"hit":"miss");
     $("#rg-res span").textContent=`命中 ${r.ok} / ${r.n} 字　${pct}%`;
     if(r.pass){if(r.wav){if(takes[at])URL.revokeObjectURL(takes[at]);takes[at]=URL.createObjectURL(r.wav)}
-      const neu=!passed.has(at);passed.add(at);lamps(neu?at:-1);sGood()}else sBad();
+      const neu=!passed.has(at);passed.add(at);lamps(neu?at:-1);sGood(true)}else sBad(true);
   }
   function step(){if(done)return;if(at<L().w.length-1){at++;show()}else over()}
   function over(){

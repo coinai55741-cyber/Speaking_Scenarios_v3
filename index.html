@@ -1258,7 +1258,7 @@ function passPart(m,i){
   (state.parts[m.id]=state.parts[m.id]||[]).push(i);saveProgress();
 }
 /* 選課的分頁上，通過的小關打勾 */
-const markParts=(m,li)=>{if(li>=0)COURSE.set(m,li);$$("#module-screen .ls-tabs button").forEach((b,i)=>b.classList.toggle("ok",partOk(m,i)))};
+const markParts=(m,li)=>{if(li>=0){COURSE.set(m,li);trackPage(`play/${m.id}/${li+1}`,`${m.name}・第 ${li+1} 小關`);track("lesson_part",{lesson:m.id,part:li+1})}$$("#module-screen .ls-tabs button").forEach((b,i)=>b.classList.toggle("ok",partOk(m,i)))};
 const nextModule=()=>REC_ORDER.map(DEF).find(m=>!isDone(m.id))||null;
 const SPOKEN_PASS=80,SPOKEN_XP=10;
 /* 等級：經驗門檻＋稱號。16 關全部點亮＝480 經驗，剛好升到 Lv.8；門檻不高於舊版同一級，舊進度不會掉級 */
@@ -1352,8 +1352,10 @@ function beep(freq,dur,type,vol){
   }catch(e){}
 }
 const sClick=()=>beep(660,.07,"triangle",.045);
-const sGood=()=>{beep(784,.12,"triangle",.06);setTimeout(()=>beep(1047,.16,"triangle",.06),110)};
-const sBad=()=>beep(220,.18,"sawtooth",.035);
+/* 參數只在作答時給：true 算答對／答錯，"done" 是沒有對錯的錄音題；裝飾、按鈕音效不給，就不會進統計 */
+const answered=(hit,how)=>{if(how&&state.inModule)track("answer_result",{lesson:quiz.def.id,question:$("#mod-qcount")?.textContent.split("　")[0].trim(),result:how==="done"?"done":hit?"correct":"wrong"})};
+const sGood=how=>{answered(true,how);beep(784,.12,"triangle",.06);setTimeout(()=>beep(1047,.16,"triangle",.06),110)};
+const sBad=how=>{answered(false,how);beep(220,.18,"sawtooth",.035)};
 const sFanfare=()=>{[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.22,"triangle",.065),i*130))};
 
 let toastTimer=null;
@@ -2137,6 +2139,7 @@ $("#minimap").addEventListener("click",()=>openPanel("map"));
 function interact(){
   if(state.talking||state.inModule||state.panelOpen||state.menuOpen||!nearTarget||performance.now()-talkClosedAt<300)return;
   sClick();
+  track("street_interact",{kind:nearTarget.kind,label:nearTarget.label});
   if(nearTarget.kind==="building"){
     const b=nearTarget.b;
     if(b.modules.length)openLocMenu(b);
@@ -2162,7 +2165,7 @@ function interact(){
 }
 function openLocMenu(b){
   closeDialogue();
-  state.menuOpen=true;player.target=null;
+  state.menuOpen=true;player.target=null;trackPage("place/"+b.id,b.name);
   const npc=NPC_LINES[LOC_NPC[b.id]];
   const nxt=nextModule();
   const menu=$("#loc-menu");
@@ -2193,6 +2196,7 @@ function openLocMenu(b){
   $("#lm-close").addEventListener("click",()=>{sClick();closeLocMenu()});
 }
 function closeLocMenu(){
+  if(state.menuOpen)trackPage("street","街道");
   state.menuOpen=false;
   $("#loc-menu").classList.remove("show");
 }
@@ -2296,7 +2300,7 @@ function openPanel(id){
   });
   closeDialogue();closeLocMenu();holdBack();
   state.panelOpen=true;
-  const meta=PANEL_META[id];
+  const meta=PANEL_META[id];trackPage("panel/"+id,meta.title);
   $("#panel").innerHTML=`
     <div class="panel-head">
       <div class="ph-ic slant-sm">${icon(meta.ic)}</div>
@@ -2310,6 +2314,7 @@ function openPanel(id){
 }
 function closePanel(){hideInfoTip();
   toolbar.querySelector(".tool-btn.active")?.classList.remove("active");
+  if(state.panelOpen&&!state.inModule)trackPage("street","街道");
   state.panelOpen=false;
   $("#panel-overlay").classList.remove("open");
 }
@@ -2422,6 +2427,7 @@ function faceMing(){
 }
 addEventListener("resize",faceMing);
 function renderCollect(body,tab){
+  trackPage("panel/collect"+(tab?"/"+tab:""),{badge:"收藏冊・成就",record:"收藏冊・練習紀錄"}[tab]||"收藏冊");
   if(tab==="badge"){renderBadges(body);return}
   if(tab==="record"){renderRecords(body);return}
   body.innerHTML=`
@@ -2597,7 +2603,7 @@ const PRIVACY_HTML=`
     <h3>二、網站使用統計（Google Analytics）</h3>
     <p>我們用 Google Analytics 了解大家怎麼使用網站，好把遊戲做得更好。它會用 Cookie 記錄：</p>
     <ul>
-    <li>看了哪些頁面、玩了哪一課、答對或答錯、跳過哪一題、選了哪個腔調、有沒有點去「來上客」；</li>
+    <li>看了哪些頁面、點了哪些按鈕、玩了哪一課、答對或答錯、跳過哪一題、選了哪個腔調、有沒有點去「來上客」；</li>
     <li>使用的裝置（電腦、手機、平板）、瀏覽器和大概的地區（例如城市）。</li>
     </ul>
     <p>我們已經關閉 Google 的廣告和個人化功能，也不會把你輸入的文字送進統計。這些資料只用來看整體使用情形，不會用來辨認你是誰。</p>
@@ -2740,7 +2746,7 @@ window.addEventListener("popstate",()=>{
 function enterModule(id,back=null){
   if(state.inModule)return;
   const m=DEF(id);if(!m)return;
-  quiz.back=back;holdBack();
+  quiz.back=back;holdBack();trackPage("play/"+id,m.name);
   transition(m.where+"・"+m.group,m.name,()=>{
     state.inModule=true;applyVolume();
     quiz.def=m;quiz.idx=0;quiz.correct=0;quiz.scores=[];
@@ -2804,6 +2810,7 @@ function buildEmbed(m){
     <div class="g-over" id="g-over" hidden></div>
   </section>
   <div id="settle"></div>`;
+  $("#em-frame").addEventListener("load",e=>trackFrame(e.target));
   $("#mod-leave").addEventListener("click",leaveModule);
   $("#em-done").addEventListener("click",()=>{sClick();finishQuiz()});
   emParts(m);
@@ -2932,7 +2939,7 @@ function answerChoice(i,btn){
     quiz.scores.push(score);
     btn.classList.add("correct");
     $$("#choice-grid .choice-btn").forEach(b=>b.disabled=true);
-    sGood();
+    sGood(true);
       hintCloud(null);tableTop(m,q,true);meSay(q.w?wordLines(q,true):`<b>${q.options[q.ans]}</b>`);
       if(q.au)setTimeout(()=>{if(quiz.def===m&&quiz.answered&&m.qs[quiz.idx]===q&&state.inModule)playVoice(q.au)},450);
       $("#replay-label").textContent=q.au?"再聽一次":"提示";$("#replay-btn").hidden=!q.au;
@@ -2941,7 +2948,7 @@ function answerChoice(i,btn){
     $("#skip-btn").disabled=true;
   }else{
     btn.classList.add("wrong");btn.disabled=true;
-    sBad();
+    sBad(true);
     showFeedback(false,null,"<b>"+plateName(npc.name)+"：</b>"+npc.bad+"<br>再選一次看看喔。");
   }
 }
@@ -3013,12 +3020,12 @@ function tileCheck(m,q){
     const first=quiz.attempts===1&&!quiz.hinted,score=first?100:70;
     quiz.answered=true;quiz.scores.push(score);
     if(first){quiz.correct++;quiz.combo++}else quiz.combo=0;
-    slots.classList.add("ok");tileDraw();tileSlab(q,true);sGood();
+    slots.classList.add("ok");tileDraw();tileSlab(q,true);sGood(true);
     showFeedback(true,score,name+npc.good);
     $("#next-btn").disabled=false;$("#skip-btn").disabled=true;$("#replay-btn").hidden=true;
     setTimeout(()=>{if(state.inModule&&quiz.def===m&&quiz.answered&&m.qs[quiz.idx]===q)playVoice(q.au)},500);
   }else{
-    quiz.locked=true;quiz.combo=0;slots.classList.add("bad");sBad();
+    quiz.locked=true;quiz.combo=0;slots.classList.add("bad");sBad(true);
     showFeedback(false,null,name+npc.bad);
     setTimeout(()=>{if(quiz.def!==m||m.qs[quiz.idx]!==q)return;slots.classList.remove("bad");quiz.placed=[];quiz.locked=false;tileDraw()},620);
   }
@@ -3108,7 +3115,7 @@ function endHold(){
   }
   const score=Math.min(98,Math.round(80+Math.min(held,2.2)*7+Math.random()*5));
   quiz.answered=true;quiz.correct++;quiz.scores.push(score);
-  sGood();
+  sGood(true);
     const q=quiz.def.qs[quiz.idx];
     meSay(quiz.def.read?"<b>唸好了！</b>":wordLines(q));$("#food-layer").classList.add("cheer");
     hintCloud(null);if(!quiz.def.read)$("#replay-label").textContent="重念";
@@ -3140,6 +3147,7 @@ function exitToStreet(night,line,street){
     state.inModule=false;muteBgm(false);
     closeEmbed();const ms=$("#module-screen");if(ms)ms.classList.remove("open");
     const st=$("#settle");if(st)st.classList.remove("open");
+    trackPage("street","街道");
     if(back){openPanel(back.panel);$("#panel-body").scrollTop=back.top}
   },()=>{
     checkBadges();
@@ -3155,6 +3163,7 @@ function finishQuiz(){
   const first=!isDone(m.id);
   const litBefore=state.lit,lvBefore=levelOf(state.xp);
   if(first)state.done.add(m.id);
+  trackPage("play/"+m.id+"/lantern",m.name+"・點燈");
   track("lesson_complete",{lesson:m.id});
   state.lit=Math.min(TOTAL_LIT,state.done.size);
   const litGain=state.lit-litBefore;

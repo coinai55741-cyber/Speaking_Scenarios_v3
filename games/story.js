@@ -176,7 +176,7 @@ GAMES.story=(()=>{
         text=(Array.isArray(v)?v.join(""):typeof v==="string"?v:"").trim();
         if(d.error||d.ok===false||!text||text.length>4000)throw new Error("empty");
       }
-      a.text=text;a.done=true;sGood();feedback(true);set("feedback",at===P.length-1?"本段朗讀已送出，可以聽聽自己的聲音。":"你已經讀完整段短文！可以聽聽自己的聲音。");
+      a.text=text;a.done=true;sGood("done");feedback(true);set("feedback",at===P.length-1?"本段朗讀已送出，可以聽聽自己的聲音。":"你已經讀完整段短文！可以聽聽自己的聲音。");
       $("#sy-next").focus({preventScroll:true});
     }catch(e){
       if(gone())return;

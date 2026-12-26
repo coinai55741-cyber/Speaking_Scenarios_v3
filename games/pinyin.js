@@ -111,12 +111,12 @@ GAMES.pinyin=(()=>{
     $("#pn-skip").disabled=false;
     if(r.silent){say("沒聽到聲音，請靠近麥克風再唸一次。");return}
     if(r.pass){passed();return}
-    sBad();wrong++;
+    sBad(true);wrong++;
     say("還差一點點，按「再聽一次」跟著唸看看。"+(wrong>=3?"<br>這題先到這裡，可以按「下一題」繼續，也可以再唸一次。":""),"bad");
     if(wrong>=3)$("#pn-next").hidden=false;
   }
   function passed(){
-    stage="done";right++;sGood();peek(false);
+    stage="done";right++;sGood(true);peek(false);
     $("#module-screen").classList.add("solved");
     $("#mod-qcount").textContent=`第 ${at+1} 題 / ${list.length}　答對 ${right}`;
     say(`唸對了：${q().w}`,"good");

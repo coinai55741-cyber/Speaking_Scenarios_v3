@@ -73,7 +73,7 @@ GAMES.breakfast=(()=>{
     if(r.silent){say("沒有聽清楚聲音，請再唸一次。");return}
     down=false;$("#bf-skip").disabled=false;
     if(!r.pass){
-      sBad();missed.add(at);fails[at]=(fails[at]||0)+1;
+      sBad(true);missed.add(at);fails[at]=(fails[at]||0)+1;
       if(r.partial)meSay(q().map((f,i)=>`<p><b>${r.okParts[i]?f.w:"⋯⋯"}</b></p>`).join(""));
       $("#mod-bubble").innerHTML="<b>再試一次！</b>";
       const more=fails[at]>=3;if(more)fin.add(at);
@@ -83,7 +83,7 @@ GAMES.breakfast=(()=>{
     }
     const before=missed.has(at),had=star.has(at);
     if(!before)star.add(at);
-    solved=true;fin.add(at);sGood();stars();peek(false);$("#module-screen").classList.add("solved");
+    solved=true;fin.add(at);sGood(true);stars();peek(false);$("#module-screen").classList.add("solved");
     $("#mod-bubble").innerHTML="<b>唸對了！</b>";meSay(words(true));
     const fl=$("#food-layer");fl.classList.remove("pop","cheer");void fl.offsetWidth;fl.classList.add("cheer");
     if(!before&&!had)$("#bf-stars").children[at].classList.add("got");

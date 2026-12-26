@@ -114,8 +114,8 @@ GAMES.scene=(()=>{
         if(x.silent){note("沒聽到聲音，請靠近麥克風再唸一次。","bad");return}
         const n=x.pass?3:x.score>=40?2:1;star(n);e("next").disabled=false;
         const id=li+w.k;best[id]=Math.max(best[id]||0,n);
-        if(x.pass){sGood();note("太棒了！發音非常正確。","good");setTimeout(()=>{if(alive(r)&&gate)e("next").focus({preventScroll:true})},60);return}
-        sBad();fails++;
+        if(x.pass){sGood(true);note("太棒了！發音非常正確。","good");setTimeout(()=>{if(alive(r)&&gate)e("next").focus({preventScroll:true})},60);return}
+        sBad(true);fails++;
         note(fails>=3?"這題先到這裡，可以按「完成，繼續」，也可以再唸一次。":n===2?"很接近了！再唸一次看看會更標準喔。":"和標準發音還有一點差距，請再試一次。","bad");
       }});
     return new Promise(ok=>{
@@ -225,8 +225,8 @@ GAMES.scene=(()=>{
         drop:(far,ev)=>{
           const hit=far&&baskets.find(b=>inside(b,ev));baskets.forEach(b=>b.classList.remove("hot"));
           if(!hit){home(el);return}
-          if(hit.dataset.taste===taste){el.classList.add("gone");sorted.add(k);sGood();play(k,true);line(`${k} 放好了！`,1900);if(sorted.size===4)finish()}
-          else{home(el);sBad();line(`毋著喔，${k} 毋係恁樣个味緒`,2600)}
+          if(hit.dataset.taste===taste){el.classList.add("gone");sorted.add(k);sGood(true);play(k,true);line(`${k} 放好了！`,1900);if(sorted.size===4)finish()}
+          else{home(el);sBad(true);line(`毋著喔，${k} 毋係恁樣个味緒`,2600)}
         }});
     });
     async function toSort(){

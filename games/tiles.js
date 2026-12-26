@@ -103,7 +103,7 @@ GAMES.tiles=(()=>{
   }
   function check(){
     if(placed.map(b=>b.dataset.c).join("")===cur.w){combo++;done(false);return}
-    busy=true;combo=0;sBad();$("#gt-slots").classList.add("bad");
+    busy=true;combo=0;sBad(true);$("#gt-slots").classList.add("bad");
     ask("順序或字不對喔，再聽一次試試看！","bad");
     later(()=>{busy=false;$("#gt-slots").classList.remove("bad");back(0);playVoice(au(cur));
       later(()=>{if(cur&&!busy)$("#gt-ask").innerHTML=`<small>請拼出</small><b>「${cur.c}」</b>`,$("#gt-ask").classList.remove("bad")},1300)},620);
@@ -115,7 +115,7 @@ GAMES.tiles=(()=>{
     placed.forEach(b=>{b.dataset.gone=1;b.classList.add("used");b.disabled=true});
     draw();$("#gt-slots").classList.add("ok");
     ["hint","ans","skip"].forEach(k=>{$("#gt-"+k).disabled=true});
-    if(!shown)sGood();
+    if(!shown)sGood(true);
     $("#gt-ask").className="gt-ask good";
     $("#gt-ask").innerHTML=`<small>${shown?"解答":combo>2?`連對 ${combo} 題！`:"答對了！"}</small><b>${cur.w}</b>`;
     hud();fly(idx);sentence(cur);
@@ -199,8 +199,8 @@ GAMES.tiles=(()=>{
         $("#gs-ans").textContent=o.w;$("#gs-pic").innerHTML=`<img src="${DIR+o.a[0]}" alt="${o.c}">`;$("#gs-pic").classList.add("on");
         $("#gs-hear").disabled=$("#gs-next").disabled=false;
         if(r.silent){res(`沒聽到聲音，正解是「${o.w}」。`);return}
-        if(r.pass){if(!said){said=true;right++}sGood();res(`答對了！就是「${o.w}」。`,"good");$("#gs-mic").disabled=true;return}
-        sBad();res(++miss>=3?"這題先到這裡，可以按「下一題」繼續，也可以再唸一次。":`發音還差一點點，正解是「${o.w}」—— 可點「聽正解」跟著唸。`,"bad");
+        if(r.pass){if(!said){said=true;right++}sGood(true);res(`答對了！就是「${o.w}」。`,"good");$("#gs-mic").disabled=true;return}
+        sBad(true);res(++miss>=3?"這題先到這裡，可以按「下一題」繼續，也可以再唸一次。":`發音還差一點點，正解是「${o.w}」—— 可點「聽正解」跟著唸。`,"bad");
       }});
     $("#gs-hear").addEventListener("click",()=>{if(!mic.busy())playVoice(au(o))});
     const go=()=>{sClick();mic.abort();stopVoice();at++;at<list.length?showSay():over()};

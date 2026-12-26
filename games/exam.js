@@ -122,7 +122,7 @@ const examGame=C=>{
     }
     if(rec[at]?.url)URL.revokeObjectURL(rec[at].url);
     lock=-1;rec[at]={...res,text,url:x.url,dur};
-    go(at,"done");sGood();setTimeout(()=>beep(1568,.2,"triangle",.05),260);
+    go(at,"done");sGood("done");setTimeout(()=>beep(1568,.2,"triangle",.05),260);
   }
   function done(){
     const q=Q[at],r=rec[at],last=at===N-1||count()===N;

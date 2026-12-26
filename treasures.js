@@ -53,6 +53,7 @@ function pickUpLostItems() {
   treasures.lost.forEach(item => {
     if (treasures.found.has(item.id) || Math.hypot(player.x - item.x, player.y - item.y) > 58) return;
     treasures.found.set(item.id, item.place + "後面");
+    track("treasure_found", { item: item.name });
     state.bank += LOST_REWARD;
     sFanfare();
     refreshHUD(true);
@@ -66,6 +67,7 @@ function searchGrass(point) {
   const distance = Math.hypot(point.x - treasures.secret.x, point.y - treasures.secret.y);
   if (distance <= Math.max(42, 24 / streetZoom())) {
     treasures.found.set(SECRET_ID, "草地裡");
+    track("treasure_found", { item: "幸運草" });
     treasures.secretFoundAt = performance.now();
     saveProgress();
     player.target = null;

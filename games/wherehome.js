@@ -143,8 +143,8 @@ GAMES.wherehome=(()=>{
     const r=run;stopVoice();st="wait";mission();
     const ok=clean(got)===clean(ASK)||cards(got)===clean(ASK)||(await HakkaSpeak.judge(ASK,got)).pass;
     if(r!==run||st!=="wait")return;
-    if(!ok){sBad();miss[who]=1;st="ask";mission("還差一點，請重新錄音唸出問句。",true);return}
-    sGood();st="reply";hint=false;mission();
+    if(!ok){sBad(true);miss[who]=1;st="ask";mission("還差一點，請重新錄音唸出問句。",true);return}
+    sGood(true);st="reply";hint=false;mission();
     later(()=>answer(),650);
   }
   function answer(){
@@ -155,8 +155,8 @@ GAMES.wherehome=(()=>{
     const t=setInterval(()=>{if(r!==run||st!=="reply")clearInterval(t);else if(voice!==a){clearInterval(t);go()}},400); /* 放不出來也要能往下 */
   }
   function ride(t){
-    if(t!==FRIEND[who][1]){sBad();miss[who]=1;mission("再聽一次回答，選對交通方式。",true);return}
-    sGood();done.push(who);const n=who;
+    if(t!==FRIEND[who][1]){sBad(true);miss[who]=1;mission("再聽一次回答，選對交通方式。",true);return}
+    sGood(true);done.push(who);const n=who;
     if(done.length<4){idle();$(`.wh-pals [data-n="${n}"]`).classList.add("pop");return}
     run++;halt();st="idle";who="";mission();later(()=>{snd("S2_m1_ok");over()},700);
   }

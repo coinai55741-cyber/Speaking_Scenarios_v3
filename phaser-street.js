@@ -52,12 +52,14 @@ class StreetScene extends Phaser.Scene {
       };
       const person = this.personAt(point);
       if (person) {
+        track("ui_click", { label: person.label, target: "street" });
         this.walkUpTo(person);
         return;
       }
       if (searchGrass(point)) return;
       const door = this.closest(point, this.spots.filter(spot => spot.kind === "building" && spot.b.modules.length));
       if (door) {
+        track("ui_click", { label: door.label, target: "street" });
         goToLocation(door.b);
       } else {
         player.target = {

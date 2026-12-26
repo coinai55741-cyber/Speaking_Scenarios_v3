@@ -75,6 +75,7 @@ let wishTab="wish";
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
 const giftOf=kind=>!state.wish[kind]?FIRST_GIFT[kind]:state.wish.day!==today()?DAILY_GIFT:0;
 function renderWish(body){
+  trackPage("panel/wish/"+wishTab,wishTab==="wish"?"許願池・許願":"許願池・票選");
   const gift=giftOf(wishTab),wish=wishTab==="wish";
   body.innerHTML=`
     <div class="sub-tabs" role="tablist">
