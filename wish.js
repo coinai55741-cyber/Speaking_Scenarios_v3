@@ -1,5 +1,5 @@
-/* 許願池與成就。欄位和收件的試算表和 demo_v2 的許願池同一份；票選項目照 v3 現有的關卡 */
-const WISH_URL="https://script.google.com/macros/s/AKfycbzyz755LpaY4nJti_LbDSkuIQ1vWtTFzODMOyk0eJnZnCQPq9hGFkqK9ZWQg-gYztTJ5g/exec";
+/* 許願池與成就。寫進 v3 自己的試算表，欄位格式和 demo_v2 相同；票選項目照 v3 現有的關卡 */
+const WISH_URL="https://script.google.com/macros/s/AKfycbwoP8DXPIUCqsMxI_nLIQgQiq9jermtIhl-bhakyTVrbcTQTxthbCVoHvm8aNhyF4xi/exec";
 const WISH_TOPICS={
   "飲食":"例如：我想學習台灣經典小吃的客語！",
   "家庭":"例如：我想學怎麼用客語跟阿公阿婆聊天、問候家人。",
