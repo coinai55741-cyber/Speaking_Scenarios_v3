@@ -42,8 +42,9 @@ const VOTE_INFO={
   "卡片裝飾":["cardwear","用燈籠跟阿明伯換裝飾，把角色卡打扮成自己的樣子。","collect:"],
   "稱號":["title","過關拿經驗就會升級，換上新的稱號。","collect:badge"]
 };
-/* 勾到一半先去玩，回來還在 */
-const voteDraft=new Set();
+/* 勾到一半先去玩，回來還在；收合和展開的樣子也記著 */
+const voteDraft=new Set(),voteFold=new Map();
+let wishDraft={};
 const FIRST_GIFT={wish:10,vote:5},DAILY_GIFT=2;
 
 /* ===== 街道上的水池 ===== */
@@ -83,25 +84,35 @@ function renderWish(body){
       <button role="tab" class="slant-sm" data-wt="vote" aria-selected="${!wish}">票選遊戲</button>
     </div>
     <p class="wi-gift">${icon("lantern")}<span>${gift?`${state.wish[wishTab]?"今天第一次送出":wish?"第一次許願":"第一次票選"}，送你 <b>${gift}</b> 盞可用燈籠${state.wish[wishTab]?"":"和一個成就"}。`:"今天的燈籠拿過了，還是可以繼續寫喔。"}</span></p>
+    <p class="wi-use">※僅提供「來上客」未來數位內容設計之參考，不另作其它用途</p>
     <form class="wi-form" id="wi-form" novalidate>
       ${wish?`
-      <fieldset><legend>我想學的主題</legend><div class="wi-chips">${Object.keys(WISH_TOPICS).map(t=>`<label><input type="radio" name="topic" value="${t}"><span>${t}</span></label>`).join("")}</div></fieldset>
-      <label class="wi-text"><span>補充說明</span><textarea name="sentence" maxlength="200" rows="3" placeholder="${WISH_TOPICS["其他"]}"></textarea><small>請不要寫姓名、學校或聯絡方式。<output id="wi-count">0</output> / 200</small></label>
-      <fieldset><legend>我是</legend><div class="wi-chips">${["學生","老師","家長","一般民眾"].map(t=>`<label><input type="radio" name="role" value="${t}"><span>${t}</span></label>`).join("")}</div></fieldset>`
+      <label class="wi-text"><span>我想學的主題${MUST}</span><select name="topic" required><option value="">請選擇</option>${Object.keys(WISH_TOPICS).map(t=>`<option>${t}</option>`).join("")}</select></label>
+      <label class="wi-text"><span>補充說明${MUST}</span><textarea name="sentence" maxlength="200" rows="4" required placeholder="${WISH_TOPICS["其他"]}"></textarea><small class="wi-note"><span>請不要寫姓名、學校或聯絡方式。</span><span><output id="wi-count">0</output> / 200</span></small></label>
+      <fieldset><legend>我是${MUST}</legend><div class="wi-chips wi-role">${["學生","老師","家長","一般民眾"].map(t=>`<label><input type="radio" name="role" value="${t}"><span>${t}</span></label>`).join("")}</div></fieldset>`
       :`<p class="wi-lead">你喜歡哪些遊戲內容？可以選很多個。沒玩過的，可以先去玩玩看再回來投。</p>
-      ${VOTE_GROUPS.map(([cat,name,items],g)=>`<fieldset><legend>${name}</legend>
-        ${items.some(i=>!i[1])?`<div class="wi-cards">${items.filter(i=>!i[1]).map(([t])=>voteCard(g,t)).join("")}</div>`:""}
-        ${items.filter(i=>i[1]).map(([t,subs])=>`<div class="wi-sub"><div class="wi-subhead"><b>${t}</b><div class="wi-chips"><label>${voteInput(g,t,"")}<span>這 ${subs.length} 個都要</span></label></div></div><div class="wi-cards">${subs.map(s=>voteCard(g,t,s)).join("")}</div></div>`).join("")}</fieldset>`).join("")}`}
+      <div class="vt">${VOTE_GROUPS.map(([cat,name,items],g)=>{const open=voteFold.get("g"+g)??true;return `<section class="vt-group">
+        <h3><button type="button" class="vt-head" data-fold="g${g}" aria-expanded="${open}"><b>${g+1}. ${name}</b><i>${foldText(open)}</i></button></h3>
+        <div class="vt-list"${open?"":" hidden"}>${items.some(i=>!i[1])?`<div class="wi-cards">${items.filter(i=>!i[1]).map(([t])=>voteCard(g,t)).join("")}</div>`:""}
+        ${items.filter(i=>i[1]).map(([t,subs])=>`<div class="wi-sub"><div class="wi-subhead"><b>${t}</b><div class="wi-chips"><label>${voteInput(g,t,"")}<span>這 ${subs.length} 個都要</span></label></div></div><div class="wi-cards">${subs.map(x=>voteCard(g,t,x)).join("")}</div></div>`).join("")}</div></section>`}).join("")}</div>`}
       <p class="wi-msg" id="wi-msg" role="alert"></p>
       <div class="wi-bar${wish?"":" stick"}"><button class="gbtn gbtn-red slant-sm" id="wi-send">${sendLabel()}</button></div>
-    </form>`;
+    </form>
+    <div class="wi-foot"><p>匿名許願，給新任務一點靈感！</p><button type="button" id="wi-privacy">隱私權說明</button></div>`;
   body.querySelectorAll("[data-wt]").forEach(b=>b.addEventListener("click",()=>{sClick();wishTab=b.dataset.wt;renderWish(body);body.scrollTop=0}));
   const form=$("#wi-form"),text=form.sentence;
+  if(wish){
+    form.topic.value=wishDraft.topic||"";text.value=wishDraft.sentence||"";$("#wi-count").textContent=text.value.length;
+    text.placeholder=WISH_TOPICS[form.topic.value]||WISH_TOPICS["其他"];
+    if(wishDraft.role)form.querySelector(`[value="${wishDraft.role}"]`).checked=true;
+    form.addEventListener("input",()=>{wishDraft=Object.fromEntries(new FormData(form))});
+  }
+  $("#wi-privacy").addEventListener("click",()=>{sClick();docFrom="wish";openPanel("privacy")});
   form.addEventListener("keydown",e=>e.stopPropagation());
   text?.addEventListener("input",()=>$("#wi-count").textContent=text.value.length);
   form.addEventListener("change",e=>{
     $("#wi-msg").textContent="";
-    if(e.target.name==="topic")text.placeholder=WISH_TOPICS[e.target.value];
+    if(e.target.name==="topic")text.placeholder=WISH_TOPICS[e.target.value]||WISH_TOPICS["其他"];
     if(e.target.name==="vote"){
       /* 「都要」和底下的小項一起勾 */
       const sub=e.target.closest(".wi-sub");
@@ -114,6 +125,13 @@ function renderWish(body){
     }
   });
   form.addEventListener("submit",e=>{e.preventDefault();sendWish(form)});
+  form.querySelectorAll("[data-fold]").forEach(b=>{
+    b.addEventListener("click",()=>{
+      const open=b.getAttribute("aria-expanded")!=="true",list=b.closest("section").querySelector(".vt-list");
+      sClick();voteFold.set(b.dataset.fold,open);b.setAttribute("aria-expanded",open);list.hidden=!open;b.querySelector("i").textContent=foldText(open);
+    });
+  });
+  placeGirl();
   form.querySelectorAll("[data-try]").forEach(b=>b.addEventListener("click",()=>{
     const [to,tab]=b.dataset.try.split(":");sClick();
     if(to==="collect"){openPanel("collect");if(tab)$(`[data-ct="${tab}"]`).click();return}
@@ -121,10 +139,26 @@ function renderWish(body){
   }));
 }
 const voteInput=(g,item,sub)=>{const v=[g,item,sub].join("|");return `<input type="checkbox" name="vote" value="${v}" data-g="${g}" data-i="${item}" data-s="${sub}"${voteDraft.has(v)?" checked":""}>`};
+const MUST='<em class="wi-must" aria-hidden="true">*</em>',foldText=open=>open?"收合":"展開";
 function voteCard(g,item,sub=""){
   const name=sub||item,[img,how,mod]=VOTE_INFO[name];
   return `<div class="wi-card"><label>${voteInput(g,item,sub)}<img src="assets/wish/${img}.webp" alt="" width="640" height="360" loading="lazy"><b>${name}</b><span>${how}</span></label>${mod?`<button type="button" data-try="${mod}" aria-label="${mod.startsWith("collect")?"打開收藏冊看看":"先去玩玩看"}：${name}">${mod.startsWith("collect")?"去看看":"先玩玩看"}</button>`:""}</div>`;
 }
+/* 拿大聲公的女孩：站在燈籠提示後面，往下捲就讓開 */
+function placeGirl(){
+  const body=$("#panel-body"),gift=body?.querySelector(".wi-gift");
+  let girl=$("#wi-girl");
+  if(!gift){girl?.remove();return}
+  if(!girl){
+    girl=document.createElement("img");girl.id="wi-girl";girl.src="assets/wish/girl.webp";girl.alt="";
+    $("#panel").append(girl);
+    body.addEventListener("scroll",()=>girl.classList.toggle("away",body.scrollTop>12),{passive:true});
+  }
+  const narrow=matchMedia("(max-width:760px),(max-height:560px)").matches,box=$("#panel").getBoundingClientRect(),r=gift.getBoundingClientRect(),scale=box.height/$("#panel").offsetHeight||1;
+  girl.style.top=((narrow?r.top:r.bottom)-box.top)/scale+body.scrollTop-$("#panel").clientTop-(narrow?0:3)+"px";
+  girl.classList.toggle("away",body.scrollTop>12);
+}
+addEventListener("resize",()=>{if($("#wi-girl"))placeGirl()});
 /* 幾個遊戲：「都要」不另外算 */
 const sendLabel=()=>{
   if(wishTab==="wish")return "送出願望";
@@ -176,7 +210,7 @@ async function sendWish(form){
   }catch{}
   if(kind==="wish")track("wish_submit",{topic:data.topic});
   else track("vote_submit",{item_count:JSON.parse(data.voteItems).length});
-  if(kind==="vote")voteDraft.clear();
+  if(kind==="vote")voteDraft.clear();else wishDraft={};
   const gift=giftOf(kind);
   state.wish[kind]=true;
   if(gift){state.bank+=gift;state.wish.day=today()}
@@ -189,7 +223,7 @@ async function sendWish(form){
     <p>我們會整理大家的想法，當作之後新增關卡的參考。</p>
     ${gift||got.length?`<div class="wi-got">${gift?`<span>${icon("lantern")}可用燈籠 <b>+${gift}</b></span>`:""}${got.map(b=>`<span>${icon("star")}成就 <b>${b.name}</b></span>`).join("")}</div>`:""}
     <div class="wi-btns"><button class="gbtn slant-sm" id="wi-other">${other==="vote"?"也去票選遊戲":"也去許個願"}</button><button class="gbtn gbtn-red slant-sm" id="wi-close">回街道</button></div></div>`;
-  body.scrollTop=0;
+  body.scrollTop=0;placeGirl();
   $("#wi-other").addEventListener("click",()=>{sClick();wishTab=other;renderWish(body)});
   $("#wi-close").addEventListener("click",()=>{sClick();closePanel()});
 }

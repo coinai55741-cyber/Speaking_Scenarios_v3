@@ -67,7 +67,7 @@ GAMES.story=(()=>{
           </div>
         </div>
       </div>
-      <p class="sy-credit">教材與插圖：來上客〈𠊎中意讀書〉・Letta Machoga／StoryWeaver・Wiehan de Jager，CC BY 4.0</p>
+      <p class="sy-credit">教材與插圖：來上客〈𠊎中意讀書〉・Letta Machoga／StoryWeaver・Wiehan de Jager，<a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY 4.0</a></p>
       <div class="g-over" id="g-over" hidden></div>
     </section>
     <div id="settle"></div>`;

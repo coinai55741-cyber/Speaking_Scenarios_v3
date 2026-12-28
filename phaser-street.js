@@ -22,7 +22,11 @@ class StreetScene extends Phaser.Scene {
       ...BUILDINGS.map(b => ({ x: b.doorX, y: b.doorY + 34, kind: "building", b,
         label: b.modules.length ? b.name + "・選關卡" : b.name })),
       ...NPCS.map(npc => ({ x: npc.x, y: npc.y, kind: "npc", npc, label: "跟" + npc.name + "說話" })),
-      ...MASCOTS.map(mascot => ({ x: mascot.x, y: mascot.y, kind: "mascot", mascot, label: "跟" + mascot.name + "說話" })),
+      ...MASCOTS.map(mascot => ({
+        get x() { return mascot.x; },
+        get y() { return mascot.y; },
+        kind: "mascot", mascot, label: "跟" + mascot.name + "說話"
+      })),
       { x: POOL.x, y: POOL.y, kind: "pool", label: "去許願" }
     ];
     const camera = this.cameras.main;
@@ -139,6 +143,12 @@ class StreetScene extends Phaser.Scene {
         player.target = null;
         player.autoDoor = false;
       } else if (player.target) {
+        const movingMascot = player.target.talk?.mascot;
+        if (movingMascot) {
+          const side = player.target.approachSide ??= player.x < movingMascot.x ? -1 : 1;
+          player.target.x = Phaser.Math.Clamp(movingMascot.x + side * 70, 46, WORLD.w - 46);
+          player.target.y = movingMascot.y + 12;
+        }
         direction.set(player.target.x - player.x, player.target.y - player.y);
         maxStep = Math.min(maxStep, direction.length());
         if (direction.length() < 12) {

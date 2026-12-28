@@ -30,7 +30,6 @@
 .wi-chips span{display:flex;align-items:center;min-height:44px;padding:5px 18px;background:#fff;border:3px solid var(--ink);font-weight:900;font-size:16px}
 .wi-chips input:checked+span{background:var(--yellow);box-shadow:3px 3px 0 var(--ink)}
 .wi-chips input:focus-visible+span{outline:3px solid #1f6feb;outline-offset:2px}
-.wi-sub{margin-top:12px;padding-left:14px;border-left:5px solid var(--yellow)}.wi-sub>b{display:block;margin-bottom:8px;font-size:15.5px}
 .wi-text textarea{display:block;width:100%;box-sizing:border-box;padding:12px 14px;border:3px solid var(--ink);background:#fff;font:700 16px/1.6 inherit;font-family:inherit;color:var(--ink);resize:vertical}
 .wi-text small{display:block;margin-top:5px;color:var(--mut);font-size:14px;font-weight:700}
 .wi-msg{margin:0;color:#b8000f;font-weight:900;font-size:16px}.wi-msg:empty{display:none}
@@ -82,25 +81,7 @@
 /* 直式畫面泡泡在頭頂，箭頭要從泡泡底下伸出去 */
 @media(max-aspect-ratio:23/20){#module-screen .st-bubble::after{top:auto;bottom:-25px}}
 @media(min-width:861px) and (min-height:561px){.g-exam .go-box:has(.go-course+.go-course) .ou-badge{height:120px}.g-exam .go-box:has(.go-course+.go-course) .ex-avg{font-size:50px}.g-exam .go-course i{display:none}}
-/* 票選：每個遊戲一張卡，有畫面和玩法 */
-.wi-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
-.wi-subhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:11px}.wi-subhead b{font-size:16.5px}
-.wi-cards+.wi-sub{margin-top:20px}
-.wi-card{position:relative;display:flex;flex-direction:column;background:#fff;border:3px solid var(--ink)}
-.wi-card label{position:relative;flex:1;display:block;padding-bottom:9px;cursor:pointer}
-.wi-card input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
-.wi-card img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-bottom:3px solid var(--ink)}
-.wi-card label b{display:block;padding:9px 12px 2px;font-size:17px;font-weight:900;line-height:1.35}
-.wi-card label span{display:block;padding:0 12px;font-size:14.5px;font-weight:700;line-height:1.55;color:var(--mut)}
-.wi-card label::after{content:"";position:absolute;right:8px;top:8px;width:34px;height:34px;box-sizing:border-box;border:3px solid var(--ink);background:#fff center/22px no-repeat}
-.wi-card button{min-height:42px;border:0;border-top:2px dashed var(--ink);background:none;font:900 15px/1 inherit;font-family:inherit;color:#1e6b46;cursor:pointer}
-.wi-card:has(:checked){background:#fff3c4;box-shadow:0 0 0 3px var(--red)}
-.wi-card label:has(:checked)::after{background-color:var(--red);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 12.500 5 5L20 6.500'/%3E%3C/svg%3E")}
-.wi-card label:has(:focus-visible),.wi-card button:focus-visible{outline:3px solid #1f6feb;outline-offset:2px}
-@media(hover:hover){.wi-card button:hover{background:#d8eedb}}
-.wi-bar.stick{position:sticky;bottom:-30px;z-index:2;margin:0 -4px -30px;padding:16px 4px 16px;background:linear-gradient(transparent,var(--paper) 14px)}
-@media(max-width:760px){.wi-cards{grid-template-columns:1fr 1fr;gap:10px}.wi-sub{padding-left:0;border-left:0}.wi-card label b{padding:7px 9px 1px;font-size:15.5px}.wi-card label span{padding:0 9px;font-size:13.5px;line-height:1.5}}
-@media(max-width:760px){.wi-card label::after{right:5px;top:5px;width:27px;height:27px;background-size:17px}}
+.wi-bar.stick{position:sticky;bottom:-30px;z-index:2;margin:0 -4px;padding:16px 4px 16px;background:linear-gradient(transparent,var(--paper) 14px)}
 /* 平板寬度：標題列也只留書本和「來上客」 */
 @media(min-width:761px) and (max-width:1200px) and (min-height:561px){
   .story .mod-course{flex:none;flex-direction:column;justify-content:center;gap:0;padding:0 11px 0 8px}
@@ -166,3 +147,54 @@
   #code-box{padding:16px 14px 14px}
 }
 @media(max-width:480px){.sub-tabs{gap:7px}.sub-tabs button{flex:1;padding:6px 4px;font-size:15px}.cb-swap{flex-direction:column;align-items:stretch;gap:4px}.cb-swap i{align-self:center;transform:rotate(90deg);line-height:1}}
+/* 許願表單：下拉選單、必填星號、四格身分，排法照 demo_v2 */
+.wi-must{margin-left:4px;color:var(--red);font-style:normal}
+.wi-text select{display:block;width:100%;min-height:52px;box-sizing:border-box;padding:8px 48px 8px 14px;border:3px solid var(--ink);border-radius:0;color:var(--ink);font:900 17px/1.4 var(--font);cursor:pointer;appearance:none;-webkit-appearance:none;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23141414' stroke-width='4' stroke-linecap='square'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E") right 15px center/22px no-repeat}
+.wi-text select:focus-visible,.wi-text textarea:focus-visible{outline:3px solid #1f6feb;outline-offset:2px}
+.wi-role{display:grid;grid-template-columns:repeat(4,1fr)}.wi-role span{justify-content:center;padding:5px 6px;text-align:center}
+/* 票選：分類可以收合，每個遊戲一張卡，有畫面和玩法 */
+.wi-sub{margin-top:12px;padding-left:14px;border-left:5px solid var(--yellow)}.wi-sub>b{display:block;margin-bottom:8px;font-size:15.5px}
+.wi-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.wi-subhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:11px}.wi-subhead b{font-size:16.5px}
+.wi-cards+.wi-sub{margin-top:20px}
+.wi-card{position:relative;display:flex;flex-direction:column;background:#fff;border:3px solid var(--ink)}
+.wi-card label{position:relative;flex:1;display:block;padding-bottom:9px;cursor:pointer}
+.wi-card input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+.wi-card img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-bottom:3px solid var(--ink)}
+.wi-card label b{display:block;padding:9px 12px 2px;font-size:17px;font-weight:900;line-height:1.35}
+.wi-card label span{display:block;padding:0 12px;font-size:14.5px;font-weight:700;line-height:1.55;color:var(--mut)}
+.wi-card label::after{content:"";position:absolute;right:8px;top:8px;width:34px;height:34px;box-sizing:border-box;border:3px solid var(--ink);background:#fff center/22px no-repeat}
+.wi-card button{min-height:42px;border:0;border-top:2px dashed var(--ink);background:none;font:900 15px/1 inherit;font-family:inherit;color:#1e6b46;cursor:pointer}
+.wi-card:has(:checked){background:#fff3c4;box-shadow:0 0 0 3px var(--red)}
+.wi-card label:has(:checked)::after{background-color:var(--red);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 12.500 5 5L20 6.500'/%3E%3C/svg%3E")}
+.wi-card label:has(:focus-visible),.wi-card button:focus-visible{outline:3px solid #1f6feb;outline-offset:2px}
+@media(hover:hover){.wi-card button:hover{background:#d8eedb}}
+@media(max-width:760px){.wi-cards{grid-template-columns:1fr 1fr;gap:10px}.wi-sub{padding-left:0;border-left:0}.wi-card label b{padding:7px 9px 1px;font-size:15.5px}.wi-card label span{padding:0 9px;font-size:13.5px;line-height:1.5}}
+@media(max-width:760px){.wi-card label::after{right:5px;top:5px;width:27px;height:27px;background-size:17px}}
+.vt{display:grid;gap:16px}.vt h3{margin:0}
+.vt [hidden]{display:none}
+.vt-head{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;padding:8px 12px 8px 16px;border:3px solid var(--ink);background:var(--yellow);color:var(--ink);font:900 18px/1.3 var(--font);text-align:left;cursor:pointer}
+.vt i{font-style:normal}
+.vt-head i{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.vt-head i{padding:5px 12px;background:var(--ink);color:#fff;font-size:14.5px}
+.vt-head i::after{content:"";width:8px;height:8px;margin-top:-4px;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.vt [aria-expanded=true] i::after{margin-top:4px;transform:rotate(225deg)}
+.vt-list{margin-top:14px}
+@media(hover:hover){.vt-head:hover{background:#ffe45c}}
+/* 拿大聲公的女孩 */
+#panel{position:relative}
+#wi-girl{position:absolute;z-index:3;right:19%;height:168px;width:auto;transform:translateY(-100%);pointer-events:none;transition:opacity .18s,transform .18s}
+#wi-girl.away{opacity:0;transform:translateY(-92%)}
+@media(max-width:760px),(max-height:560px){#wi-girl{right:14px;height:98px}}
+@media(max-width:760px){
+  .wi-role{grid-template-columns:1fr 1fr}
+}
+@media(max-width:480px){#panel:has(#wi-girl) .sub-tabs button{flex:none;padding:6px 15px}}
+/* 用途聲明、匿名說明和隱私權連結 */
+.wi-use{margin:-6px 0 16px;font-size:14px;font-weight:700;line-height:1.5;color:var(--mut)}
+.wi-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 18px;margin-top:14px;padding-top:12px;border-top:2.5px dashed #cbbd97}
+.wi-foot p{margin:0;font-size:15.5px;font-weight:900}
+.wi-foot button{min-height:44px;padding:6px 4px;border:0;background:none;color:var(--ink);font:700 15px/1.3 var(--font);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.wi-foot button:focus-visible{outline:3px solid #1f6feb;outline-offset:2px}
+.wi-text .wi-note{display:flex;justify-content:space-between;gap:12px}

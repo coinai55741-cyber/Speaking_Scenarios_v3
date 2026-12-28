@@ -315,7 +315,7 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
 .to-store:hover{background:#ffe54d}
 /* 阿明伯的雜貨店 */
 .store-top{display:flex;align-items:flex-end;gap:16px;margin-bottom:18px;border-bottom:4px solid var(--ink)}
-.store-top>img{flex:none;height:128px;width:auto}
+.store-top>img{flex:none;height:128px;width:auto;transform:scaleX(-1)}
 .store-say{position:relative;flex:1;align-self:center;margin:0;padding:13px 18px;background:#fff;border:3px solid var(--ink);font-size:18px;font-weight:900;line-height:1.5}
 .store-say::before{content:"";position:absolute;left:-11px;top:50%;width:15px;height:15px;background:#fff;border:solid var(--ink);border-width:0 0 3px 3px;transform:translateY(-50%) rotate(45deg)}
 .store-bank{flex:none;align-self:center;display:grid;grid-template-columns:auto auto;align-items:center;gap:0 7px;padding:8px 14px;background:var(--yellow);border:3px solid var(--ink)}
@@ -570,7 +570,14 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
 <link rel="stylesheet" href="games/games4.css">
 <link rel="stylesheet" href="wish.css">
 <link rel="stylesheet" href="games/games5.css">
-</head>
+<style>
+#fade.skip-now,#nameplate.skip-now{transition:none}
+#transition-skip-hint{position:absolute;bottom:calc(28px + var(--safe-b));left:50%;
+  transform:translateX(-50%);z-index:72;color:#fffdf4;background:#141414;
+  border:2px solid #fffdf4;padding:6px 14px;font-weight:700;
+  font-size:14px;white-space:nowrap;pointer-events:none}
+#transition-skip-hint[hidden]{display:none}
+</style></head>
 <body>
 <div id="game">
   <div id="stage"><canvas id="world-canvas"></canvas><div id="phaser-input"></div></div>
@@ -629,6 +636,7 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
   <div id="panel-overlay"><div id="panel"></div></div>
   <div id="module-root"></div>
   <div id="fade"></div>
+  <div id="transition-skip-hint" hidden>點一下或按 Enter 跳過</div>
   <div id="nameplate"><div class="plate slant"><span id="plate-sub">來上客客庄</span><b id="plate-title">家</b></div></div>
   <div id="toast"></div>
 </div>
@@ -1216,7 +1224,7 @@ const MODULE_DEFS=[
  /* 題目、客語用字、拼音、示範音和圖都照 demo_v2 同名單元；q.w 客語、q.py 拼音、q.zh 華語、q.au 示範音 */
  {id:"scene",game:"scene",name:"客語互動場景",group:"基礎學習",loc:"home",where:"家",stage:1,grade:"1–2 年級",npc:"ama",mode:"speak",how:"玩遊戲、跟著唸",word:"果子",card:LS("fruit-banana"),qs:[]},
  {id:"breakfast",game:"breakfast",name:"我要吃早餐",group:"基礎學習",loc:"home",where:"家",stage:1,grade:"1 年級",npc:"ama",mode:"speak",word:"飯",food:true,card:BF("rice"),say:"你愛食麼个？",qs:[]},
- {id:"outing",game:"outing",name:"戶外教學趣",group:"基礎學習",loc:"hall",where:"公廳",stage:2,grade:"2–3 年級",npc:"bird",mode:"speak",how:"聽一聽、講看啊",word:"公廳",card:"assets/outing/q1.webp",qs:[]},
+ {id:"outing",game:"outing",name:"戶外教學趣",group:"基礎學習",loc:"hall",where:"公廳",stage:2,grade:"2–3 年級",npc:"bird",mode:"speak",how:"聽一聽、說說看",word:"公廳",card:"assets/outing/q1.webp",qs:[]},
  {id:"listen1",game:"listen",gradeKey:"3年",name:"聽音辨字 1",group:"基礎學習",loc:"school",where:"學校",stage:2,grade:"3 年級",npc:"qing",mode:"choice",how:"打客語字",listen:true,word:"豆腐",card:LS("w-tofu"),say:"仔細聽喔！",qs:[]},
  {id:"tiles",game:"tiles",name:"字磚拼拼樂",group:"基礎學習",loc:"yard",where:"曬穀場",stage:2,grade:"3–4 年級",npc:"skink",mode:"choice",how:"拼字磚",word:"粄圓",card:"assets/tiles/7d0838016421.webp",qs:[]},
  {id:"listen2",game:"listen",gradeKey:"4年",name:"聽音辨字 2",group:"基礎學習",loc:"school",where:"學校",stage:2,grade:"4 年級",npc:"qing",mode:"choice",how:"打客語字",listen:true,word:"月餅",card:LS("w-mooncake"),say:"仔細聽喔！",qs:[]},
@@ -1490,12 +1498,29 @@ NPCS.forEach(n=>{
   if(n.id==="xiaoyu")n.walk={min:b.x+26-b.sw*.06,max:b.x+26+b.sw*.5,dir:1,rest:0,phase:0};
 });
 function strollNpcs(dt){
-  NPCS.forEach(n=>{
+  [...NPCS,...MASCOTS].forEach(n=>{
     const w=n.walk;if(!w)return;
     /* 玩家靠近就停下來，方便說話 */
     n.moving=false;
     if(Math.hypot(player.x-n.x,player.y-n.y)<150){w.rest=Math.max(w.rest,.8);return}
     if(w.rest>0){w.rest-=dt;return}
+    if(w.zone){
+      if(!w.goal){
+        const angle=Math.random()*Math.PI*2, radius=Math.sqrt(Math.random());
+        w.goal={x:w.zone.x+Math.cos(angle)*radius*w.zone.rx,
+                y:w.zone.y+Math.sin(angle)*radius*w.zone.ry};
+      }
+      const dx=w.goal.x-n.x,dy=w.goal.y-n.y,d=Math.hypot(dx,dy);
+      const step=48*dt;
+      if(d<=step){
+        Object.assign(n,w.goal);w.goal=null;w.rest=1.5+Math.random()*2.5;
+        return;
+      }
+      n.moving=true;w.phase+=dt*7;
+      if(Math.abs(dx)>4)w.dir=Math.sign(dx);
+      n.x+=dx/d*step;n.y+=dy/d*step;
+      return;
+    }
     n.moving=true;w.phase+=dt*7;n.x+=w.dir*48*dt;
     if(n.x>=w.max||n.x<=w.min){n.x=Math.min(w.max,Math.max(w.min,n.x));w.dir*=-1;w.rest=1.5+Math.random()*2.5}
   });
@@ -1504,7 +1529,7 @@ function strollNpcs(dt){
 const SPRITES={};
 const validPreviewSprites = new Set(['bld-home', 'bld-hall', 'bld-school', 'bld-radio', 'bld-store', 'bld-park', 'bld-alley', 'bld-test', 'bld-street', 'deco-tree', 'deco-groundlamp', 'deco-groundlamp-off', 'bld-yard', 'npc-xiaoke', 'npc-ama', 'npc-qing', 'npc-ming', 'npc-jialing', 'npc-azhe', 'npc-xiaoyu', 'mascot-firefly', 'mascot-bird', 'mascot-skink', 'mascot-lion']);
 ["bld-home","bld-hall","bld-school","bld-radio","bld-store","bld-park","bld-test","bld-yard","bld-alley","bld-street","deco-tree","deco-groundlamp","deco-groundlamp-off","npc-ama","npc-qing","npc-jialing","npc-ming","npc-azhe","npc-xiaoyu","npc-xiaoke","mascot-firefly","mascot-bird","mascot-skink","mascot-lion"]
- .filter(n=>validPreviewSprites.has(n)).forEach(n=>{const im=new Image();im.src="assets/template-preview/"+n+(n==="npc-ming"?"-storybook.png":(["npc-xiaoke","npc-ama","npc-qing","npc-jialing"].includes(n)?"-clean.webp":".webp"));SPRITES[n]=im});
+ .filter(n=>validPreviewSprites.has(n)).forEach(n=>{const im=new Image();im.src="assets/template-preview/"+n+(n==="npc-ming"?"-storybook.png":(["npc-ama","npc-qing","npc-jialing"].includes(n)?"-cutout.webp":(n==="npc-xiaoke"?"-clean.webp":".webp")));SPRITES[n]=im});
 /* 主角外觀：男生或女生，只換圖，進度共用；自動記在這個瀏覽器 */
 const HERO_KEY="hakka-v3-hero";
 let hero="boy";
@@ -1519,7 +1544,7 @@ function setHero(id){
 if(hero==="girl")SPRITES["npc-xiaoke"].src=heroUrl("clean");
 function npcPortraitUrl(sprite) {
   if(sprite==="npc-xiaoke")return heroUrl("clean");
-  return "assets/template-preview/"+sprite+(sprite==="npc-ming"?"-storybook.png":(["npc-xiaoke","npc-ama","npc-qing","npc-jialing"].includes(sprite)?"-clean.webp":".webp"));
+  return "assets/template-preview/"+sprite+(sprite==="npc-ming"?"-storybook.png":(["npc-ama","npc-qing","npc-jialing"].includes(sprite)?"-cutout.webp":(sprite==="npc-xiaoke"?"-clean.webp":".webp")));
 }
 const NPC_SPRITE={ama:"npc-ama",qing:"npc-qing",jialing:"npc-jialing",ming:"npc-ming",azhe:"npc-azhe",xiaoyu:"npc-xiaoyu",
  firefly:"mascot-firefly",bird:"mascot-bird",skink:"mascot-skink",lion:"mascot-lion"};
@@ -1534,11 +1559,22 @@ const MASCOTS=[
   lines:"你來了喔，我在這裡等你啊。沿著石板路往前走，左邊那間紅瓦屋就是家，阿婆在門口等你喔。"},
  {id:"bird",name:"阿啾箭",sprite:"mascot-bird",home:"hall",x:1300,y:1740,h:102,phase:3.4,
   lines:"課本我都帶來了喔。公廳和學校都在這一段，看到招牌上有紅色驚嘆號的地方，就是下一關在那裡啊。"},
- {id:"skink",name:"山狗太",sprite:"mascot-skink",home:"yard",x:340,y:2175,h:109,phase:2.1,
+ {id:"skink",name:"山狗太",sprite:"mascot-skink",home:"yard",x:400,y:2220,h:109,phase:2.1,
   lines:"來了喔，先喝杯茶、吃顆橘子吧。穀子曬得香香的，要不要來拼字磚啊。"},
- {id:"lion",name:"方口獅",sprite:"mascot-lion",home:"street",x:216,y:1455,h:114,phase:4.6,
+ {id:"lion",name:"方口獅",sprite:"mascot-lion",home:"street",x:961,y:1260,h:114,phase:4.6,
   lines:"哈，你也來逛街啊。這條街有好多事要辦，一件一件來，我幫你加油喔。"}
 ];
+/* 吉祥物只在建築前的草地內挑下一個位置。 */
+const mascotStrollZones={
+  skink:{x:266,y:2220,rx:145,ry:34},
+  lion:{x:804,y:1270,rx:115,ry:26}
+};
+for(const mascot of MASCOTS){
+  const zone=mascotStrollZones[mascot.id];
+  if(!zone)continue;
+  mascot.x=zone.x;mascot.y=zone.y;
+  mascot.walk={zone,goal:null,dir:1,rest:0,phase:0};
+}
 /* 矮地燈沿石板路兩側交錯，由街口往街尾排；第三盞最靠近家門 */
 const LANTERNS=[3610,3388,3166,2944,2722,2500,2278,2056,1834,1612,1390,1168,946,724,502,280]
  .map((y,i)=>({x:roadX(y)+(i%2?112:-112),y,lit:false,home:i===2}));
@@ -1996,7 +2032,7 @@ function drawMascot(c,m,time){
   const spr=SPRITES[m.sprite];
   /* 阿啾箭、山狗太站在地上：腳不離地，只有很輕的呼吸起伏；火焰蟲會飛、方口獅在跳，才上下飄 */
   const grounded=m.id==="bird"||m.id==="skink";
-  const hover=grounded?0:Math.sin(time/480+m.phase)*6;
+  const hover=m.walk?(m.moving?-Math.abs(Math.sin(m.walk.phase))*3:0):(grounded?0:Math.sin(time/480+m.phase)*6);
   const breath=grounded?1+Math.sin(time/620+m.phase)*.008:1;
   c.beginPath();c.ellipse(m.x-(m.id==="skink"?5:0),m.y+(grounded?-3:6),m.id==="skink"?40:32,7,0,0,7);c.fillStyle="rgba(20,20,20,.20)";c.fill();
   if(m.id==="firefly"){
@@ -2007,7 +2043,12 @@ function drawMascot(c,m,time){
   }
   if(spr&&spr.complete&&spr.naturalWidth){
     const mw=m.h*spr.naturalWidth/spr.naturalHeight;
-    c.drawImage((m.id!=="firefly"?streetSprite(spr,"brightness(.82) saturate(.92)"):spr),m.x-mw/2,m.y-m.h*breath+hover,mw,m.h*breath);
+    const art=m.id!=="firefly"?streetSprite(spr,"brightness(.82) saturate(.92)"):spr;
+    c.save();
+    c.translate(m.x,m.y);
+    if(m.walk&&((m.id==="skink"&&m.walk.dir>0)||(m.id==="lion"&&m.walk.dir<0)))c.scale(-1,1);
+    c.drawImage(art,-mw/2,-m.h*breath+hover,mw,m.h*breath);
+    c.restore();
     c.filter="none";
   }
   c.font='900 17px "Noto Sans TC",sans-serif';c.textAlign="center";
@@ -2294,7 +2335,7 @@ const PANEL_META={
   quest:{title:"任務",sub:"下一步先玩這個就好",ic:"task"},
   collect:{title:"收藏冊",sub:"燈籠、詞卡和裝飾都在這裡",ic:"bag"},
   store:{title:"阿明伯的雜貨店",sub:"用燈籠換新裝飾",ic:"lantern"},
-  wish:{title:"許願池",sub:"想學什麼、想玩什麼，寫下來告訴我們",ic:"wish"},
+  wish:{title:"許願池",sub:"一起想想下一個客語任務",ic:"wish"},
   map:{title:"地圖",sub:"石板路串起整個客庄，點建築快速移動",ic:"map"},
   book:{title:"課本",sub:"想練哪一課，直接點進去",ic:"book"},
   settings:{title:"設定",sub:"聲音、畫面和操作",ic:"gear"},
@@ -2586,16 +2627,14 @@ const ABOUT_HTML=`
     <p>走進客庄，跟阿婆、同學和庄裡的人講客語。這裡有 ${MODULE_DEFS.length} 個練習，每完成一個，路邊就會亮起一盞燈籠。</p>
     <h3>設計小記</h3>
     <p>燈籠的花紋來自客家花布。這種矮燈是為遊戲設計的，不是傳統器物。</p>
-    <p>公廳畫成三合院，前面留了一塊禾埕。</p>
-    <p>火焰蟲、阿啾箭和山狗太，都是用客語叫的名字。</p>
     <h3>使用素材</h3>
     <ul>
       <li>遊戲引擎：Phaser（MIT 授權）</li>
-      <li>字型：Noto Sans TC、源石黑體（SIL OFL 授權）</li>
+      <li>字型：Noto Sans TC、源石黑體（<a href="https://openfontlicense.org/open-font-license-official-text/" target="_blank" rel="noopener">SIL OFL 授權</a>）</li>
       <li>圖像：部分圖像以 AI 工具生成，再由人工挑選修整</li>
-      <li>繪本〈𠊎中意讀書〉：文 LettaMachoga，圖 Wiehan de Jager，African Storybook Initiative（CC BY 4.0）</li>
-      <li>詞卡用字、拼音、釋義：教育部《臺灣客語辭典》（CC BY-ND 3.0 臺灣）</li>
-      <li>詞卡發音：來上客 12 年國教客語文學習入口網站教材（客家委員會，政府資料開放授權條款第 1 版）</li>
+      <li>繪本〈𠊎中意讀書〉：文 LettaMachoga，圖 Wiehan de Jager，African Storybook Initiative（<a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY 4.0</a>）</li>
+      <li>詞卡用字、拼音、釋義：教育部《臺灣客語辭典》（<a href="https://creativecommons.org/licenses/by-nd/3.0/tw/" target="_blank" rel="noopener">CC BY-ND 3.0 臺灣</a>）</li>
+      <li>詞卡發音：來上客 12 年國教客語文學習入口網站教材（客家委員會）</li>
     </ul>
     <h3>聯絡我們</h3>
     <ul>
@@ -2605,9 +2644,8 @@ const ABOUT_HTML=`
     <p class="copy">© 來上客實驗室</p>`;
 /* 沿用 demo_v2 的隱私權說明；改功能時兩邊要一起核對 */
 const PRIVACY_HTML=`
-    <p class="privacy-updated">最後更新：2026 年 12 月 26 日</p>
-    <p>「來上客客庄」是「來上客實驗室」的客語口說遊戲。「來上客實驗室」是客家委員會「來上客－12 年國教客語文學習入口網站」的延伸網站，用小遊戲練習說客語。這份說明告訴你，玩遊戲時有哪些資料會被用到、用在哪裡。</p>
-    <p>遊戲還在製作中，下面提到的部分功能會陸續開放。</p>
+    <p class="privacy-updated">最後更新：2026 年 12 月 28 日</p>
+    <p>「來上客實驗室」是「來上客－12 年國教客語文學習入口網站」的延伸網站，用小遊戲練習說客語。這份說明告訴你，玩遊戲時有哪些資料會被用到、用在哪裡。</p>
     <h3>一、我們不會蒐集的</h3>
     <ul>
     <li>不用註冊或登入。</li>
@@ -2616,7 +2654,7 @@ const PRIVACY_HTML=`
     <h3>二、網站使用統計（Google Analytics）</h3>
     <p>我們用 Google Analytics 了解大家怎麼使用網站，好把遊戲做得更好。它會用 Cookie 記錄：</p>
     <ul>
-    <li>看了哪些頁面、點了哪些按鈕、玩了哪一課、答對或答錯、跳過哪一題、選了哪個腔調、有沒有點去「來上客」；</li>
+    <li>看了哪些頁面、點了哪些按鈕、玩了哪一課、答對或答錯、跳過哪一題；</li>
     <li>使用的裝置（電腦、手機、平板）、瀏覽器和大概的地區（例如城市）。</li>
     </ul>
     <p>我們已經關閉 Google 的廣告和個人化功能，也不會把你輸入的文字送進統計。這些資料只用來看整體使用情形，不會用來辨認你是誰。</p>
@@ -2626,25 +2664,30 @@ const PRIVACY_HTML=`
     <h3>四、許願池與票選</h3>
     <p>許願池和票選不需要留下姓名。你填寫的主題、想法、身分和勾選的項目，會作為「來上客」規劃未來內容的參考。為了保護你的隱私，<strong>補充說明裡請不要寫姓名、學校或聯絡方式。</strong></p>
     <h3>五、存在你裝置上的資料</h3>
-    <p>遊戲進度、練習紀錄（每關最高分、練習次數和日期）、角色名字、選的主角、音量和你送出過的願望，會存在你自己瀏覽器的「本機儲存空間」，方便下次繼續玩，不會傳給我們。在設定按「清除紀錄」或清除瀏覽器資料就會刪掉。</p>
+    <p>遊戲進度、練習紀錄（每關最高分、練習次數和日期）、角色名字、選的主角和音量，會存在你自己瀏覽器的「本機儲存空間」，方便下次繼續玩，不會傳給我們。你送出的願望和票選會傳給我們，瀏覽器裡也會留一份。在設定按「清除紀錄」，會刪掉瀏覽器裡的進度、練習紀錄、角色名字、願望和票選；清除瀏覽器資料則會全部刪掉。換裝置的話需要製作進度碼轉移，否則進度只會存在當下遊玩的裝置喔！</p>
     <p>「進度碼」是把進度和角色名字變成一串文字，在你的裝置上產生，不會傳給我們，也不包含你寫過的願望。拿到這串文字的人看得到你的進度，請只傳給自己。</p>
     <h3>六、其他外部服務</h3>
-    <p>網站會從這些地方載入內容：</p>
+    <p>網站用到的外部服務包括：</p>
     <ul>
     <li>Google Fonts 提供字型；</li>
-    <li>Amazon CloudFront 提供課文音檔和圖片；</li>
-    <li>客語拼音字典服務。</li>
+    <li>客家委員會「臺灣客語語音資料庫」提供客語語音即時辨識、客語語音檔案辨識、客語漢字轉拼音和客華雙向文字翻譯；</li>
+    <li>長問科技「客語發音評量系統」提供發音評分；</li>
+    <li>Google Gemini 擔任 AI 考官和對話角色，只會收到辨識後的文字，不會收到你的錄音。</li>
     </ul>
     <h3>七、你可以怎麼做</h3>
     <ul>
     <li>在瀏覽器設定裡封鎖 Cookie，或安裝 <a href="https://tools.google.com/dlpage/gaoptout?hl=zh-TW" target="_blank" rel="noopener">Google Analytics 停用外掛</a>，就不會被統計。</li>
-    <li>隨時可以在瀏覽器關閉麥克風權限。</li>
+    <li>隨時可以在瀏覽器關閉麥克風權限，但就無法遊玩口說相關內容喔！</li>
     </ul>`;
+/* docFrom：從許願池打開隱私權說明時，看完回許願池 */
+let docFrom="";
 function renderDoc(body,html){
-  body.innerHTML=`<button class="gbtn slant-sm doc-back" id="doc-back">回設定</button><div class="doc">${html}</div>`;
+  const from=docFrom;docFrom="";
+  body.innerHTML=`<button class="gbtn slant-sm doc-back" id="doc-back">${from?"回許願池":"回設定"}</button><div class="doc">${html}</div>`;
   body.scrollTop=0;
   $("#doc-back").addEventListener("click",()=>{
-    sClick();openPanel("settings");
+    sClick();if(from){openPanel(from);return}
+    openPanel("settings");
     const b=$("#panel-body");b.scrollTop=b.scrollHeight;
   });
 }
@@ -2677,6 +2720,11 @@ function renderSettings(body){
       <div><b>F 鍵</b>進家、跟 NPC 說話</div>
       <div><b>點地面</b>角色自己走過去</div>
       <div><b>手機搖桿＋互動鈕</b>左下移動、右下互動</div>
+    </div>
+    <h3 class="sec">功能說明</h3>
+    <div class="controls-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+      <div><b>使用素材（關於遊戲）</b>列出這個遊戲採用的引擎、字型、圖像、繪本與詞卡音檔，用來標示來源與授權。</div>
+      <div><b>許願池</b>讓你填寫想玩的新主題、意見和票選喜歡的關卡，用來作為規劃未來內容的參考。</div>
     </div>
     <h3 class="sec">關於</h3>
     <div class="set-rows">
@@ -2715,7 +2763,7 @@ function renderSettings(body){
     LANTERNS.forEach(l=>l.lit=false);
     hideTreasures();
     /* 送出過的願望、投票和勾到一半的票也不留給下一位 */
-    voteDraft.clear();
+    voteDraft.clear();wishDraft={};
     try{localStorage.removeItem("hakkaParticipationResponses")}catch{}
     playerName.textContent=newPlayerName();
     sClick();refreshHUD(true);closePanel();
@@ -2724,21 +2772,62 @@ function renderSettings(body){
 }
 
 /* ===== 轉場 ===== */
+let activeTransition=null;
 function transition(sub,title,midFn,doneFn){
-  const fade=$("#fade"),plate=$("#nameplate");
+  if(activeTransition)return;
+  const fade=$("#fade"),plate=$("#nameplate"),hint=$("#transition-skip-hint");
+  let switched=false;
+  const timers=[];
+  function switchScreen(){
+    if(switched)return;
+    switched=true;
+    midFn?.();
+  }
+  function clearOverlay(){
+    plate.classList.remove("show");
+    fade.classList.remove("on");
+    hint.hidden=true;
+  }
+  function finish(){
+    if(activeTransition!==skip)return;
+    activeTransition=null;
+    doneFn?.();
+  }
+  function skip(){
+    timers.forEach(clearTimeout);
+    fade.classList.add("skip-now");
+    plate.classList.add("skip-now");
+    try { switchScreen(); }
+    finally { clearOverlay();finish(); }
+  }
+  activeTransition=skip;
   $("#plate-sub").textContent=sub;$("#plate-title").textContent=title;
+  fade.classList.remove("skip-now");
+  plate.classList.remove("skip-now");
   fade.classList.add("on");
-  setTimeout(()=>{
+  hint.hidden=false;
+  timers.push(setTimeout(()=>{
     plate.classList.add("show");beep(392,.16,"triangle",.05);
-    setTimeout(()=>{if(midFn)midFn()},420);
-    setTimeout(()=>{
-      plate.classList.remove("show");
-      fade.classList.remove("on");
-      if(doneFn)setTimeout(doneFn,360);
-    },1250);
-  },360);
+  },360));
+  timers.push(setTimeout(switchScreen,780));
+  timers.push(setTimeout(()=>{
+    clearOverlay();
+    timers.push(setTimeout(finish,360));
+  },1610));
 }
-
+$("#fade").addEventListener("click",event=>{
+  if(!activeTransition)return;
+  event.stopPropagation();
+  event.preventDefault();
+  activeTransition();
+});
+window.addEventListener("keydown",event=>{
+  if(!activeTransition||event.repeat||event.isComposing||
+     !["Enter"," ","Escape"].includes(event.key))return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  activeTransition();
+},true);
 
 /* ===== 模組引擎（全部模組共用） ===== */
 const quiz={def:null,idx:0,correct:0,answered:false,holding:false,holdStart:0,scores:[],attempts:0};
@@ -2757,7 +2846,7 @@ window.addEventListener("popstate",()=>{
   else{closePanel();closeDialogue();closeLocMenu()}
 });
 function enterModule(id,back=null){
-  if(state.inModule)return;
+  if(state.inModule||activeTransition)return;
   const m=DEF(id);if(!m)return;
   quiz.back=back;holdBack();trackPage("play/"+id,m.name);
   transition(m.where+"・"+m.group,m.name,()=>{
@@ -3310,7 +3399,7 @@ setTimeout(()=>toast("沿著石板路走，到家門口按 F，選一個關卡�
 <script src="games/exam.js"></script>
 <script src="vendor/phaser.min.js"></script>
 <script src="mascot-talk.js"></script>
-<script src="phaser-street.js"></script>
+<script src="phaser-street.js?v=mascot-walk-3"></script>
 <script src="wish.js"></script>
 <script src="card-share.js"></script>
 <script src="records.js"></script>
