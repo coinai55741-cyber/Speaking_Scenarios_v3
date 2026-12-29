@@ -75,6 +75,13 @@ function drawPool(c,time){
 let wishTab="wish";
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
 const giftOf=kind=>!state.wish[kind]?FIRST_GIFT[kind]:state.wish.day!==today()?DAILY_GIFT:0;
+/* 燈籠提示：這次送出可以拿多少、下次什麼時候再拿 */
+function giftText(gift){
+  const wish=wishTab==="wish",more=giftOf(wish?"vote":"wish");
+  if(!state.wish[wishTab])return `第一次${wish?"許願":"票選"}，送你 <b>${gift}</b> 盞可用燈籠和一個成就。<br>之後每天給一次意見，再送 <b>${DAILY_GIFT}</b> 盞。`;
+  if(gift)return `今天第一次送出，送你 <b>${gift}</b> 盞可用燈籠。<br>許願或票選都可以，每天送一次。`;
+  return more?`這裡今天的燈籠拿過了。<br>去「${wish?"票選":"許願"}」還能再拿 <b>${more}</b> 盞喔。`:`今天的燈籠拿過了，明天再來可以拿 <b>${DAILY_GIFT}</b> 盞。<br>還是可以繼續寫喔。`;
+}
 function renderWish(body){
   trackPage("panel/wish/"+wishTab,wishTab==="wish"?"許願池・許願":"許願池・票選");
   const gift=giftOf(wishTab),wish=wishTab==="wish";
@@ -83,12 +90,12 @@ function renderWish(body){
       <button role="tab" class="slant-sm" data-wt="wish" aria-selected="${wish}">許願</button>
       <button role="tab" class="slant-sm" data-wt="vote" aria-selected="${!wish}">票選遊戲</button>
     </div>
-    <p class="wi-gift">${icon("lantern")}<span>${gift?`${state.wish[wishTab]?"今天第一次送出":wish?"第一次許願":"第一次票選"}，送你 <b>${gift}</b> 盞可用燈籠${state.wish[wishTab]?"":"和一個成就"}。`:"今天的燈籠拿過了，還是可以繼續寫喔。"}</span></p>
+    <p class="wi-gift">${icon("lantern")}<span>${giftText(gift)}</span></p>
     <p class="wi-use">※僅提供「來上客」未來數位內容設計之參考，不另作其它用途</p>
     <form class="wi-form" id="wi-form" novalidate>
       ${wish?`
       <label class="wi-text"><span>我想學的主題${MUST}</span><select name="topic" required><option value="">請選擇</option>${Object.keys(WISH_TOPICS).map(t=>`<option>${t}</option>`).join("")}</select></label>
-      <label class="wi-text"><span>補充說明${MUST}</span><textarea name="sentence" maxlength="200" rows="4" required placeholder="${WISH_TOPICS["其他"]}"></textarea><small class="wi-note"><span>請不要寫姓名、學校或聯絡方式。</span><span><output id="wi-count">0</output> / 200</span></small></label>
+      <label class="wi-text"><span>補充說明${MUST}</span><textarea name="sentence" maxlength="200" rows="4" required placeholder="${WISH_TOPICS["其他"]}"></textarea><small class="wi-note"><span>至少 ${WISH_MIN} 個字，請不要寫姓名、學校或聯絡方式。</span><span><output id="wi-count">0</output> / 200</span></small></label>
       <fieldset><legend>我是${MUST}</legend><div class="wi-chips wi-role">${["學生","老師","家長","一般民眾"].map(t=>`<label><input type="radio" name="role" value="${t}"><span>${t}</span></label>`).join("")}</div></fieldset>`
       :`<p class="wi-lead">你喜歡哪些遊戲內容？可以選很多個。沒玩過的，可以先去玩玩看再回來投。</p>
       <div class="vt">${VOTE_GROUPS.map(([cat,name,items],g)=>{const open=voteFold.get("g"+g)??true;return `<section class="vt-group">
@@ -160,6 +167,17 @@ function placeGirl(){
 }
 addEventListener("resize",()=>{if($("#wi-girl"))placeGirl()});
 /* 幾個遊戲：「都要」不另外算 */
+/* 擋掉湊字數的願望：標點、空白、表情符號不算字。回傳要給玩家看的話，沒問題就回傳空字串 */
+const WISH_MIN=10,WISH_KINDS=5;
+const wishWords=t=>String(t).normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
+function wishProblem(sentence){
+  const words=wishWords(sentence),chars=[...words];
+  if(chars.length<WISH_MIN)return `再多寫一點，至少 ${WISH_MIN} 個字喔。`;
+  if(new Set(chars).size<WISH_KINDS)return "這句好像重複了，換句話說說看吧。";
+  let sent=[];
+  try{sent=JSON.parse(localStorage.getItem("hakkaParticipationResponses")||"[]")}catch{}
+  return Array.isArray(sent)&&sent.some(r=>r?.type==="wish"&&wishWords(r.payload?.sentence??"")===words)?"這個願望收過了，寫個新的吧。":"";
+}
 const sendLabel=()=>{
   if(wishTab==="wish")return "送出願望";
   const n=[...voteDraft].filter(v=>{const [g,item,sub]=v.split("|");return sub||!VOTE_GROUPS[g][2].find(x=>x[0]===item)[1]}).length;
@@ -189,6 +207,8 @@ async function sendWish(form){
     data={formType:"wish",topic:v("topic"),sentence:v("sentence"),role:v("role")};
     const miss=[["topic","我想學的主題"],["sentence","補充說明"],["role","我是"]].filter(([k])=>!data[k]);
     if(miss.length){sBad();msg.textContent="還沒填："+miss.map(x=>x[1]).join("、");form.querySelector(`[name="${miss[0][0]}"]`).focus();return}
+    const poor=wishProblem(data.sentence);
+    if(poor){sBad();msg.textContent=poor;form.sentence.focus();return}
   }else{
     const picked=[...form.querySelectorAll('[name="vote"]:checked')];
     if(!picked.length){sBad();msg.textContent="先選至少一個喜歡的內容喔。";return}

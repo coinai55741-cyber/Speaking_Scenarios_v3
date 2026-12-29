@@ -198,3 +198,5 @@
 .wi-foot button{min-height:44px;padding:6px 4px;border:0;background:none;color:var(--ink);font:700 15px/1.3 var(--font);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .wi-foot button:focus-visible{outline:3px solid #1f6feb;outline-offset:2px}
 .wi-text .wi-note{display:flex;justify-content:space-between;gap:12px}
+/* 平板寬度：女生靠右站，才不會擋到燈籠提示的字 */
+@media(min-width:761px) and (max-width:1000px){#wi-girl{right:4%}}

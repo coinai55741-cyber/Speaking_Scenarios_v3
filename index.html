@@ -534,6 +534,14 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
 #toolbar .tool-btn:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
 #toolbar .tool-btn .icon{width:23px;height:23px}
 #toolbar .badge-dot{left:calc(50% + 6px);top:3px;min-width:17px;height:17px;font-size:10px}
+/* 點亮 3 盞燈籠後，「許願池」按鈕閃光，打開過就停 */
+#toolbar .tool-btn.wish-glow:not(.active){background:#fff0a0;animation:wishGlow 1.8s ease-in-out infinite}
+.wish-glow:not(.active)::before,.wish-glow:not(.active)::after{content:"";position:absolute;width:15px;height:15px;background:var(--red);pointer-events:none;
+  clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:wishStar 1.8s ease-in-out infinite}
+.wish-glow::before{left:calc(50% - 28px);top:5px}.wish-glow:not(.active)::after{left:calc(50% + 13px);top:15px;animation-delay:-.9s}
+@keyframes wishGlow{50%{background:var(--yellow);box-shadow:0 0 18px 5px rgba(255,217,0,.95)}}
+@keyframes wishStar{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+@media(prefers-reduced-motion:reduce){#toolbar .tool-btn.wish-glow,.wish-glow::before,.wish-glow::after{animation:none!important}}
 </style><style>
 #stage::after {
   content:"";
@@ -1402,7 +1410,14 @@ function refreshHUD(bump){
     $("#tk-go").textContent="去家門口看看";
   }
   const badge=$("#quest-badge");if(badge)badge.style.display=nxt?"":"none";
+  glowWish();
   saveProgress();
+}
+/* 還有燈籠可以領、這次還沒打開過許願池，才閃光提醒 */
+const WISH_GLOW_LIT=3;
+let wishSeen=false;
+function glowWish(){
+  $('.tool-btn[data-tool="wish"]')?.classList.toggle("wish-glow",state.lit>=WISH_GLOW_LIT&&!wishSeen&&typeof giftOf==="function"&&(giftOf("wish")||giftOf("vote"))>0);
 }
 
 /* ===== 進度自動存檔（localStorage）：refreshHUD 每次更新就存 ===== */
@@ -2345,6 +2360,7 @@ const PANEL_META={
 };
 function hideInfoTip(){$("#card-share")?.close();$("#code-box")?.close();$("#info-tip")?.classList.remove("show");infoTipBtn=null}
 function openPanel(id){
+  if(id==="wish"&&state.lit>=WISH_GLOW_LIT){wishSeen=true;glowWish()}
   hideInfoTip();
   toolbar.querySelectorAll(".tool-btn").forEach(button=>{
     button.classList.toggle("active",button.dataset.tool===(id==="about"||id==="privacy"?"settings":id));
@@ -2405,7 +2421,7 @@ let infoTipBtn=null;
 /* 每個 i 只講自己那一格的事 */
 const INFO={
   lit:()=>`<b>點亮的燈籠</b>每完成一關，街道就亮 1 盞。有分小關的，要全部通過才能點。<br>同一關只會亮一次，亮了就不會熄掉。${TOTAL_LIT} 盞全亮，就是全部完成了。`,
-  bank:()=>`<b>怎麼拿？</b>第一次完成一關 +10，再練一次 +2。<br>找到一件走失物 +${LOST_REWARD}。每天第一次許願或票選，也會送燈籠。<b>怎麼用？</b>拿去雜貨店找阿明伯換裝飾，換了就會扣掉。`,
+  bank:()=>`<b>怎麼拿？</b>第一次完成一關 +10，再練一次 +2。<br>找到一件走失物 +${LOST_REWARD}。<br>第一次許願 +${FIRST_GIFT.wish}，第一次票選 +${FIRST_GIFT.vote}；之後每天給一次意見，再送 +${DAILY_GIFT}（許願或票選都可以）。<b>怎麼用？</b>拿去雜貨店找阿明伯換裝飾，換了就會扣掉。`,
   wear:()=>`<b>怎麼拿？</b>有的跟阿明伯換；「？？？」的要先在街道上找到，再回來這裡領。<b>怎麼用？</b>按按鈕就能戴上或脫下，不用再花燈籠。換上的樣子會出現在上面的角色卡。`,
   word:()=>`<b>怎麼拿？</b>每完成一關，就拿到那一關的詞卡，一共 ${MODULE_DEFS.length} 張。<br>還沒拿到的也可以先點來聽發音；完成那一關，就會出現華語和釋義。`,
   level:()=>`<b>經驗怎麼來？</b>第一次完成一關 +30，再練一次 +5。<br>口說關卡平均 ${SPOKEN_PASS} 分以上，第一次達標再 +${SPOKEN_XP}。經驗夠了就會升級，換新的稱號。`
