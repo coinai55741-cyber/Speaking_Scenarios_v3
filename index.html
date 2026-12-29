@@ -637,6 +637,7 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
   <div id="module-root"></div>
   <div id="fade"></div>
   <div id="transition-skip-hint" hidden>點一下或按 Enter 跳過</div>
+  <script>/* 重整時正在玩關卡：先蓋住街道，載入好直接回到那一關 */try{if(sessionStorage.getItem("hakka-now-playing"))document.getElementById("fade").classList.add("skip-now","on")}catch{}</script>
   <div id="nameplate"><div class="plate slant"><span id="plate-sub">來上客客庄</span><b id="plate-title">家</b></div></div>
   <div id="toast"></div>
 </div>
@@ -2845,13 +2846,24 @@ window.addEventListener("popstate",()=>{
   else if(state.inModule)leaveModule();
   else{closePanel();closeDialogue();closeLocMenu()}
 });
+/* 記住這個分頁正在玩哪一關，重整後回到那一關的首頁；離開或點完燈就清掉 */
+const NOW_PLAYING="hakka-now-playing";
+function setPlaying(id){try{if(id)sessionStorage.setItem(NOW_PLAYING,id);else sessionStorage.removeItem(NOW_PLAYING)}catch{}}
+function resumeModule(){
+  let m=null;
+  try{m=DEF(sessionStorage.getItem(NOW_PLAYING))}catch{}
+  if(!m){setPlaying("");$("#fade").classList.remove("on");return}
+  const b=BUILDINGS.find(v=>v.id===m.loc);
+  player.x=b.doorX;player.y=b.doorY+86;
+  enterModule(m.id);
+}
 function enterModule(id,back=null){
   if(state.inModule||activeTransition)return;
   const m=DEF(id);if(!m)return;
   quiz.back=back;holdBack();trackPage("play/"+id,m.name);
   transition(m.where+"・"+m.group,m.name,()=>{
     state.inModule=true;applyVolume();
-    quiz.def=m;quiz.idx=0;quiz.correct=0;quiz.scores=[];
+    quiz.def=m;quiz.idx=0;quiz.correct=0;quiz.scores=[];quiz.settled=false;setPlaying(m.id);
     buildModule(m);
     $("#module-screen").classList.add("open");
     track("lesson_start",{lesson:m.id});
@@ -3238,6 +3250,7 @@ function nextQuestion(){
   quiz.idx++;showQuestion();
 }
 function exitToStreet(night,line,street){
+  setPlaying("");
   const m=quiz.def,back=street?null:quiz.back;stopVoice();GAMES[m.game]?.stop();
   const b=BUILDINGS.find(v=>v.id===m.loc);
   if(night)state.night=true;
@@ -3261,6 +3274,9 @@ function leaveModule(){
   exitToStreet(false,"還沒講完喔，想繼續的時候再進來吧。");
 }
 function finishQuiz(){
+  /* 進一次關卡只結算一次：結算畫面後面的按鈕還留著焦點，連按 Enter 會重複領燈籠 */
+  if(quiz.settled)return;
+  quiz.settled=true;setPlaying("");document.activeElement?.blur();
   const m=quiz.def,total=m.game?quiz.total:m.qs.length;
   const first=!isDone(m.id);
   const litBefore=state.lit,lvBefore=levelOf(state.xp);
@@ -3303,6 +3319,7 @@ function finishQuiz(){
       ${quiz.back?`<button class="gbtn gbtn-red slant-sm" id="settle-back">回${quiz.back.name}</button><button class="gbtn slant-sm" id="settle-street">到街道看燈籠</button>`:`<button class="gbtn gbtn-red slant-sm" id="settle-back">回街道看燈籠</button>`}
     </div>`;
   settle.classList.add("open");
+  setTimeout(()=>{if(settle.classList.contains("open"))$("#settle-back")?.focus({preventScroll:true})},1200);
   if(litGain)[659,784,988,1319].forEach((f,i)=>setTimeout(()=>beep(f,.22,"triangle",.05),850+i*90));
   $("#settle-back").addEventListener("click",()=>{
     sClick();
@@ -3368,7 +3385,7 @@ nameInput.addEventListener("blur",()=>{
 });
 setDialect(dialect.id);
 refreshHUD();
-setTimeout(()=>toast("沿著石板路走，到家門口按 F，選一個關卡玩吧。"),600);
+setTimeout(()=>{if(!state.inModule&&!activeTransition)toast("沿著石板路走，到家門口按 F，選一個關卡玩吧。")},600);
 
 </script>
 <script src="words.js"></script>
@@ -3405,5 +3422,6 @@ setTimeout(()=>toast("沿著石板路走，到家門口按 F，選一個關卡�
 <script src="records.js"></script>
 <script src="progress-code.js"></script>
 <script src="treasures.js"></script>
+<script>resumeModule()</script>
 </body>
 </html>
