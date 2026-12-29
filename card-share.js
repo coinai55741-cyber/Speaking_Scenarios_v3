@@ -83,7 +83,7 @@ async function openCardShare(btn){
   let blob;
   try{blob=await drawCharCard()}catch(e){console.error(e);sBad();toast("角色卡圖片沒做好，等一下再試一次吧。");return}finally{btn.disabled=false}
   $("#card-share")?.remove();
-  const file=new File([blob],`來上客客庄_${playerName.textContent.trim().replace(/[\\/:*?"<>|]/g,"")}.png`,{type:"image/png"}),url=URL.createObjectURL(file);
+  const file=new File([blob],`來上客實驗室_${playerName.textContent.trim().replace(/[\\/:*?"<>|]/g,"")}.png`,{type:"image/png"}),url=URL.createObjectURL(file);
   const canShare=!!navigator.canShare?.({files:[file]}),canCopy=!canShare&&!!navigator.clipboard?.write&&!!window.ClipboardItem;
   const d=document.createElement("dialog");d.id="card-share";d.setAttribute("aria-label","角色卡圖片");
   d.innerHTML=`<button class="cs-x" aria-label="關閉">${icon("x")}</button><img alt="角色卡圖片">
@@ -100,7 +100,7 @@ async function openCardShare(btn){
   });
   d.querySelector(".cs-share")?.addEventListener("click",async()=>{
     try{
-      if(canShare){await navigator.share({files:[file],title:"來上客客庄"});say("分享出去了。")}
+      if(canShare){await navigator.share({files:[file],title:"來上客實驗室"});say("分享出去了。")}
       else{await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);say("複製好了，到聊天室貼上就可以。")}
       sGood();
     }catch(e){if(e.name!=="AbortError"){sBad();say("這個瀏覽器不給用，改按「下載圖片」吧。")}}

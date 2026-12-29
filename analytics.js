@@ -36,7 +36,7 @@
     clearTimeout(pageTimer);
     if (page === sentPage) return;
     sentPage = page;
-    var info = { page_title: pageTitle + "｜來上客客庄", page_location: location.origin + page };
+    var info = { page_title: pageTitle + "｜來上客實驗室", page_location: location.origin + page };
     if (enabled) { gtag("set", info); gtag("event", "page_view", { page_title: info.page_title, page_location: info.page_location, page: page }); }
     else if (window.console) console.debug("[track]", "page_view", { page: page, title: info.page_title });
   }
@@ -191,7 +191,7 @@
   });
   /* 開站那一筆 page_view 由 Google 代碼自己送，這裡先把它標成街道，不再另外送，才不會算兩次 */
   sentPage = page;
-  gtag("set", { page_title: pageTitle + "｜來上客客庄", page_location: location.origin + page + location.search });
+  gtag("set", { page_title: pageTitle + "｜來上客實驗室", page_location: location.origin + page + location.search });
   gtag("js", new Date());
 
   var s = document.createElement("script");

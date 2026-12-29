@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <script src="analytics.js"></script>
-<title>來上客客庄</title>
+<title>來上客實驗室</title>
 <!-- 貼連結時的預覽；各關的在 share/，用 share/build.py 產生 -->
 <meta name="description" content="阿婆在家等你吃早餐，同學約你放學去玩。沿著客庄的石板路走，學著用客語回他們的話。學完一關，路邊就亮起一盞燈籠。">
 <meta property="og:type" content="website">
@@ -18,7 +18,7 @@
 <meta property="og:image" content="https://speaking-scenarios-v3.vercel.app/assets/share/home.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="來上客客庄的街道">
+<meta property="og:image:alt" content="來上客實驗室的街道">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -659,7 +659,7 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
   <div id="fade"></div>
   <div id="transition-skip-hint" hidden>點一下或按 Enter 跳過</div>
   <script>/* 重整時正在玩關卡，或用關卡的專屬網址進來：先蓋住街道，載入好直接到那一關 */try{if(location.hash.length>1||sessionStorage.getItem("hakka-now-playing"))document.getElementById("fade").classList.add("skip-now","on")}catch{}</script>
-  <div id="nameplate"><div class="plate slant"><span id="plate-sub">來上客客庄</span><b id="plate-title">家</b></div></div>
+  <div id="nameplate"><div class="plate slant"><span id="plate-sub">來上客實驗室</span><b id="plate-title">家</b></div></div>
   <div id="toast"></div>
 </div>
 <style>
@@ -2368,7 +2368,7 @@ const PANEL_META={
   map:{title:"地圖",sub:"石板路串起整個客庄，點建築快速移動",ic:"map"},
   book:{title:"課本",sub:"想練哪一課，直接點進去",ic:"book"},
   settings:{title:"設定",sub:"聲音、畫面和操作",ic:"gear"},
-  about:{title:"關於遊戲",sub:"來上客客庄",ic:"book"},
+  about:{title:"關於遊戲",sub:"來上客實驗室",ic:"book"},
   privacy:{title:"隱私權說明",sub:"玩遊戲時會用到哪些資料",ic:"book"}
 };
 function hideInfoTip(){$("#card-share")?.close();$("#code-box")?.close();$("#info-tip")?.classList.remove("show");infoTipBtn=null}
@@ -2654,7 +2654,7 @@ function renderBook(body){
   }));
 }
 const ABOUT_HTML=`
-    <p>走進客庄，跟阿婆、同學和庄裡的人講客語。這裡有 ${MODULE_DEFS.length} 個練習，每完成一個，路邊就會亮起一盞燈籠。</p>
+    <p>阿婆在家等你吃早餐，同學約你放學去玩。沿著客庄的石板路走，學著用客語回他們的話。學完一關，路邊就亮起一盞燈籠。</p>
     <h3>設計小記</h3>
     <p>燈籠的花紋來自客家花布。這種矮燈是為遊戲設計的，不是傳統器物。</p>
     <h3>使用素材</h3>
@@ -3298,7 +3298,7 @@ function exitToStreet(night,line,street){
   player.target=null;player.autoDoor=false;
   if(!back){player.x=b.doorX;player.y=b.doorY+86}
 
-  transition(back?"來上客客庄":night?"夜晚的客庄":"來上客客庄",back?back.name:b.name,()=>{
+  transition(back?"來上客實驗室":night?"夜晚的客庄":"來上客實驗室",back?back.name:b.name,()=>{
     state.inModule=false;muteBgm(false);
     closeEmbed();const ms=$("#module-screen");if(ms)ms.classList.remove("open");
     const st=$("#settle");if(st)st.classList.remove("open");
