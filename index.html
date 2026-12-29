@@ -598,6 +598,19 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
   border:2px solid #fffdf4;padding:6px 14px;font-weight:700;
   font-size:14px;white-space:nowrap;pointer-events:none}
 #transition-skip-hint[hidden]{display:none}
+/* 前導故事（intro.js）：收起所有工具，只留街道和對話 */
+#game.intro :is(#hud-profile,#hud-right,#tracker,#toolbar,#interact-prompt,#joystick,#touch-act,.keys-hint){display:none!important}
+#game.intro #stage::after{opacity:0!important}
+#game.intro .dlg-choices{justify-content:flex-end;align-items:center}
+.intro-hero{margin:0 auto 0 0;border-width:3px;flex:none}
+.intro-hero button{white-space:nowrap;min-height:44px;padding:0 18px;font-size:16px}
+@media(max-width:760px){.intro-hero button{padding:0 12px;font-size:15px}}
+#intro-skip{position:absolute;right:16px;top:16px;z-index:58;display:none;min-height:46px;padding:7px 22px;background:var(--paper);color:var(--ink);
+  border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font-weight:900;font-size:16px}
+#intro-skip:hover{background:var(--ink);color:var(--yellow)}
+#game.intro #intro-skip{display:block}
+#intro-veil{position:absolute;inset:0;z-index:55;background:#141414;opacity:0;pointer-events:none;transition:opacity .28s ease}
+#intro-veil.on{opacity:1}
 </style></head>
 <body>
 <div id="game">
@@ -1559,11 +1572,12 @@ const SPRITES={};
 const validPreviewSprites = new Set(['bld-home', 'bld-hall', 'bld-school', 'bld-radio', 'bld-store', 'bld-park', 'bld-alley', 'bld-test', 'bld-street', 'deco-tree', 'deco-groundlamp', 'deco-groundlamp-off', 'bld-yard', 'npc-xiaoke', 'npc-ama', 'npc-qing', 'npc-ming', 'npc-jialing', 'npc-azhe', 'npc-xiaoyu', 'mascot-firefly', 'mascot-bird', 'mascot-skink', 'mascot-lion']);
 ["bld-home","bld-hall","bld-school","bld-radio","bld-store","bld-park","bld-test","bld-yard","bld-alley","bld-street","deco-tree","deco-groundlamp","deco-groundlamp-off","npc-ama","npc-qing","npc-jialing","npc-ming","npc-azhe","npc-xiaoyu","npc-xiaoke","mascot-firefly","mascot-bird","mascot-skink","mascot-lion"]
  .filter(n=>validPreviewSprites.has(n)).forEach(n=>{const im=new Image();im.src="assets/template-preview/"+n+(n==="npc-ming"?"-storybook.png":(["npc-ama","npc-qing","npc-jialing"].includes(n)?"-cutout.webp":(n==="npc-xiaoke"?"-clean.webp":".webp")));SPRITES[n]=im});
-/* 主角外觀：男生或女生，只換圖，進度共用；自動記在這個瀏覽器 */
+/* 主角外觀：樣式A（boy）或樣式B（girl），只換圖，進度共用；自動記在這個瀏覽器 */
 const HERO_KEY="hakka-v3-hero";
 let hero="boy";
 try{if(localStorage.getItem(HERO_KEY)==="girl")hero="girl"}catch{}
 function heroUrl(kind){return "assets/template-preview/npc-xiaoke"+(hero==="girl"?"-girl":"")+"-"+kind+".webp"}
+const heroButtons=()=>[["boy","樣式A"],["girl","樣式B"]].map(([id,t])=>`<button type="button" data-hero="${id}" aria-pressed="${hero===id}">${t}</button>`).join("");
 function setHero(id){
   hero=id;
   try{localStorage.setItem(HERO_KEY,id)}catch{}
@@ -2357,7 +2371,7 @@ function charCardHTML(){
     <div class="cc-info">
       <div class="cc-name"><i class="slant-sm">Lv.${lv}</i><b id="collection-player-name"></b></div>
       <p class="cc-title">${lvTitle(lv)}</p>
-      <div class="cc-hero" role="group" aria-label="選主角">${[["boy","男生"],["girl","女生"]].map(([id,t])=>`<button data-hero="${id}" aria-pressed="${hero===id}">${t}</button>`).join("")}</div>
+      <div class="cc-hero" role="group" aria-label="選主角">${heroButtons()}</div>
       <div class="cc-exp"><span>經驗</span><div><i style="width:${pct}%"></i></div><small>${next?state.xp+" / "+next:"已滿級"}</small></div>
       <ul class="cc-stats"><li><b>${state.lit}</b>燈籠</li><li><b>${state.wordCards.size}</b>詞卡</li><li><b>${state.owned.size}</b>裝飾</li></ul>
       <div class="cc-wear" aria-label="目前換上的裝飾">${on.map(it=>`<span title="${it.name}">${shopArt(it.id)}</span>`).join("")||"<em>還沒換上裝飾</em>"}</div>
@@ -2763,6 +2777,7 @@ function renderSettings(body){
     </div>
     <h3 class="sec">關於</h3>
     <div class="set-rows">
+      <button class="set-row" id="set-intro"><div><b>前導故事</b><span>再看一次開頭的故事</span></div><div class="spacer"></div><span class="go">播放</span></button>
       <button class="set-row" data-doc="about"><div><b>關於遊戲</b><span>設計、素材和版權</span></div><div class="spacer"></div><span class="go">打開</span></button>
       <button class="set-row" data-doc="privacy"><div><b>隱私權說明</b><span>玩遊戲時會用到哪些資料</span></div><div class="spacer"></div><span class="go">打開</span></button>
     </div>`;
@@ -2771,6 +2786,7 @@ function renderSettings(body){
     body.querySelectorAll("[data-dialect]").forEach(v=>v.setAttribute("aria-checked",v.dataset.dialect===dialect.id));
   }));
   body.querySelectorAll("[data-doc]").forEach(b=>b.addEventListener("click",()=>{sClick();openPanel(b.dataset.doc)}));
+  $("#set-intro").addEventListener("click",()=>{sClick();closePanel();TownIntro.start()});
   body.querySelectorAll("[data-vol]").forEach(el=>{
     el.addEventListener("input",()=>{
       setVolume(el.dataset.vol,+el.value);
@@ -2801,7 +2817,8 @@ function renderSettings(body){
     voteDraft.clear();wishDraft={};
     try{localStorage.removeItem("hakkaParticipationResponses")}catch{}
     playerName.textContent=newPlayerName();
-    sClick();refreshHUD(true);closePanel();
+    TownIntro.again();sClick();refreshHUD(true);closePanel();
+    TownIntro.start();
     toast("紀錄清好了，這次你叫「"+playerName.textContent+"」喔。");
   });
 }
@@ -3311,6 +3328,7 @@ function exitToStreet(night,line,street){
     if(back){openPanel(back.panel);$("#panel-body").scrollTop=back.top}
   },()=>{
     checkBadges();
+    if(!back&&TownIntro.due()){TownIntro.start();return}
     if(line&&!back)showDialogue(NPC_LINES[m.npc].name,line,[{label:"好喔",main:true,fn:closeDialogue}],NPC_SPRITE[m.npc]);
   });
 }
@@ -3430,7 +3448,7 @@ nameInput.addEventListener("blur",()=>{
 });
 setDialect(dialect.id);
 refreshHUD();
-setTimeout(()=>{if(!state.inModule&&!activeTransition)toast("沿著石板路走，到家門口按 F，選一個關卡玩吧。")},600);
+setTimeout(()=>{if(!state.inModule&&!activeTransition&&!state.talking)toast("沿著石板路走，到家門口按 F，選一個關卡玩吧。")},600);
 
 </script>
 <script src="words.js"></script>
@@ -3460,7 +3478,7 @@ setTimeout(()=>{if(!state.inModule&&!activeTransition)toast("沿著石板路走�
 <script src="games/exam-data.js"></script>
 <script src="games/exam.js"></script>
 <script src="vendor/phaser.min.js"></script>
-<script src="sfx.js?v=2"></script>
+<script src="sfx.js?v=3"></script>
 <script src="mascot-talk.js"></script>
 <script src="phaser-street.js?v=footstep-1"></script>
 <script src="wish.js"></script>
@@ -3468,6 +3486,7 @@ setTimeout(()=>{if(!state.inModule&&!activeTransition)toast("沿著石板路走�
 <script src="records.js"></script>
 <script src="progress-code.js"></script>
 <script src="treasures.js"></script>
-<script>resumeModule()</script>
+<script src="intro.js"></script>
+<script>resumeModule();TownIntro.boot()</script>
 </body>
 </html>

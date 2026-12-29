@@ -31,11 +31,11 @@ const TownSfx=(()=>{
     play(pick(stone?"stone":"lawn"),stone?.15:.18,{rate:.95+Math.random()*.1});
   }
   function hush(){talking.forEach(s=>{try{s.stop()}catch{}});talking=[]}
-  /* 對話聲：字越多講越久，最多約 2.5 秒；正在放客語示範音時不出聲 */
+  /* 主角的聲音跟著樣式換。對話聲：字越多講越久，最多約 2.5 秒；正在放客語示範音時不出聲 */
   function talk(sprite,text){
     hush();
     if(voice||state.inModule)return;
-    const [set,rate,gap,max=12]=VOICE[sprite]||["lady",1,.12],n=Math.max(3,Math.min(max,Math.ceil(String(text).length/3)));
+    const [set,rate,gap,max=12]=VOICE[sprite]||(sprite==="npc-xiaoke"?[hero==="girl"?"girl":"boy",1,.115]:["lady",1,.12]),n=Math.max(3,Math.min(max,Math.ceil(String(text).length/3)));
     for(let i=0,t=.1;i<n;i++,t+=gap*(i%5===0?1.7:1)){
       const s=play(pick(set),.32,{rate:rate*(.96+Math.random()*.09),after:t});
       if(s)talking.push(s);
