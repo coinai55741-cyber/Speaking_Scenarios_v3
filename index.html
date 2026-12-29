@@ -645,7 +645,7 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
   <div id="module-root"></div>
   <div id="fade"></div>
   <div id="transition-skip-hint" hidden>點一下或按 Enter 跳過</div>
-  <script>/* 重整時正在玩關卡：先蓋住街道，載入好直接回到那一關 */try{if(sessionStorage.getItem("hakka-now-playing"))document.getElementById("fade").classList.add("skip-now","on")}catch{}</script>
+  <script>/* 重整時正在玩關卡，或用關卡的專屬網址進來：先蓋住街道，載入好直接到那一關 */try{if(location.hash.length>1||sessionStorage.getItem("hakka-now-playing"))document.getElementById("fade").classList.add("skip-now","on")}catch{}</script>
   <div id="nameplate"><div class="plate slant"><span id="plate-sub">來上客客庄</span><b id="plate-title">家</b></div></div>
   <div id="toast"></div>
 </div>
@@ -2864,10 +2864,23 @@ window.addEventListener("popstate",()=>{
 });
 /* 記住這個分頁正在玩哪一關，重整後回到那一關的首頁；離開或點完燈就清掉 */
 const NOW_PLAYING="hakka-now-playing";
-function setPlaying(id){try{if(id)sessionStorage.setItem(NOW_PLAYING,id);else sessionStorage.removeItem(NOW_PLAYING)}catch{}}
+function setPlaying(id){
+  try{if(id)sessionStorage.setItem(NOW_PLAYING,id);else sessionStorage.removeItem(NOW_PLAYING)}catch{}
+  showLink(id);
+}
+/* 每一關的專屬網址：網址後面加 #關卡代號（MODULE_DEFS 的 id），例如 /#breakfast；進關卡時網址列跟著換，複製就能分享 */
+const linkedModule=url=>DEF(new URL(url).hash.slice(1).toLowerCase());
+function showLink(id){history.replaceState(history.state,"",location.pathname+location.search+(id?"#"+id:""))}
+/* 已經在站上又改了網址列的關卡代號（或按下一頁）：重新載入，直接到那一關 */
+window.addEventListener("hashchange",event=>{
+  const m=linkedModule(event.newURL);
+  if(!m||state.inModule&&quiz.def===m&&location.hash==="#"+m.id)return;
+  setPlaying(m.id);location.reload();
+});
 function resumeModule(){
-  let m=null;
-  try{m=DEF(sessionStorage.getItem(NOW_PLAYING))}catch{}
+  let m=linkedModule(location.href);
+  if(!m)try{m=DEF(sessionStorage.getItem(NOW_PLAYING))}catch{}
+  showLink("");
   if(!m){setPlaying("");$("#fade").classList.remove("on");return}
   const b=BUILDINGS.find(v=>v.id===m.loc);
   player.x=b.doorX;player.y=b.doorY+86;
