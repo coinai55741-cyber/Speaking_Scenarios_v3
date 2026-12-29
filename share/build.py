@@ -22,7 +22,7 @@ GAMES={
 }
 here=os.path.dirname(os.path.abspath(__file__))
 for i,(name,desc) in GAMES.items():
-    t=html.escape(name+"｜來上客實驗室");d=html.escape(desc);img=f"{SITE}assets/share/{i}.jpg?v=2"   # 換圖時把版本號加 1，LINE、FB 才會重抓
+    t=html.escape(name+"｜來上客實驗室");d=html.escape(desc);img=f"{SITE}assets/share/{i}.jpg?v=3"   # 換圖時把版本號加 1，LINE、FB 才會重抓
     open(f"{here}/{i}.html","w",encoding="utf-8",newline="\n").write(f'''<!doctype html>
 <html lang="zh-Hant">
 <head>
