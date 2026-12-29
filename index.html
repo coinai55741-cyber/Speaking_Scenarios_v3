@@ -7,6 +7,19 @@
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <script src="analytics.js"></script>
 <title>來上客客庄</title>
+<!-- 貼連結時的預覽；各關的在 share/，用 share/build.py 產生 -->
+<meta name="description" content="阿婆在家等你吃早餐，同學約你放學去玩。沿著客庄的石板路走，學著用客語回他們的話。學完一關，路邊就亮起一盞燈籠。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="來上客實驗室">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="來上客實驗室">
+<meta property="og:description" content="阿婆在家等你吃早餐，同學約你放學去玩。沿著客庄的石板路走，學著用客語回他們的話。學完一關，路邊就亮起一盞燈籠。">
+<meta property="og:url" content="https://speaking-scenarios-v3.vercel.app/">
+<meta property="og:image" content="https://speaking-scenarios-v3.vercel.app/assets/share/home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="來上客客庄的街道">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -2855,7 +2868,7 @@ const leaveLabel=()=>quiz.back?"先回"+quiz.back.name:"先回街道";
 /* 瀏覽器和手機的上一頁鍵：打開畫面時多放一格紀錄，按上一頁就只關掉目前的畫面，不會離開網站 */
 function holdBack(){if(!history.state?.hold)history.pushState({hold:true},"")}
 window.addEventListener("popstate",()=>{
-  if(history.state?.hold)return;
+  if(history.state?.hold){const m=!state.inModule&&linkedModule(location.href);if(m)openLinked(m);return}
   if($("#fade").classList.contains("on")){holdBack();return}
   const end=$("#settle.open #settle-back");
   if(end)end.click();
@@ -2868,15 +2881,13 @@ function setPlaying(id){
   try{if(id)sessionStorage.setItem(NOW_PLAYING,id);else sessionStorage.removeItem(NOW_PLAYING)}catch{}
   showLink(id);
 }
-/* 每一關的專屬網址：網址後面加 #關卡代號（MODULE_DEFS 的 id），例如 /#breakfast；進關卡時網址列跟著換，複製就能分享 */
-const linkedModule=url=>DEF(new URL(url).hash.slice(1).toLowerCase());
-function showLink(id){history.replaceState(history.state,"",location.pathname+location.search+(id?"#"+id:""))}
-/* 已經在站上又改了網址列的關卡代號（或按下一頁）：重新載入，直接到那一關 */
-window.addEventListener("hashchange",event=>{
-  const m=linkedModule(event.newURL);
-  if(!m||state.inModule&&quiz.def===m&&location.hash==="#"+m.id)return;
-  setPlaying(m.id);location.reload();
-});
+/* 每一關的專屬網址：/關卡代號（MODULE_DEFS 的 id），例如 /breakfast；進關卡時網址列跟著換，複製就能分享。
+   /breakfast 由 vercel.json 轉到 share/ 的分享頁，再進到 /#breakfast；直接用 /#breakfast 也可以 */
+const linkedModule=url=>{const u=new URL(url);return DEF((u.hash.slice(1)||u.pathname.split("/").pop()).toLowerCase())};
+function showLink(id){history.replaceState(history.state,"",location.pathname.replace(/[^/]*$/,"")+(id||"")+location.search)}
+/* 已經在站上又改了網址列的關卡代號，或按瀏覽器的下一頁：重新載入，直接到那一關 */
+const openLinked=m=>{setPlaying(m.id);location.reload()};
+window.addEventListener("hashchange",event=>{const m=new URL(event.newURL).hash&&linkedModule(event.newURL);if(m)openLinked(m)});
 function resumeModule(){
   let m=linkedModule(location.href);
   if(!m)try{m=DEF(sessionStorage.getItem(NOW_PLAYING))}catch{}
