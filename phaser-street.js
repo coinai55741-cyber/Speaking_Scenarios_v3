@@ -166,7 +166,9 @@ class StreetScene extends Phaser.Scene {
         if (direction.lengthSq() > 1) direction.normalize();
         player.x = Phaser.Math.Clamp(player.x + direction.x * maxStep, 46, WORLD.w - 46);
         player.y = Phaser.Math.Clamp(player.y + direction.y * maxStep, 90, WORLD.h - 36);
+        const stride = Math.floor(player.walkPhase / 3);
         player.walkPhase += dt * 12 * Math.min(1, direction.length()); // 每秒 12 格，搖桿推得輕就走得慢
+        if (Math.floor(player.walkPhase / 3) !== stride) TownSfx.step(); // 走路圖一圈 6 格踏兩步，每 3 格響一次
         player.dir = Math.abs(direction.x) > Math.abs(direction.y)
           ? (direction.x < 0 ? "left" : "right") : (direction.y < 0 ? "up" : "down");
         if (player.dir === "left" || player.dir === "right") player.faceRight = player.dir === "right";

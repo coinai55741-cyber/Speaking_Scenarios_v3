@@ -1390,7 +1390,7 @@ function beep(freq,dur,type,vol){
     o.connect(g).connect(sfxGain);o.start();o.stop(AC.currentTime+(dur||.12));
   }catch(e){}
 }
-const sClick=()=>beep(660,.07,"triangle",.045);
+const sClick=()=>TownSfx.ui("click"); /* 走路、對話、進出的聲音在 sfx.js */
 /* 參數只在作答時給：true 算答對／答錯，"done" 是沒有對錯的錄音題；裝飾、按鈕音效不給，就不會進統計 */
 const answered=(hit,how)=>{if(how&&state.inModule)track("answer_result",{lesson:quiz.def.id,question:$("#mod-qcount")?.textContent.split("　")[0].trim(),result:how==="done"?"done":hit?"correct":"wrong"})};
 const sGood=how=>{answered(true,how);beep(784,.12,"triangle",.06);setTimeout(()=>beep(1047,.16,"triangle",.06),110)};
@@ -2246,6 +2246,7 @@ function openLocMenu(b){
   closeDialogue();
   state.menuOpen=true;player.target=null;trackPage("place/"+b.id,b.name);
   const npc=NPC_LINES[LOC_NPC[b.id]];
+  TownSfx.ui("open");TownSfx.talk(NPC_SPRITE[LOC_NPC[b.id]],npc.greet);
   const nxt=nextModule();
   const menu=$("#loc-menu");
   const portrait=NPC_SPRITE[LOC_NPC[b.id]];
@@ -2275,7 +2276,7 @@ function openLocMenu(b){
   $("#lm-close").addEventListener("click",()=>{sClick();closeLocMenu()});
 }
 function closeLocMenu(){
-  if(state.menuOpen)trackPage("street","街道");
+  if(state.menuOpen){trackPage("street","街道");TownSfx.hush();TownSfx.ui("close")}
   state.menuOpen=false;
   $("#loc-menu").classList.remove("show");
 }
@@ -2284,6 +2285,7 @@ function showDialogue(name,text,choices,portrait){
   const dlg=$("#dialogue"),img=$("#dlg-portrait");
   if(portrait){img.src=npcPortraitUrl(portrait);img.parentElement.style.cssText=bustStyle(portrait);dlg.classList.add("has-portrait")}
   else dlg.classList.remove("has-portrait");
+  TownSfx.talk(portrait,text);
   $("#dlg-name").textContent=plateName(name);
   $("#dlg-text").textContent=text;
   dlg.classList.remove("is-talk");
@@ -2300,6 +2302,7 @@ function showDialogue(name,text,choices,portrait){
   $("#interact-prompt").classList.remove("show");
 }
 function closeDialogue(){
+  if(state.talking){TownSfx.hush();TownSfx.ui("close")}
   state.talking=false;
   $("#dialogue").classList.remove("show");
 }
@@ -2379,6 +2382,7 @@ function openPanel(id){
     button.classList.toggle("active",button.dataset.tool===(id==="about"||id==="privacy"?"settings":id));
   });
   closeDialogue();closeLocMenu();holdBack();
+  TownSfx.ui("open");
   state.panelOpen=true;
   const meta=PANEL_META[id];trackPage("panel/"+id,meta.title);
   $("#panel").innerHTML=`
@@ -2394,7 +2398,7 @@ function openPanel(id){
 }
 function closePanel(){hideInfoTip();
   toolbar.querySelector(".tool-btn.active")?.classList.remove("active");
-  if(state.panelOpen&&!state.inModule)trackPage("street","街道");
+  if(state.panelOpen&&!state.inModule){trackPage("street","街道");TownSfx.ui("close")}
   state.panelOpen=false;
   $("#panel-overlay").classList.remove("open");
 }
@@ -2660,6 +2664,7 @@ const ABOUT_HTML=`
     <h3>使用素材</h3>
     <ul>
       <li>遊戲引擎：Phaser（MIT 授權）</li>
+      <li>腳步聲：<a href="https://soundeffect-lab.info/" target="_blank" rel="noopener">効果音ラボ</a>、<a href="https://opengameart.org/content/fantozzis-footsteps-grasssand-stone" target="_blank" rel="noopener">Fantozzi</a>（CC0）</li>
       <li>字型：Noto Sans TC、源石黑體（<a href="https://openfontlicense.org/open-font-license-official-text/" target="_blank" rel="noopener">SIL OFL 授權</a>）</li>
       <li>圖像：部分圖像以 AI 工具生成，再由人工挑選修整</li>
       <li>繪本〈𠊎中意讀書〉：文 LettaMachoga，圖 Wiehan de Jager，African Storybook Initiative（<a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY 4.0</a>）</li>
@@ -2727,7 +2732,7 @@ function renderSettings(body){
       <div class="dialect-grid" role="radiogroup" aria-label="腔調">${DIALECTS.map(d=>
         `<button class="slant-sm" role="radio" data-dialect="${d.id}" aria-checked="${d===dialect}"${d.on?"":" disabled"}>${d.name}</button>`).join("")}</div></div>
     <div class="set-rows">
-      ${[["sfx","音效","按鈕和答對的聲音"],["bgm","背景音樂","進關卡會自動變小聲"]].map(([k,name,note])=>`
+      ${[["sfx","音效","按鈕、走路、對話和答對的聲音"],["bgm","背景音樂","進關卡會自動變小聲"]].map(([k,name,note])=>`
       <div class="set-row"><div><b>${name}</b><span>${note}</span></div><div class="spacer"></div>
         <input class="vol" type="range" min="0" max="100" step="5" value="${audio[k]}" data-vol="${k}" aria-label="${name}音量" style="--v:${audio[k]}%">
         <output class="vol-num">${audio[k]}</output></div>`).join("")}
@@ -2900,7 +2905,7 @@ function resumeModule(){
 function enterModule(id,back=null){
   if(state.inModule||activeTransition)return;
   const m=DEF(id);if(!m)return;
-  quiz.back=back;holdBack();trackPage("play/"+id,m.name);
+  quiz.back=back;holdBack();trackPage("play/"+id,m.name);TownSfx.hush();TownSfx.ui("enter");
   transition(m.where+"・"+m.group,m.name,()=>{
     state.inModule=true;applyVolume();
     quiz.def=m;quiz.idx=0;quiz.correct=0;quiz.scores=[];quiz.settled=false;setPlaying(m.id);
@@ -3290,7 +3295,7 @@ function nextQuestion(){
   quiz.idx++;showQuestion();
 }
 function exitToStreet(night,line,street){
-  setPlaying("");
+  setPlaying("");TownSfx.ui("leave");
   const m=quiz.def,back=street?null:quiz.back;stopVoice();GAMES[m.game]?.stop();
   const b=BUILDINGS.find(v=>v.id===m.loc);
   if(night)state.night=true;
@@ -3455,8 +3460,9 @@ setTimeout(()=>{if(!state.inModule&&!activeTransition)toast("沿著石板路走�
 <script src="games/exam-data.js"></script>
 <script src="games/exam.js"></script>
 <script src="vendor/phaser.min.js"></script>
+<script src="sfx.js"></script>
 <script src="mascot-talk.js"></script>
-<script src="phaser-street.js?v=mascot-walk-3"></script>
+<script src="phaser-street.js?v=footstep-1"></script>
 <script src="wish.js"></script>
 <script src="card-share.js"></script>
 <script src="records.js"></script>
