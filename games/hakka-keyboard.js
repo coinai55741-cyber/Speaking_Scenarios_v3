@@ -106,6 +106,11 @@ const HakkaKB=(()=>{
       li.forEach((el,k)=>el.classList.toggle("on",k===sel));li[sel].scrollIntoView({block:"nearest"});
     }
     inp.addEventListener("input",later);
+    /* 開著注音輸入法就打不出拼音和聲調，提醒先切成英文 */
+    inp.addEventListener("compositionstart",()=>{
+      if(noteType==="error")return;
+      noteType="ime";note.innerHTML="<p>現在是中文輸入法，請先切換成英文，再打拼音和聲調。</p>";note.hidden=false;
+    });
     inp.addEventListener("keydown",e=>{
       if(e.isComposing)return;
       if(!e.ctrlKey&&!e.altKey&&!e.metaKey&&TONE_KEY[e.key]){e.preventDefault();insert(inp,TONE_KEY[e.key]);return}

@@ -1,7 +1,7 @@
 /* 拼音磚（老戲院修字幕）：看客語字、聽錄音，用拼音鍵盤把字幕補回來，拼對字幕變亮，再開口唸，唸對畫面才清楚、電影繼續放。
    步驟、題目、判定照 demo_v2/classroom-stage-3.html */
 GAMES.pinyin=(()=>{
-  const ABC=[..."abcdefghijklmnopqstuvxz"],TONE=["ˋ","ˇ","ˊ"],KEY={2:"ˊ",3:"ˇ",4:"ˋ"};
+  const ABC=[..."abcdefghijklmnopqstuvxz"],TONE=["ˋ","ˇ","ˊ"],KEY={2:"ˊ",6:"ˊ",3:"ˇ",4:"ˋ"}; /* 6 是注音鍵盤的二聲位置，和客語鍵盤一致 */
   const norm=s=>s.replace(/\s+/g," ").trim();
   let m,li,list,at,typed,stage,wrong,right,mic,run=0,shown=new Set(); /* shown：已經修好的畫面 */
   const q=()=>list[at];
@@ -87,7 +87,9 @@ GAMES.pinyin=(()=>{
   }
   function onKey(e){
     if(!state.inModule||quiz.def!==m||stage!=="spell"||!$("#g-over")?.hidden||e.ctrlKey||e.altKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
-    const k=e.key.length===1?e.key.toLowerCase():e.key,t=ABC.includes(k)?k:KEY[k]||(TONE.includes(k)?k:k===" "?" ":k==="Backspace"?"back":"");
+    /* 注音輸入法開著時收到的是 Process 或注音符號，改看實際按了哪一顆鍵 */
+    const ime=(e.key==="Process"||/[\u3100-\u312f]/.test(e.key))&&/^(?:Key|Digit)(\w)$/.exec(e.code);
+    const k=ime?ime[1].toLowerCase():e.key.length===1?e.key.toLowerCase():e.key,t=ABC.includes(k)?k:KEY[k]||(TONE.includes(k)?k:k===" "?" ":k==="Backspace"?"back":"");
     if(!t)return;
     e.preventDefault();e.stopPropagation();
     const b=$$("#pn-kb button").find(x=>x.dataset.t===t);b?.classList.add("hit");setTimeout(()=>b?.classList.remove("hit"),110);
