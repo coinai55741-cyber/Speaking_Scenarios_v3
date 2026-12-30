@@ -75,15 +75,20 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
 .hud-btn .icon{width:20px;height:20px}
 
 #tracker{position:absolute;right:14px;top:268px;z-index:49;width:252px;background:var(--paper);
-  border:3.5px solid var(--ink);box-shadow:6px 6px 0 rgba(20,20,20,.8);padding:0 0 12px;text-align:left}
+  border:3.5px solid var(--ink);padding:0 0 12px;text-align:left}
 #tracker .tk-bar{background:var(--ink);color:var(--yellow);font-weight:900;font-size:14px;letter-spacing:.18em;
-  padding:5px 16px 5px 20px}
+  display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:40px;
+  padding:5px 14px;border:0;text-align:left}
+#tracker .tk-chevron{font-size:19px;line-height:1;letter-spacing:0}
+#tracker .tk-bar:focus-visible{outline:2px solid var(--yellow);outline-offset:-4px}
 #tracker h2{font-size:21px;font-weight:900;margin:9px 16px 1px;line-height:1.35}
 #tracker .tk-obj{margin:0 16px;color:var(--mut);font-weight:700;font-size:15px;line-height:1.55}
 #tracker .tk-obj b{color:var(--red)}
 #tracker .tk-go{margin:10px 16px 0;background:var(--yellow);border:3px solid var(--ink);font-weight:900;
-  padding:7px 20px 7px 24px;box-shadow:3px 3px 0 var(--ink)}
-#tracker .tk-go:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  padding:7px 20px 7px 24px}
+#tracker .tk-go:active{transform:translate(2px,2px)}
+#tracker:has(#tk-detail[hidden]){width:max-content;padding-bottom:0}
+#tk-detail[hidden]{display:none}
 
 /* ===== 底部工具列 ===== */
 #toolbar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--safe-b));z-index:52;
@@ -145,8 +150,8 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
 #dialogue.has-portrait .dlg-portrait{display:block}
 #dialogue.has-portrait .dlg-box{padding-left:138px}
 #dialogue.has-portrait .dlg-name{left:138px}
-.dlg-choices{display:flex;gap:10px;flex-wrap:wrap}
-.dlg-choice{min-height:50px;padding:9px 26px 9px 30px;background:var(--paper);border:3px solid var(--ink);
+.dlg-choices{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.dlg-choice{min-height:50px;max-width:100%;padding:9px 26px 9px 30px;background:var(--paper);border:3px solid var(--ink);
   font-weight:900;font-size:17px;box-shadow:3px 3px 0 var(--ink)}
 .dlg-choice:hover{background:var(--ink);color:var(--yellow)}
 .dlg-choice:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
@@ -380,6 +385,26 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
 
 /* 課本觀看方式切換 */
 .book-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.book-outbound{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;
+  margin-bottom:18px;padding:12px 17px;
+  background:var(--cream);color:var(--ink);text-decoration:none}
+.book-outbound:hover{background:#fff3c4}
+.book-outbound:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.book-outbound-copy{display:grid;gap:3px}
+.book-outbound-logo{display:block;width:110px;height:auto}
+.book-outbound-title{font-size:18px;font-weight:900}
+.book-outbound-description{color:#544a39;font-size:13px;line-height:1.45}
+.book-outbound-arrow{display:grid;place-items:center;width:43px;height:34px;margin-inline:4px;
+  transform:skewX(-12deg);background:var(--yellow);
+  font-size:20px;font-weight:900}
+.book-outbound-arrow span{transform:skewX(12deg)}
+@media(max-width:480px){
+  .book-outbound{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:9px 12px}
+  .book-outbound-logo{width:85px;grid-column:1}
+  .book-outbound-copy{grid-column:1}
+  .book-outbound-title{font-size:16px}
+  .book-outbound-arrow{grid-column:2;grid-row:1 / span 2;width:35px;height:30px}
+}
 .book-tab{min-height:50px;padding:9px 30px 9px 34px;background:#fff;border:3px solid var(--ink);
   font-weight:900;font-size:17px;box-shadow:3px 3px 0 var(--ink)}
 .book-tab:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
@@ -457,7 +482,7 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
   object-position:bottom;pointer-events:none;filter:drop-shadow(4px 4px 0 rgba(20,20,20,.35))}
 .lm-box.has-portrait{padding-left:142px}
 .lm-box.has-portrait .lm-name{left:142px}
-.lm-close{margin-top:13px;min-height:48px;padding:8px 28px 8px 32px;background:var(--paper);border:3px solid var(--ink);
+.lm-close{display:block;margin:13px 0 0 auto;min-height:48px;padding:8px 28px 8px 32px;background:var(--paper);border:3px solid var(--ink);
   font-weight:900;font-size:16.5px;box-shadow:3px 3px 0 var(--ink)}
 .lm-close:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 /* 點選作答 */
@@ -656,10 +681,14 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
   </div>
 
   <div id="tracker">
-    <div class="tk-bar">主線任務</div>
+    <button class="tk-bar" id="tk-toggle" type="button" aria-expanded="true" aria-controls="tk-detail">
+      主線任務 <span class="tk-chevron" aria-hidden="true">−</span>
+    </button>
+    <div id="tk-detail">
     <h2 id="tk-title">客語互動場景</h2>
     <p class="tk-obj" id="tk-obj">去<b>家</b>找阿婆・秀英，選「客語互動場景」吧。</p>
     <button class="tk-go slant-sm" id="tk-go">帶我去家</button>
+    </div>
   </div>
 
   <div class="keys-hint"><span>WASD／方向鍵移動</span><span>F 互動</span><span>點地面也可以走</span></div>
@@ -1098,6 +1127,7 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
   #minimap{width:86px;height:112px}
   .hud-btn{min-height:42px;padding:0 12px;font-size:14px}
   #tracker{right:auto;left:9px;top:118px;width:min(206px,calc(100vw - 126px));padding-bottom:9px}
+  #tracker .tk-bar{min-height:44px}
   #tracker h2{font-size:17px;margin:7px 13px 0}
   #tracker .tk-obj{font-size:12.5px;margin:0 13px;line-height:1.45}
   #tracker .tk-go{margin:8px 13px 0;padding:6px 16px 6px 20px;font-size:14.5px}
@@ -1277,14 +1307,14 @@ const MODULE_DEFS=[
  {id:"listen2",game:"listen",gradeKey:"4年",name:"聽音辨字 2",group:"基礎學習",loc:"school",where:"學校",stage:2,grade:"4 年級",npc:"qing",mode:"choice",how:"打客語字",listen:true,word:"月餅",card:LS("w-mooncake"),say:"仔細聽喔！",qs:[]},
  {id:"pinyin",game:"pinyin",name:"拼音磚",group:"基礎學習",loc:"school",where:"學校",stage:3,grade:"5–6 年級",npc:"qing",mode:"speak",how:"拼拼音、開口唸",word:"翕相",card:"assets/pinyin/d4c684f2af44.webp",qs:[]},
  {id:"radio",game:"radio",name:"客庄廣播電台",group:"課堂互動測驗",loc:"radio",where:"廣播電台",stage:3,grade:"5–6 年級",npc:"jialing",mode:"choice",how:"拖拼音修廣播",word:"奉工",card:"assets/radio/253481b7f14e.jpg",qs:[]},
- {id:"story",game:"story",name:"繪本朗讀",group:"課堂互動測驗",loc:"school",where:"學校",stage:3,grade:"4–6 年級",npc:"qing",mode:"speak",how:"大聲唸繪本",word:"無閒",card:"assets/story/01.jpg",qs:[]},
- {id:"wherehome",game:"wherehome",name:"你家在哪",group:"情境應用",loc:"alley",where:"巷口",stage:4,grade:"國小高年級",npc:"firefly",mode:"speak",how:"打電話問朋友",word:"行路",qs:[]},
- {id:"holiday",game:"holiday",name:"休假日",group:"情境應用",loc:"park",where:"公園",stage:4,grade:"國中",npc:"azhe",mode:"speak",how:"看情境、說客語",word:"公園",qs:[]},
- {id:"chain",embed:"chain-quest/index.html",name:"連鎖生活任務",group:"情境應用",loc:"street",where:"街道",stage:4,grade:"國中",npc:"lion",mode:"speak",word:"遮仔",qs:[]},
+ {id:"story",game:"story",name:"繪本朗讀",group:"課堂互動測驗",loc:"school",where:"學校",stage:"cross",grade:"4–6 年級",npc:"qing",mode:"speak",how:"大聲唸繪本",word:"無閒",card:"assets/story/01.jpg",qs:[]},
+ {id:"wherehome",game:"wherehome",name:"你家在哪",group:"情境應用",loc:"alley",where:"巷口",stage:"cross",grade:"國小高年級",npc:"firefly",mode:"speak",how:"打電話問朋友",word:"行路",qs:[]},
+ {id:"holiday",game:"holiday",name:"休假日",group:"情境應用",loc:"park",where:"公園",stage:"cross",grade:"國中",npc:"azhe",mode:"speak",how:"看情境、說客語",word:"公園",qs:[]},
+ {id:"chain",embed:"chain-quest/index.html",name:"連鎖生活任務",group:"情境應用",loc:"street",where:"街道",stage:"cross",grade:"國中",npc:"lion",mode:"speak",word:"遮仔",qs:[]},
  {id:"internet",game:"networld",name:"網路世界",group:"課堂互動測驗",loc:"school",where:"學校",stage:4,grade:"國中",npc:"qing",mode:"speak",how:"看圖說想法",word:"網路",card:"assets/networld/cover.webp",qs:[]},
  {id:"guide",game:"walk",name:"巷口帶路",group:"課堂互動測驗",loc:"alley",where:"巷口",stage:5,grade:"高中",npc:"firefly",mode:"speak",how:"走讀客莊說客語",word:"大路",card:"assets/walk/cover.webp",qs:[]},
- {id:"reading",game:"reading",name:"課文朗誦",group:"客語認證模擬評分",loc:"radio",where:"廣播電台",stage:5,grade:"認證",npc:"jialing",mode:"speak",how:"照著課文唸",word:"打嘴鼓",qs:[]},
- {id:"leveltest",embed:"level-test/index.html",name:"分級測驗",group:"客語認證模擬評分",loc:"test",where:"評測站",stage:5,grade:"認證",npc:"system",mode:"choice",word:"鬧熱",qs:[]}
+ {id:"reading",game:"reading",name:"課文朗誦",group:"朗讀練習",loc:"radio",where:"廣播電台",stage:4,grade:"國中 7 年級",npc:"jialing",mode:"speak",how:"照著課文唸",word:"打嘴鼓",qs:[]},
+ {id:"leveltest",embed:"level-test/index.html",name:"分級測驗",group:"認證評測",loc:"test",where:"評測站",stage:"cross",grade:"認證",npc:"system",mode:"choice",word:"鬧熱",qs:[]}
 ];
 /* 詞卡的圖：關卡本身有圖就用關卡的，沒有的在這裡指定 */
 const WORD_ART={scene:"assets/collect/fruit.webp",breakfast:"assets/template-preview/breakfast-rice.webp",listen1:"assets/listen/e0711ff10aa1.webp",listen2:"assets/listen/696dd9c27602.webp",
@@ -1569,9 +1599,17 @@ function strollNpcs(dt){
     if(w.rest>0){w.rest-=dt;return}
     if(w.zone){
       if(!w.goal){
-        const angle=Math.random()*Math.PI*2, radius=Math.sqrt(Math.random());
-        w.goal={x:w.zone.x+Math.cos(angle)*radius*w.zone.rx,
-                y:w.zone.y+Math.sin(angle)*radius*w.zone.ry};
+        if(n.id==="bird"){
+          const {x,y,rx,ry}=w.zone;
+          const col=Math.round((n.x-x)/rx),row=Math.round((n.y-y)/ry);
+          const options=birdDirections.filter(([dx,dy])=>Math.abs(col+dx)<=1&&Math.abs(row+dy)<=1);
+          const [dx,dy]=options[Math.floor(Math.random()*options.length)];
+          w.goal={x:x+(col+dx)*rx,y:y+(row+dy)*ry};
+        }else{
+          const angle=Math.random()*Math.PI*2, radius=Math.sqrt(Math.random());
+          w.goal={x:w.zone.x+Math.cos(angle)*radius*w.zone.rx,
+                  y:w.zone.y+Math.sin(angle)*radius*w.zone.ry};
+        }
       }
       const dx=w.goal.x-n.x,dy=w.goal.y-n.y,d=Math.hypot(dx,dy);
       const step=48*dt;
@@ -1617,11 +1655,11 @@ const NPC_SPRITE={ama:"npc-ama",qing:"npc-qing",jialing:"npc-jialing",ming:"npc-
 const BUST_CROP={"mascot-firefly":[.9,.86],"mascot-bird":[1.1,1.04,1],"mascot-skink":[1.45,1.52],"mascot-lion":[1.35,1.26,1]};
 const bustStyle=sprite=>{const c=BUST_CROP[sprite];return c?`--k:${c[0]};--crop:${c[1]};--flip:${c[2]||-1}`:""};
 const NPC_SPRITE_H={ama:142,qing:128,jialing:154,ming:150,azhe:123,xiaoyu:121};
-/* 吉祥物引導 NPC：巷口火焰蟲、曬穀場山狗太、街道方口獅，阿啾箭在公廳往學校那段 */
+/* 吉祥物引導 NPC：巷口火焰蟲、曬穀場山狗太、街道方口獅，阿啾箭在公廳前方 */
 const MASCOTS=[
  {id:"firefly",name:"火焰蟲",sprite:"mascot-firefly",home:"alley",x:1070,y:3350,h:104,phase:1.2,
   lines:"你來了喔，我在這裡等你啊。沿著石板路往前走，左邊那間紅瓦屋就是家，阿婆在門口等你喔。"},
- {id:"bird",name:"阿啾箭",sprite:"mascot-bird",home:"hall",x:1300,y:1740,h:102,phase:3.4,
+ {id:"bird",name:"阿啾箭",sprite:"mascot-bird",home:"hall",h:102,phase:3.4,
   lines:"課本我都帶來了喔。公廳和學校都在這一段，看到招牌上有紅色驚嘆號的地方，就是下一關在那裡啊。"},
  {id:"skink",name:"山狗太",sprite:"mascot-skink",home:"yard",x:400,y:2220,h:109,phase:2.1,
   lines:"來了喔，先喝杯茶、吃顆橘子吧。穀子曬得香香的，要不要來拼字磚啊。"},
@@ -1629,7 +1667,13 @@ const MASCOTS=[
   lines:"哈，你也來逛街啊。這條街有好多事要辦，一件一件來，我幫你加油喔。"}
 ];
 /* 吉祥物只在建築前的草地內挑下一個位置。 */
+const birdHall=BUILDINGS.find(b=>b.id==="hall");
+const rainWalk=NPCS.find(n=>n.id==="xiaoyu").walk;
+const birdStride=(rainWalk.max-rainWalk.min)/2;
+const birdZone={x:birdHall.x-120,y:birdHall.y+220,rx:birdStride,ry:65};
+const birdDirections=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]];
 const mascotStrollZones={
+  bird:birdZone,
   skink:{x:266,y:2220,rx:145,ry:34},
   lion:{x:804,y:1270,rx:115,ry:26}
 };
@@ -2110,7 +2154,7 @@ function drawMascot(c,m,time){
     const art=m.id!=="firefly"?streetSprite(spr,"brightness(.82) saturate(.92)"):spr;
     c.save();
     c.translate(m.x,m.y);
-    if(m.walk&&((m.id==="skink"&&m.walk.dir>0)||(m.id==="lion"&&m.walk.dir<0)))c.scale(-1,1);
+    if(m.walk&&((m.id==="skink"&&m.walk.dir>0)||((m.id==="lion"||m.id==="bird")&&m.walk.dir<0)))c.scale(-1,1);
     c.drawImage(art,-mw/2,-m.h*breath+hover,mw,m.h*breath);
     c.restore();
     c.filter="none";
@@ -2255,6 +2299,13 @@ $("#daynight-btn").addEventListener("click",()=>{
   state.night=!state.night;sClick();refreshHUD();
   toast(state.night?"夜晚了，看看哪幾盞燈籠亮起來了喔。":"天亮了，出門走走吧。");
 });
+const trackerToggle=$("#tk-toggle");
+trackerToggle.addEventListener("click",()=>{
+  const detail=$("#tk-detail");
+  detail.hidden=!detail.hidden;
+  trackerToggle.setAttribute("aria-expanded",String(!detail.hidden));
+  trackerToggle.querySelector(".tk-chevron").textContent=detail.hidden?"+":"−";
+});
 $("#tk-go").addEventListener("click",()=>{
   sClick();
   const nxt=nextModule();
@@ -2312,7 +2363,7 @@ function openLocMenu(b){
       return `<button class="lm-row slant-sm" data-mod="${id}">
         <span class="key-cap">${i+1}</span>
         <span class="lm-main"><span class="m-title"><b>${m.name}</b><span class="grade-badge slant-sm">${m.grade.replace(" ","")}</span></span>
-        <span class="lm-meta">${m.group}・第 ${m.stage} 階・${m.how||(m.mode==="speak"?"按住說話":"點選作答")}</span></span>
+        <span class="lm-meta">${m.group}・${moduleStageLabel(m)}・${m.how||(m.mode==="speak"?"按住說話":"點選作答")}</span></span>
         ${rec?'<span class="lm-tag rec slant-sm">推薦</span>':""}
         <span class="lm-tag ${done?"done":"todo"} slant-sm">${done?"已完成":"未完成"}</span>
       </button>`}).join("")}
@@ -2342,7 +2393,8 @@ function showDialogue(name,text,choices,portrait){
   dlg.classList.remove("is-talk");
   const topics=$("#dlg-topics");topics.innerHTML="";topics.hidden=true;
   const box=$("#dlg-choices");box.innerHTML="";
-  choices.forEach(ch=>{
+  const orderedChoices=[...choices.filter(ch=>!ch.main),...choices.filter(ch=>ch.main)];
+  orderedChoices.forEach(ch=>{
     const btn=document.createElement("button");
     btn.className="dlg-choice slant-sm"+(ch.main?" main":"");
     btn.textContent=ch.label;
@@ -2661,9 +2713,9 @@ function renderMap(body){
   });
 }
 let bookView="stage";
-const STAGE_NAMES={1:"第 1 階・入門認詞",2:"第 2 階・聽辨組詞",3:"第 3 階・拼音組句",
- 4:"第 4 階・情境表達",5:"第 5 階・評測",cross:"跨階段"};
-const CROSS_STAGE=new Set(["chain","leveltest"]);
+const STAGE_NAMES={1:"第 1 階・國小 1–2 年級",2:"第 2 階・國小 3–4 年級",3:"第 3 階・國小 5–6 年級",
+ 4:"第 4 階・國中 7–9 年級",5:"第 5 階・高中 10–12 年級",cross:"跨階段"};
+function moduleStageLabel(m){return m.stage==="cross"?"跨階段":`第 ${m.stage} 階`;}
 const LOC_ORDER=["家","學校","公廳","曬穀場","廣播電台","公園","巷口","街道","評測站"];
 function bookGroups(view){
   if(view==="area"){
@@ -2675,17 +2727,25 @@ function bookGroups(view){
       .filter(g=>g.items.length);
   }
   return [1,2,3,4,5,"cross"].map(st=>({title:STAGE_NAMES[st],
-    items:MODULE_DEFS.filter(m=>CROSS_STAGE.has(m.id)?st==="cross":m.stage===st)}))
+    items:MODULE_DEFS.filter(m=>m.stage===st)}))
     .filter(g=>g.items.length);
 }
 function renderBook(body){
   const nxt=nextModule();
-  const tabs=[["area","依區域"],["stage","依分級"],["place","依地點"]];
+  const tabs=[["stage","依分級"],["area","依區域"],["place","依地點"]];
   body.innerHTML=`
     <div class="book-tabs" role="tablist">
       ${tabs.map(([id,label])=>`<button class="book-tab slant-sm ${bookView===id?"active":""}"
         data-bookview="${id}" role="tab" aria-selected="${bookView===id}">${label}</button>`).join("")}
     </div>`+
+    `<a class="book-outbound" href="https://12basic.hakka.gov.tw/?utm_source=laishangke_lab&amp;utm_medium=village_v3&amp;utm_campaign=home&amp;utm_content=book" target="_blank" rel="noopener" data-placement="book" data-lesson="home">
+      <img class="book-outbound-logo" src="assets/logo-laishangke.svg" alt="" width="200" height="63">
+      <span class="book-outbound-copy">
+        <strong class="book-outbound-title">前往「來上客」本網站</strong>
+        <span class="book-outbound-description">六腔客語教材、課文音檔與自學資源</span>
+      </span>
+      <span class="book-outbound-arrow" aria-hidden="true"><span>↗</span></span>
+    </a>`+
     bookGroups(bookView).map(g=>`
     <div class="book-group"><h4 class="slant-sm">${g.title}</h4>
       <div class="module-list">
@@ -2693,7 +2753,7 @@ function renderBook(body){
         <button class="module-row ${isDone(m.id)?"done-row":""}" data-module="${m.id}">
           <div class="m-main"><span class="m-title"><b>${m.name}</b><span class="grade-badge slant-sm">${m.grade.replace(" ","")}</span>${nxt&&nxt.id===m.id?'<span class="lm-tag rec slant-sm">推薦</span>':""}</span>
           <span class="m-meta">${m.where}・${m.how||(m.mode==="speak"?"按住說話":"點選作答")}</span></div>
-          <span class="m-tag">${CROSS_STAGE.has(m.id)?"跨階段":"第 "+m.stage+" 階"}</span>
+          <span class="m-tag">${moduleStageLabel(m)}</span>
           <span class="lm-tag ${isDone(m.id)?"done":"todo"} slant-sm">${isDone(m.id)?"已完成":"未完成"}</span>
           <span class="m-go slant-sm">${isDone(m.id)?"再練一次":"開始練習"}</span>
         </button>`).join("")}
