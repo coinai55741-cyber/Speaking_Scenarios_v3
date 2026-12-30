@@ -34,7 +34,14 @@ GAMES.scene=(()=>{
         <div class="sn-bar"><p id="sn-hint"></p><div class="sn-acts">
           <button class="mod-btn slant-sm" id="sn-again" hidden>再玩一次</button><button class="mod-btn slant-sm go" id="sn-light" hidden>${lightLabel(m)}</button></div></div>
       </div>
-      <div class="sn-echo" id="sn-echo" role="dialog" aria-label="跟著唸一次" hidden><div class="sn-card">
+      <div class="sn-echo" id="sn-echo" role="dialog" aria-label="跟著唸一次" hidden><button class="mod-btn slant-sm sn-echo-back" id="sn-back">回到關卡</button>
+      <div class="sn-card sn-return" id="sn-return" hidden>
+        <h3>要怎麼繼續？</h3>
+        <div class="sn-return-actions">
+          <button class="mod-btn slant-sm" id="sn-restart">重玩這一小關</button>
+          <button class="mod-btn slant-sm go" id="sn-resume">繼續這一題</button>
+        </div>
+      </div><div class="sn-card" id="sn-recording">
         <h3>跟著唸一次</h3><b class="sn-w" id="sn-w"></b><span class="sn-c" id="sn-c"></span>
         <div class="sn-stars" id="sn-stars"></div><p class="sn-note" id="sn-note" aria-live="polite"></p>
         <div class="sn-btns"><button class="mod-btn slant-sm" id="sn-hear">${icon("volume")}<span>聽示範</span></button><button class="mod-btn slant-sm g-mic" id="sn-mic"></button><button class="mod-btn slant-sm" id="sn-mine" disabled>${icon("volume")}<span>重聽錄音</span></button></div>
@@ -43,6 +50,13 @@ GAMES.scene=(()=>{
     </section>
     <div id="settle"></div>`;
     $("#mod-leave").addEventListener("click",leaveModule);
+    e("restart").addEventListener("click",()=>{
+      sClick();
+      done[li].clear();
+      L.words.forEach(w=>{delete best[li+w.k]});
+      load();
+      e("start").focus({preventScroll:true});
+    });
     e("again").addEventListener("click",()=>{sClick();begin()});
     e("light").addEventListener("click",()=>{sClick();finishQuiz()});
     load();
@@ -101,6 +115,8 @@ GAMES.scene=(()=>{
     const note=(t,c="")=>{e("note").textContent=t;e("note").className="sn-note "+c};
     e("w").textContent=w.k;e("c").textContent=w.c;star(0);note("按「錄音」開始，再按一次停止。");
     e("echo").hidden=false;e("mine").disabled=e("next").disabled=true;
+    e("back").hidden=e("recording").hidden=false;
+    e("return").hidden=true;
     e("hear").onclick=()=>{if(!mic.busy())playVoice(VF+w.u+".mp3")};
     e("mine").onclick=()=>{if(mine&&!mic.busy())playVoice(mine)};
     const old=e("mic"),btn=old.cloneNode(false);old.replaceWith(btn);
@@ -118,6 +134,21 @@ GAMES.scene=(()=>{
         sBad(true);fails++;
         note(fails>=3?"這題先到這裡，可以按「完成，繼續」，也可以再唸一次。":n===2?"很接近了！再唸一次看看會更標準喔。":"和標準發音還有一點差距，請再試一次。","bad");
       }});
+    e("back").onclick=()=>{
+      sClick();mic.abort();stopVoice();
+      if(mine){URL.revokeObjectURL(mine);mine=""}
+      fails=0;star(0);note("按「錄音」重新唸這一題。");
+      e("mine").disabled=e("next").disabled=true;
+      e("back").hidden=e("recording").hidden=true;
+      e("return").hidden=false;
+      e("resume").focus({preventScroll:true});
+    };
+    e("resume").onclick=()=>{
+      sClick();
+      e("return").hidden=true;
+      e("back").hidden=e("recording").hidden=false;
+      btn.focus({preventScroll:true});
+    };
     return new Promise(ok=>{
       gate=()=>{mic.abort();stopVoice();if(mine)URL.revokeObjectURL(mine)};
       e("next").onclick=()=>{sClick();done[li].add(w.k);closeEcho();if(alive(r)){hold();ok()}};

@@ -478,6 +478,7 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
 .lm-tag.rec{background:var(--red);color:#fff}
 .lm-tag.done{background:var(--leaf);color:#fff}
 .lm-tag.todo{background:var(--cream)}
+.lm-tag.claimable{background:var(--yellow);color:var(--ink)}
 .lm-portrait{position:absolute;left:2px;bottom:-6px;height:238px;max-width:162px;object-fit:contain;
   object-position:bottom;pointer-events:none;filter:drop-shadow(4px 4px 0 rgba(20,20,20,.35))}
 .lm-box.has-portrait{padding-left:142px}
@@ -1345,6 +1346,15 @@ const CHAIN_PARTS=["zoo_chain","hakka_food","field_trip_pack","bus_directions","
 const partOk=(m,i)=>!!state.parts[m.id]?.includes(i);
 const partsLeft=m=>Array.from({length:PARTS[m.id]||0},(_,i)=>i).filter(i=>!partOk(m,i));
 const canLight=m=>!partsLeft(m).length;
+function moduleProgressTag(m){
+  const total=PARTS[m.id]||0;
+  const passed=total-partsLeft(m).length;
+  let label="尚未通關", kind="todo";
+  if(isDone(m.id)){label="全通關";kind="done"}
+  else if(total&&passed===total){label="可領燈籠";kind="claimable"}
+  else if(passed){label=`已過 ${passed}／${total} 小關`;}
+  return `<span class="lm-tag ${kind} slant-sm">${label}</span>`;
+}
 /* 燈籠點過了就只算再練一次，按鈕不再寫「去點燈籠」 */
 const lightLabel=m=>isDone(m.id)?"完成練習":"去點燈籠";
 function passPart(m,i){
@@ -2358,7 +2368,7 @@ function openLocMenu(b){
     <div class="lm-name slant-sm">${plateName(npc.name)}</div>
     <p class="lm-greet">${npc.greet}這裡有 ${b.modules.length} 個關卡，選一個玩吧。</p>
     <div class="lm-list">
-    ${b.modules.map((id,i)=>{const m=DEF(id);const done=isDone(id);
+    ${b.modules.map((id,i)=>{const m=DEF(id);
       const rec=nxt&&nxt.id===id;
       return `<button class="lm-row slant-sm" data-mod="${id}">
         <span class="key-cap">${i+1}</span>
@@ -2366,7 +2376,7 @@ function openLocMenu(b){
         ${b.id==="home"&&id==="scene"?'<span class="lm-meta">囥人尋・果子攤・注射</span>':""}
         <span class="lm-meta">${m.group}・${moduleStageLabel(m)}・${m.how||(m.mode==="speak"?"按住說話":"點選作答")}</span></span>
         ${rec?'<span class="lm-tag rec slant-sm">推薦</span>':""}
-        <span class="lm-tag ${done?"done":"todo"} slant-sm">${done?"已完成":"未完成"}</span>
+        ${moduleProgressTag(m)}
       </button>`}).join("")}
     </div>
     <button class="lm-close slant-sm" id="lm-close">先逛逛就好</button>
@@ -2754,8 +2764,8 @@ function renderBook(body){
         <button class="module-row ${isDone(m.id)?"done-row":""}" data-module="${m.id}">
           <div class="m-main"><span class="m-title"><b>${m.name}</b><span class="grade-badge slant-sm">${m.grade.replace(" ","")}</span>${nxt&&nxt.id===m.id?'<span class="lm-tag rec slant-sm">推薦</span>':""}</span>
           <span class="m-meta">${m.where}・${m.how||(m.mode==="speak"?"按住說話":"點選作答")}</span></div>
-          <span class="m-tag">${moduleStageLabel(m)}</span>
-          <span class="lm-tag ${isDone(m.id)?"done":"todo"} slant-sm">${isDone(m.id)?"已完成":"未完成"}</span>
+          ${bookView==="stage"?"":`<span class="m-tag">${moduleStageLabel(m)}</span>`}
+          ${moduleProgressTag(m)}
           <span class="m-go slant-sm">${isDone(m.id)?"再練一次":"開始練習"}</span>
         </button>`).join("")}
       </div>
