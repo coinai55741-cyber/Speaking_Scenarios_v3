@@ -2363,6 +2363,7 @@ function openLocMenu(b){
       return `<button class="lm-row slant-sm" data-mod="${id}">
         <span class="key-cap">${i+1}</span>
         <span class="lm-main"><span class="m-title"><b>${m.name}</b><span class="grade-badge slant-sm">${m.grade.replace(" ","")}</span></span>
+        ${b.id==="home"&&id==="scene"?'<span class="lm-meta">囥人尋・果子攤・注射</span>':""}
         <span class="lm-meta">${m.group}・${moduleStageLabel(m)}・${m.how||(m.mode==="speak"?"按住說話":"點選作答")}</span></span>
         ${rec?'<span class="lm-tag rec slant-sm">推薦</span>':""}
         <span class="lm-tag ${done?"done":"todo"} slant-sm">${done?"已完成":"未完成"}</span>
