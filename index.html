@@ -30,6 +30,7 @@
   --cream:#fff6df;--mut:#5c5648;--line:#e3d5b3;--leaf:#2e9e4f;--sky:#79c7e3;
   --font:"HakkaExt","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
   --safe-b:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  --safe-t:env(safe-area-inset-top,0px);
 }
 html,body{height:100%}
 /* 只補系統字型常缺的客語用字（𠊎、𢯭、𤐰），取自源石黑體（SIL OFL） */
@@ -107,15 +108,17 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
   padding:9px 30px 9px 14px;font-weight:900;font-size:18px;box-shadow:5px 5px 0 rgba(20,20,20,.85);white-space:nowrap}
 #interact-prompt.show{display:inline-flex;animation:promptPop .22s ease}
 @keyframes promptPop{from{transform:translateX(-50%) translateY(10px) scale(.94);opacity:0}}
-#joystick{position:absolute;left:18px;bottom:calc(102px + var(--safe-b));width:108px;height:108px;border-radius:50%;
-  z-index:51;background:rgba(255,253,244,.45);border:3px solid rgba(20,20,20,.65);display:none;touch-action:none}
+/* 觸控搖桿：手指在地圖上拖動時，才在手指的位置淡入，放開就淡出；它只是顯示，不用按在上面 */
+#joystick{position:absolute;left:0;top:0;width:108px;height:108px;margin:-54px 0 0 -54px;border-radius:50%;
+  z-index:51;background:rgba(255,253,244,.45);border:3px solid rgba(20,20,20,.65);opacity:0;pointer-events:none;transition:opacity .22s ease}
+#joystick.on{opacity:1;transition-duration:.12s}
 #joy-knob{position:absolute;left:50%;top:50%;width:48px;height:48px;border-radius:50%;background:var(--yellow);
   border:3.5px solid var(--ink);transform:translate(-50%,-50%);pointer-events:none}
 #touch-act{position:absolute;right:18px;bottom:calc(108px + var(--safe-b));z-index:51;width:84px;height:84px;
   border-radius:50%;background:var(--red);color:#fff;border:4px solid var(--ink);font-weight:900;font-size:19px;
   display:none;place-items:center;box-shadow:4px 4px 0 rgba(20,20,20,.85)}
 #touch-act:active{transform:translate(2px,2px)}
-@media(pointer:coarse){#joystick{display:block}#touch-act{display:grid}}
+@media(pointer:coarse){#touch-act{display:grid}}
 
 /* ===== 轉場 ===== */
 #fade{position:absolute;inset:0;background:#101010;z-index:70;opacity:0;pointer-events:none;transition:opacity .34s ease}
@@ -611,6 +614,16 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
 #game.intro #intro-skip{display:block}
 #intro-veil{position:absolute;inset:0;z-index:55;background:#141414;opacity:0;pointer-events:none;transition:opacity .28s ease}
 #intro-veil.on{opacity:1}
+/* 在關卡裡：街道和所有地圖介面都收起來，不能只靠關卡的底色蓋住（漸層沒畫出來時會整片透出來） */
+#game.in-module :is(#stage,#hud-profile,#hud-right,#tracker,#toolbar,#interact-prompt,#joystick,#touch-act,.keys-hint){visibility:hidden!important}
+/* 手機狀態列（時間、電量）的高度：上方的東西都往下讓開 */
+#hud-profile,#hud-right,#tracker,#intro-skip,.story .mod-leave{margin-top:var(--safe-t)}
+#module-screen,#settle.story{border-top:var(--safe-t) solid transparent}
+/* 客語互動場景的放射底要鋪到最上面，改成裡面的東西各自往下 */
+#module-screen.g-scene{border-top:0}
+#module-screen.g-scene :is(.mod-head,.ls-tabs,.sn-body){margin-top:var(--safe-t)}
+/* 觸控裝置沒有 F 鍵，提示只留文字 */
+@media(pointer:coarse){#interact-prompt{padding-left:24px}#interact-prompt .key-cap{display:none}}
 </style></head>
 <body>
 <div id="game">
@@ -645,7 +658,7 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
   <div id="tracker">
     <div class="tk-bar">主線任務</div>
     <h2 id="tk-title">客語互動場景</h2>
-    <p class="tk-obj" id="tk-obj">去<b>家</b>找阿婆・秀英，按 <b>F</b> 打開選單，選「客語互動場景」吧。</p>
+    <p class="tk-obj" id="tk-obj">去<b>家</b>找阿婆・秀英，選「客語互動場景」吧。</p>
     <button class="tk-go slant-sm" id="tk-go">帶我去家</button>
   </div>
 
@@ -1092,7 +1105,6 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
   .tool-btn{flex:1;width:auto;min-height:60px;font-size:13.5px;border-width:3px}
   .tool-btn .icon{width:24px;height:24px}
   #interact-prompt{display:none!important}
-  #joystick{left:14px;bottom:calc(88px + var(--safe-b));width:100px;height:100px}
   #touch-act{right:14px;bottom:calc(94px + var(--safe-b));width:78px;height:78px}
   #dialogue{bottom:calc(84px + var(--safe-b))}
   .dlg-text{font-size:18px}
@@ -1141,7 +1153,7 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
 }
 /* 手機橫拿：面板標題壓成一行，雜貨店的阿明伯固定在上面，商品改成左圖右字 */
 @media(max-height:560px){
-  #panel{max-height:96dvh}
+  #panel{max-height:min(96dvh,calc(100dvh - var(--safe-t) - 8px))}
   .panel-head{padding:6px 14px 6px 20px;gap:12px}
   .panel-head .ph-ic{width:36px;height:36px}.panel-head .ph-ic .icon{width:20px;height:20px}
   .panel-head .ph-text{flex-direction:row;align-items:baseline;gap:14px}
@@ -1416,6 +1428,15 @@ function toast(msg){
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600);
 }
 function levelOf(xp){let lv=1;LV_STEPS.forEach((s,i)=>{if(xp>=s)lv=i+1});return lv}
+/* 操作說明跟著裝置走：判斷條件和「互動」按鈕的 CSS 一樣（pointer:coarse），畫面上有什麼就寫什麼 */
+const coarse=matchMedia("(pointer:coarse)");
+const howTo={
+  quest:(m,who)=>coarse.matches?`去<b>${m.where}</b>找${who}，選「${m.name}」吧。按住畫面拖動就能走，靠近後點右下「<b>互動</b>」，或點「帶我去${m.where}」自動帶路。`
+    :`去<b>${m.where}</b>找${who}，按 <b>F</b> 打開選單，選「${m.name}」吧。`,
+  open:()=>coarse.matches?"點右下「互動」":"按 F",
+  start:()=>coarse.matches?"按住畫面拖動，沿著石板路走，到家門口點右下「互動」，選一個關卡玩吧。":"沿著石板路走，到家門口按 F，選一個關卡玩吧。"
+};
+coarse.addEventListener?.("change",()=>refreshHUD());
 function refreshHUD(bump){
   const lv=levelOf(state.xp),next=LV_STEPS[lv]||null,prev=LV_STEPS[lv-1];
   $("#lv-chip").textContent="Lv."+lv;
@@ -1428,7 +1449,7 @@ function refreshHUD(bump){
   const nxt=nextModule();
   if(nxt){
     $("#tk-title").textContent=nxt.name;
-    $("#tk-obj").innerHTML=`去<b>${nxt.where}</b>找${NPC_LINES[nxt.npc].name}，按 <b>F</b> 打開選單，選「${nxt.name}」吧。`;
+    $("#tk-obj").innerHTML=howTo.quest(nxt,NPC_LINES[nxt.npc].name);
     $("#tk-go").textContent="帶我去"+nxt.where;
   }else{
     $("#tk-title").textContent="整條街都亮了";
@@ -2194,24 +2215,40 @@ window.addEventListener("keydown", e => {
   if (state.menuOpen && /^[1-9]$/.test(e.key)) $$("#loc-menu .lm-row")[+e.key - 1]?.click();
   if(e.key === "Escape") { closePanel(); closeDialogue(); closeLocMenu(); }
 });
-/* 搖桿 */
+/* 觸控走路：手指在地圖上任何地方拖動，就往那個方向走；輕點不會走過去，只用來找草地寶物和跟身邊的人說話 */
 (function(){
-  const joy=$("#joystick"),knob=$("#joy-knob");let id=null;
+  const stage=$("#stage"),joy=$("#joystick"),knob=$("#joy-knob"),MAX=40,START=8;
+  let id=null,on=false,cx=0,cy=0;
   const setKnob=(dx,dy)=>{knob.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`};
-  joy.addEventListener("pointerdown",e=>{id=e.pointerId;joy.setPointerCapture(id);move(e)});
-  joy.addEventListener("pointermove",e=>{if(e.pointerId===id)move(e)});
-  const end=e=>{if(e.pointerId===id){id=null;joyVec={x:0,y:0};setKnob(0,0)}};
-  joy.addEventListener("pointerup",end);joy.addEventListener("pointercancel",end);
-  function move(e){
-    const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-    let dx=e.clientX-cx,dy=e.clientY-cy;
-    const d=Math.hypot(dx,dy),max=38;
-    if(d>max){dx=dx/d*max;dy=dy/d*max}
-    setKnob(dx,dy);
-    joyVec={x:dx/max,y:dy/max};
-    if(Math.hypot(joyVec.x,joyVec.y)<.18)joyVec={x:0,y:0};
-  }
+  const stop=()=>{id=null;on=false;joyVec={x:0,y:0};joy.classList.remove("on")};
+  stage.addEventListener("pointerdown",e=>{
+    if(e.pointerType==="mouse"||id!==null||streetBlocked())return;
+    id=e.pointerId;on=false;cx=e.clientX;cy=e.clientY;
+    try{stage.setPointerCapture(id)}catch{}
+  });
+  stage.addEventListener("pointermove",e=>{
+    if(e.pointerId!==id)return;
+    if(streetBlocked()){stop();return}
+    let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy);
+    if(!on){if(d<START)return;on=true;joy.classList.add("on")}
+    /* 手指拖得比搖桿遠，搖桿就跟著手指移，回頭時馬上轉向 */
+    if(d>MAX){cx+=dx*(1-MAX/d);cy+=dy*(1-MAX/d);dx*=MAX/d;dy*=MAX/d}
+    joy.style.left=cx+"px";joy.style.top=cy+"px";setKnob(dx,dy);
+    joyVec=Math.hypot(dx,dy)<MAX*.18?{x:0,y:0}:{x:dx/MAX,y:dy/MAX};
+  });
+  stage.addEventListener("pointerup",e=>{
+    if(e.pointerId!==id)return;
+    const tap=!on;stop();
+    if(tap&&!streetBlocked())streetTap(e.clientX,e.clientY);
+  });
+  stage.addEventListener("pointercancel",e=>{if(e.pointerId===id)stop()});
+  window.addEventListener("blur",stop);
 })();
+/* 一手拖著走、另一手按「互動」時，瀏覽器不會送出 click，所以觸控看 touchend */
+$("#touch-act").addEventListener("touchend",e=>{
+  const t=e.changedTouches[0];e.preventDefault();
+  if(e.currentTarget.contains(document.elementFromPoint(t.clientX,t.clientY)))e.currentTarget.click();
+});
 $("#touch-act").addEventListener("click",()=>{if(!state.inModule&&!state.panelOpen&&!state.menuOpen)interact()});
 $("#interact-prompt").addEventListener("click",()=>interact());
 $("#daynight-btn").addEventListener("click",()=>{
@@ -2425,7 +2462,7 @@ function renderQuest(body){
       <div class="qn-main">
         <span class="qn-tag slant-sm">${nxt?"下一步推薦・第 "+nxt.stage+" 階":"全部完成"}</span>
         <h4>${nxt?nxt.name:"整條街都亮了"}</h4>
-        <p>${nxt?`去${nxt.where}找${NPC_LINES[nxt.npc].name}，按 F 打開選單選這一關吧。也可以跳關，先玩別的沒關係喔。`
+        <p>${nxt?`去${nxt.where}找${NPC_LINES[nxt.npc].name}，${howTo.open()}打開選單選這一關吧。也可以跳關，先玩別的沒關係喔。`
                :"燈籠全部點亮了。想複習哪一課，開課本直接點進去吧。"}</p>
       </div>
       ${nxt?`<button class="gbtn gbtn-red slant-sm" id="quest-go">${icon("pin")}帶我去${nxt.where}</button>`:""}
@@ -2437,7 +2474,7 @@ function renderQuest(body){
       <div class="stat-cell"><b>${state.xp}</b><span>累計經驗（Lv.${levelOf(state.xp)}）</span></div>
     </div>
     <h3 class="sec">怎麼玩</h3>
-    <p style="font-weight:700;line-height:1.75;margin:0">沿著石板路走，到建築門口按 F，會跳出那個地點的關卡選單；
+    <p style="font-weight:700;line-height:1.75;margin:0">沿著石板路走，到建築門口${howTo.open()}，會跳出那個地點的關卡選單；
     一個地點有好幾個模組，標了年級和完成狀態，選了才進去。完成一個模組，街道就點亮 1 盞燈籠，
     另外拿到可用燈籠 10、經驗 30 和 1 張詞卡。課本可以直連每一課，不用走地圖喔。</p>`;
   const go=$("#quest-go");
@@ -2765,10 +2802,11 @@ function renderSettings(body){
     </div>
     <h3 class="sec">操作方式</h3>
     <div class="controls-grid">
-      <div><b>WASD／方向鍵</b>在街道上走路</div>
+      ${coarse.matches?`<div><b>按住畫面拖動</b>往手指的方向走，放開就停</div>
+      <div><b>右下「互動」</b>進家、跟 NPC 說話</div>
+      <div><b>「帶我去⋯⋯」</b>主線任務的按鈕，自動帶路</div>`:`<div><b>WASD／方向鍵</b>在街道上走路</div>
       <div><b>F 鍵</b>進家、跟 NPC 說話</div>
-      <div><b>點地面</b>角色自己走過去</div>
-      <div><b>手機搖桿＋互動鈕</b>左下移動、右下互動</div>
+      <div><b>點地面</b>角色自己走過去</div>`}
     </div>
     <h3 class="sec">功能說明</h3>
     <div class="controls-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
@@ -2924,7 +2962,7 @@ function enterModule(id,back=null){
   const m=DEF(id);if(!m)return;
   quiz.back=back;holdBack();trackPage("play/"+id,m.name);TownSfx.hush();TownSfx.ui("enter");
   transition(m.where+"・"+m.group,m.name,()=>{
-    state.inModule=true;applyVolume();
+    state.inModule=true;$("#game").classList.add("in-module");applyVolume();
     quiz.def=m;quiz.idx=0;quiz.correct=0;quiz.scores=[];quiz.settled=false;setPlaying(m.id);
     buildModule(m);
     $("#module-screen").classList.add("open");
@@ -3321,7 +3359,7 @@ function exitToStreet(night,line,street){
   if(!back){player.x=b.doorX;player.y=b.doorY+86}
 
   transition(back?"來上客實驗室":night?"夜晚的客庄":"來上客實驗室",back?back.name:b.name,()=>{
-    state.inModule=false;muteBgm(false);
+    state.inModule=false;$("#game").classList.remove("in-module");muteBgm(false);
     closeEmbed();const ms=$("#module-screen");if(ms)ms.classList.remove("open");
     const st=$("#settle");if(st)st.classList.remove("open");
     trackPage("street","街道");
@@ -3448,7 +3486,7 @@ nameInput.addEventListener("blur",()=>{
 });
 setDialect(dialect.id);
 refreshHUD();
-setTimeout(()=>{if(!state.inModule&&!activeTransition&&!state.talking)toast("沿著石板路走，到家門口按 F，選一個關卡玩吧。")},600);
+setTimeout(()=>{if(!state.inModule&&!activeTransition&&!state.talking)toast(howTo.start())},600);
 
 </script>
 <script src="words.js"></script>
@@ -3480,7 +3518,7 @@ setTimeout(()=>{if(!state.inModule&&!activeTransition&&!state.talking)toast("沿
 <script src="vendor/phaser.min.js"></script>
 <script src="sfx.js?v=3"></script>
 <script src="mascot-talk.js"></script>
-<script src="phaser-street.js?v=footstep-1"></script>
+<script src="phaser-street.js?v=joy-1"></script>
 <script src="wish.js"></script>
 <script src="card-share.js"></script>
 <script src="records.js"></script>

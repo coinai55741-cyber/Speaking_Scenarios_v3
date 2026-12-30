@@ -71,7 +71,7 @@ const TownIntro=(()=>{
       state.night=k.night;LANTERNS.forEach((l,i)=>l.lit=k.lit[i]);
       progressReady=k.ready;state.talking=false;
       game.classList.remove("intro");veil.classList.remove("on");refreshHUD();trackPage("street","街道");
-      toast("沿著石板路走，到家門口按 F，選一個關卡玩吧。");
+      toast(howTo.start());
     },320);
   }
   window.addEventListener("keydown",e=>{

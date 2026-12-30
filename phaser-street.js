@@ -1,3 +1,4 @@
+let streetTap = () => {};
 function streetBlocked() {
   return document.activeElement === $("#player-name-input") || state.inModule || state.panelOpen || state.talking || state.menuOpen ||
     $("#fade").classList.contains("on");
@@ -46,14 +47,31 @@ class StreetScene extends Phaser.Scene {
       streetZoomFactor = Phaser.Math.Clamp(streetZoomFactor * Math.exp(-Math.sign(event.deltaY) * .13), .68, 1.9);
       zoom();
     }, { passive: false });
-    this.input.on("pointerdown", pointer => {
-      if (streetBlocked()) return;
+    const worldPoint = (x, y) => {
       const view = this.drawView;
-      if (!view) return;
-      const point = {
-        x: view.x + pointer.x * view.width / this.scale.width,
-        y: view.y + pointer.y * view.height / this.scale.height
-      };
+      return view && { x: view.x + x * view.width / this.scale.width, y: view.y + y * view.height / this.scale.height };
+    };
+    /* 觸控輕點：不走過去，只跟身邊的人說話、開旁邊的門、找草地寶物 */
+    streetTap = (x, y) => {
+      const point = worldPoint(x, y);
+      if (!point) return;
+      const person = this.personAt(point);
+      if (person) {
+        if (Phaser.Math.Distance.BetweenPoints(player, person) < 170) {
+          track("ui_click", { label: person.label, target: "street" });
+          nearTarget = person;
+          interact();
+        } else toast("再走近一點，就可以" + person.label + "喔。");
+        return;
+      }
+      if (searchGrass(point)) return;
+      if (nearTarget?.kind === "building" && Phaser.Math.Distance.BetweenPoints(point, nearTarget) < 110) interact();
+    };
+    /* 滑鼠：點哪裡就走到哪裡 */
+    this.input.on("pointerdown", pointer => {
+      if (pointer.wasTouch || streetBlocked()) return;
+      const point = worldPoint(pointer.x, pointer.y);
+      if (!point) return;
       const person = this.personAt(point);
       if (person) {
         track("ui_click", { label: person.label, target: "street" });

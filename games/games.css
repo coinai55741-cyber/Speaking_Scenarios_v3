@@ -79,7 +79,7 @@
   .ls-btns{gap:6px}.g-listen .ls-btns .mod-btn{padding:4px 9px;font-size:14.5px;flex:1;justify-content:center}.g-listen .ls-btns .ls-next{flex:2;font-size:19px}
   .g-listen.solved .st-food{height:calc(var(--sh)*.3)}
   /* 手機：查字面板放在上面，下面留給手機自己的鍵盤 */
-  .hkb{left:8px!important;top:8px!important;right:8px!important;width:auto;max-height:56dvh}
+  .hkb{left:8px!important;top:calc(8px + var(--safe-t))!important;right:8px!important;width:auto;max-height:56dvh}
   .hkb-head{cursor:default}.hkb-head small{display:none}.hkb-ans{display:block}.hkb-list{max-height:118px}
 }
 @media(max-height:560px) and (min-width:761px){
