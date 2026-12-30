@@ -690,8 +690,8 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
     </button>
     <div id="tk-detail">
     <h2 id="tk-title">客語互動場景</h2>
-    <p class="tk-obj" id="tk-obj">去<b>家</b>找阿婆・秀英，選「客語互動場景」吧。</p>
-    <button class="tk-go slant-sm" id="tk-go">帶我去家</button>
+    <p class="tk-obj" id="tk-obj"><b>回家</b>找阿婆・秀英，選「客語互動場景」吧。</p>
+    <button class="tk-go slant-sm" id="tk-go">帶我回家</button>
     </div>
   </div>
 
@@ -1244,6 +1244,14 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
 .st-me-say::before{background-image:radial-gradient(circle,#9ad2f5 30%,transparent 33%);-webkit-mask:linear-gradient(45deg,#000,transparent 34%);mask:linear-gradient(45deg,#000,transparent 34%)}
 .st-bubble::after{width:34px;height:34px;border:0;top:calc(50% - 17px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M6 13Q17 12 30 5Q24 17 21 28Z' fill='%23fff'/%3E%3Cpath d='M8 12Q18 11 30 5Q24 16 22 26' fill='none' stroke='%23141414' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 .st-npc-say::after{right:-21px}.st-me-say::after{left:-21px}
+@media(max-width:760px) and (orientation:portrait){
+  #module-screen.story.g-bf{--gx:min(calc(var(--sh)*.93*var(--gap)),24vw)}
+  #module-screen.g-bf .st-bubble{box-sizing:border-box;max-width:calc(48vw - 10px);
+    padding:5px 10px 7px;white-space:normal;overflow-wrap:anywhere}
+  #module-screen.g-bf .st-bubble::after{top:auto;bottom:-15px}
+  #module-screen.g-bf .st-me-say.long{left:calc(50% + var(--gx));right:auto;translate:-50% 0}
+  #module-screen.g-bf .st-me-say.long::after{left:calc(50% - 12px)!important;right:auto!important}
+}
 </style>
 <script>
 "use strict";
@@ -1280,17 +1288,17 @@ const starSVG=on=>`<svg class="${on?"on":""}" viewBox="0 0 24 24" fill="currentC
 /* ===== 資料（集中管理） ===== */
 
 const NPC_LINES={
- ama:{name:"阿婆・秀英",greet:"來了喔。書包放那邊，先坐下吧。",good:"嗯，這樣就對了啊。",bad:"沒關係喔，再慢慢講一次吧。",done:"講完了喔，燈籠亮起來了，路上小心啊。"},
- qing:{name:"小晴",greet:"我先示範講一次，你聽聽看喔。",good:"對啊，就是這樣講的。",bad:"說錯沒關係，我第一次也講錯。",done:"講完了喔，燈籠亮起來了，下一關也一起加油吧。"},
- jialing:{name:"佳玲姐",greet:"準備好了嗎，我們開始錄喔。",good:"很好啊，這句很清楚喔。",bad:"再來試一次看看，慢慢唸就好。",done:"錄完了喔，聲音很清楚，燈籠亮了啊。"},
+ ama:{name:"阿婆・秀英",greet:"回來啦！書包先放著，坐一下。你想先吃早餐，還是陪阿婆出去走走，順便講幾句客語？",good:"嗯，這樣就對了啊。",bad:"沒關係喔，再慢慢講一次吧。",done:"講完了喔，燈籠亮起來了，路上小心啊。"},
+ qing:{name:"小晴",greet:"你來得正好！快來陪我玩啦。你想跟我一起拼字，還是一起讀繪本？",good:"對啊，就是這樣講的。",bad:"說錯沒關係，我第一次也講錯。",done:"講完了喔，燈籠亮起來了，下一關也一起加油吧。"},
+ jialing:{name:"佳玲姐",greet:"麥克風準備好囉！你想先幫我測試廣播設備，還是挑一段課文，用你響亮的聲音唸給我聽？",good:"很好啊，這句很清楚喔。",bad:"再來試一次看看，慢慢唸就好。",done:"錄完了喔，聲音很清楚，燈籠亮了啊。"},
  ming:{name:"阿明伯",greet:"來了啊，燈籠存多少了呢。",good:"好啊，這個就換給你吧。",bad:"燈籠還不夠喔，再去玩一關吧。",done:"換好了喔，回去慢慢玩吧。"},
- azhe:{name:"阿哲",greet:"欸，你也來了啊，一起玩吧。",good:"哇，你講得比我還順欸。",bad:"沒事啦，我陪你再講一次啊。",done:"玩完了喔，燈籠亮了，下次再一起來吧。"},
+ azhe:{name:"阿哲",greet:"欸，好久不見！公園多了新的遊樂設施，快跟我去看看吧！",good:"哇，你講得比我還順欸。",bad:"沒事啦，我陪你再講一次啊。",done:"玩完了喔，燈籠亮了，下次再一起來吧。"},
  xiaoyu:{name:"小雨",greet:"你看那邊，燈籠亮起來了喔。",good:"對啊對啊，就是那個意思。",bad:"想一下喔，剛剛示範怎麼講的啊。",done:"完成了喔，整條街又亮一點了啊。"},
- firefly:{name:"火焰蟲",greet:"你來了喔，我在巷口等你啊。",good:"對喔，我聽懂了，亮一下給你看。",bad:"沒關係啊，我們再試一次吧。",done:"完成了喔，巷口又更亮了，路上小心啊。"},
- bird:{name:"阿啾箭",greet:"課本我帶來了喔，我們去公廳前面看看吧。",good:"答對了喔，你記得很清楚啊。",bad:"再想一下喔，慢慢來就好。",done:"這一課學完了喔，燈籠也亮起來了啊。"},
- skink:{name:"山狗太",greet:"來了喔，穀子曬得香香的，來拼字磚吧。",good:"拼對了啊，真厲害喔。",bad:"差一點點喔，再拼一次吧。",done:"字磚都拼好了喔，燈籠亮起來了啊。"},
- lion:{name:"方口獅",greet:"哈，你也來逛街啊，事情一件一件來吧。",good:"好啊，這件事辦好了喔。",bad:"不要急喔，再講一次看看吧。",done:"事情都辦完了喔，整條街又亮一點了啊。"},
- system:{name:"系統提示",greet:"分級測驗開始，照自己的速度答就好。",good:"答對了，下一題。",bad:"這題先記下來，繼續下一題吧。",done:"測驗完成，燈籠亮起來了。"}
+ firefly:{name:"火焰蟲",greet:"你來啦！我在巷口等你好久了。阿婆在家呢，我們先去跟她打聲招呼吧！",good:"對喔，我聽懂了，亮一下給你看。",bad:"沒關係啊，我們再試一次吧。",done:"完成了喔，巷口又更亮了，路上小心啊。"},
+ bird:{name:"阿啾箭",greet:"走走走，一起去公廳看看！那邊可熱鬧了～",good:"答對了喔，你記得很清楚啊。",bad:"再想一下喔，慢慢來就好。",done:"這一課學完了喔，燈籠也亮起來了啊。"},
+ skink:{name:"山狗太",greet:"穀子曬得好香喔！來，吃個橘子、喝杯茶，再陪我拼幾塊字磚吧！",good:"拼對了啊，真厲害喔。",bad:"差一點點喔，再拼一次吧。",done:"字磚都拼好了喔，燈籠亮起來了啊。"},
+ lion:{name:"方口獅",greet:"正好碰到你！我有幾件事要去辦，要不要陪我走一趟？",good:"好啊，這件事辦好了喔。",bad:"不要急喔，再講一次看看吧。",done:"事情都辦完了喔，整條街又亮一點了啊。"},
+ system:{name:"系統提示",greet:"想知道自己現在能說到哪裡嗎？準備好就開始，照自己的速度答。",good:"答對了，下一題。",bad:"這題先記下來，繼續下一題吧。",done:"測驗完成，燈籠亮起來了。"}
 };
 /* 名牌只放名字：「阿婆・秀英」顯示「秀英」 */
 const plateName=name=>name.split("・").pop();
@@ -1474,9 +1482,11 @@ function toast(msg){
 function levelOf(xp){let lv=1;LV_STEPS.forEach((s,i)=>{if(xp>=s)lv=i+1});return lv}
 /* 操作說明跟著裝置走：判斷條件和「互動」按鈕的 CSS 一樣（pointer:coarse），畫面上有什麼就寫什麼 */
 const coarse=matchMedia("(pointer:coarse)");
+const questGoLabel=m=>m.loc==="home"?"帶我回家":`帶我去${m.where}`;
+const questDestination=m=>m.loc==="home"?"<b>回家</b>":`去<b>${m.where}</b>`;
 const howTo={
-  quest:(m,who)=>coarse.matches?`去<b>${m.where}</b>找${who}，選「${m.name}」吧。按住畫面拖動就能走，靠近後點右下「<b>互動</b>」，或點「帶我去${m.where}」自動帶路。`
-    :`去<b>${m.where}</b>找${who}，按 <b>F</b> 打開選單，選「${m.name}」吧。`,
+  quest:(m,who)=>coarse.matches?`${questDestination(m)}找${who}，選「${m.name}」吧。按住畫面拖動就能走，靠近後點右下「<b>互動</b>」，或點「${questGoLabel(m)}」自動帶路。`
+    :`${questDestination(m)}找${who}，按 <b>F</b> 打開選單，選「${m.name}」吧。`,
   open:()=>coarse.matches?"點右下「互動」":"按 F",
   start:()=>coarse.matches?"按住畫面拖動，沿著石板路走，到家門口點右下「互動」，選一個關卡玩吧。":"沿著石板路走，到家門口按 F，選一個關卡玩吧。"
 };
@@ -1494,11 +1504,11 @@ function refreshHUD(bump){
   if(nxt){
     $("#tk-title").textContent=nxt.name;
     $("#tk-obj").innerHTML=howTo.quest(nxt,NPC_LINES[nxt.npc].name);
-    $("#tk-go").textContent="帶我去"+nxt.where;
+    $("#tk-go").textContent=questGoLabel(nxt);
   }else{
     $("#tk-title").textContent="整條街都亮了";
     $("#tk-obj").innerHTML="燈籠全部點亮了喔。想複習哪一課，就去那個地點或開<b>課本</b>吧。";
-    $("#tk-go").textContent="去家門口看看";
+    $("#tk-go").textContent="回家門口看看";
   }
   const badge=$("#quest-badge");if(badge)badge.style.display=nxt?"":"none";
   glowWish();
@@ -1587,9 +1597,9 @@ const NPCS=[
  {id:"ming",name:"阿明伯",home:"store",skin:"#e8b184",hair:"#3a3a3a",top:"#2e7d6b",pants:"#5e4a33",
   lines:["來了啊，燈籠存多少了呢。","想換裝飾的話，看看我店裡有什麼喔。"]},
  {id:"qing",name:"小晴",home:"school",skin:"#f7cfa5",hair:"#2b2b2b",top:"#e60012",pants:"#2b4c9b",pony:true,
-  lines:["我先示範講一次，你聽聽看喔。","學校這裡有好幾個關卡，選一個一起練吧。"]},
+  lines:["我先示範講一次，你聽聽看喔。","我陪你一起練。你想先聽，還是先開口說？"]},
  {id:"jialing",name:"佳玲姐",home:"radio",skin:"#f2c49b",hair:"#5e3a22",top:"#ffb800",pants:"#333",pony:true,
-  lines:["準備好了嗎，我們開始錄喔。","廣播和課文朗誦都在這裡，選一個開始錄吧。"]},
+  lines:["準備好了嗎，我們開始錄喔。","想試試當廣播員，還是先唸一段課文？我幫你開麥克風。"]},
  {id:"azhe",name:"阿哲",home:"park",skin:"#e8b184",hair:"#2b2b2b",top:"#2b9e5f",pants:"#7a4a22",
   lines:["欸，你也來了啊，一起玩吧。"]},
  {id:"xiaoyu",name:"小雨",home:"park",chat:true,skin:"#f7cfa5",hair:"#3a2a4a",top:"#4aa3df",pants:"#e07b9e",pony:true,
@@ -1672,7 +1682,7 @@ const NPC_SPRITE_H={ama:142,qing:128,jialing:154,ming:150,azhe:123,xiaoyu:121};
 /* 吉祥物引導 NPC：巷口火焰蟲、曬穀場山狗太、街道方口獅，阿啾箭在公廳前方 */
 const MASCOTS=[
  {id:"firefly",name:"火焰蟲",sprite:"mascot-firefly",home:"alley",x:1070,y:3350,h:104,phase:1.2,
-  lines:"你來了喔，我在這裡等你啊。沿著石板路往前走，左邊那間紅瓦屋就是家，阿婆在門口等你喔。"},
+  lines:NPC_LINES.firefly.greet},
  {id:"bird",name:"阿啾箭",sprite:"mascot-bird",home:"hall",h:102,phase:3.4,
   lines:"課本我都帶來了喔。公廳和學校都在這一段，看到招牌上有紅色驚嘆號的地方，就是下一關在那裡啊。"},
  {id:"skink",name:"山狗太",sprite:"mascot-skink",home:"yard",x:400,y:2220,h:109,phase:2.1,
@@ -2370,7 +2380,7 @@ function openLocMenu(b){
    ${portrait?`<div class="portrait-bust" style="${bustStyle(portrait)}"><img class="lm-portrait" src="${npcPortraitUrl(portrait)}" alt=""></div>`:""}
    <div class="lm-box slant${portrait?" has-portrait":""}">
     <div class="lm-name slant-sm">${plateName(npc.name)}</div>
-    <p class="lm-greet">${npc.greet}這裡有 ${b.modules.length} 個關卡，選一個玩吧。</p>
+    <p class="lm-greet">${npc.greet}</p>
     <div class="lm-list">
     ${b.modules.map((id,i)=>{const m=DEF(id);
       const rec=nxt&&nxt.id===id;
@@ -2532,7 +2542,7 @@ function renderQuest(body){
         <p>${nxt?`去${nxt.where}找${NPC_LINES[nxt.npc].name}，${howTo.open()}打開選單選這一關吧。也可以跳關，先玩別的沒關係喔。`
                :"燈籠全部點亮了。想複習哪一課，開課本直接點進去吧。"}</p>
       </div>
-      ${nxt?`<button class="gbtn gbtn-red slant-sm" id="quest-go">${icon("pin")}帶我去${nxt.where}</button>`:""}
+      ${nxt?`<button class="gbtn gbtn-red slant-sm" id="quest-go">${icon("pin")}${questGoLabel(nxt)}</button>`:""}
     </div>
     <h3 class="sec">目前進度</h3>
     <div class="stat-row">
@@ -2757,7 +2767,7 @@ function renderBook(body){
       <img class="book-outbound-logo" src="assets/logo-laishangke.svg" alt="" width="200" height="63">
       <span class="book-outbound-copy">
         <strong class="book-outbound-title">前往「來上客」本網站</strong>
-        <span class="book-outbound-description">六腔客語教材、課文音檔與自學資源</span>
+        <span class="book-outbound-description">十二年國教客語文數位教材，豐富生活客語等你來學！</span>
       </span>
       <span class="book-outbound-arrow" aria-hidden="true"><span>↗</span></span>
     </a>`+
@@ -2885,7 +2895,7 @@ function renderSettings(body){
     <div class="controls-grid">
       ${coarse.matches?`<div><b>按住畫面拖動</b>往手指的方向走，放開就停</div>
       <div><b>右下「互動」</b>進家、跟 NPC 說話</div>
-      <div><b>「帶我去⋯⋯」</b>主線任務的按鈕，自動帶路</div>`:`<div><b>WASD／方向鍵</b>在街道上走路</div>
+      <div><b>「帶我回家／帶我去⋯⋯」</b>主線任務的按鈕，自動帶路</div>`:`<div><b>WASD／方向鍵</b>在街道上走路</div>
       <div><b>F 鍵</b>進家、跟 NPC 說話</div>
       <div><b>點地面</b>角色自己走過去</div>`}
     </div>
