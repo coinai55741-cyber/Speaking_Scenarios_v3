@@ -64,7 +64,7 @@ function codeBox(btn,label,html){
 }
 /* 警語：設定頁和街道上的 i 共用 */
 const SAVE_NOTE=`<p><b>自動儲存</b>進度只存在這台裝置的這個瀏覽器，換電腦、換瀏覽器或清掉瀏覽資料就會不見喔。</p>
-        <p><b>用 iPhone 或 iPad 玩</b>太久沒回來玩，Safari 可能會自動清掉進度。關閉遊戲前，記得按「複製進度碼」，貼到備忘錄備用，存到的就是最新進度喔！進度不見了，貼回來就能接著玩。之後又玩了，要重新複製一次，舊的不會自動更新。</p>`;
+        <p><b>用 iPhone 或 iPad 玩</b>太久沒回來玩，Safari 可能會自動清掉進度。關閉遊戲前，記得按「複製進度碼」，貼到備忘錄備用，存到的就是最新進度喔！進度不見了，貼回來就能接著玩。之後又玩了，也要重新複製一次，更新進度碼存起來，舊的不會自動更新。</p>`;
 bindInfo($(".keys-hint"));
 /* 手機點街道不會有 click，所以按下去的時候就收起說明格子 */
 $("#stage").addEventListener("pointerdown",()=>{$("#info-tip")?.classList.remove("show");infoTipBtn=null},true);
