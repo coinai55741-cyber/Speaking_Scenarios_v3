@@ -378,6 +378,9 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
   line-height:1.25;padding:3px 16px 3px 13px;white-space:nowrap;letter-spacing:.02em}
 .module-row .m-tag{flex:none;background:var(--cream);border:2.5px solid var(--ink);font-weight:900;
   font-size:13px;padding:2px 12px;white-space:nowrap}
+.module-row[data-module]{cursor:pointer}
+.module-row .m-claim{min-height:44px;background:var(--yellow);color:var(--ink)}
+.module-row :is(.m-claim,.m-go):focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .module-row .m-go{flex:none;background:var(--red);color:#fff;font-weight:900;padding:9px 22px 9px 18px;font-size:16px}
 .module-row.locked{opacity:.55;box-shadow:none;border-style:dashed}
 .module-row.locked .m-go{background:#cfc6ad;color:#6e6450}
@@ -1346,6 +1349,7 @@ const CHAIN_PARTS=["zoo_chain","hakka_food","field_trip_pack","bus_directions","
 const partOk=(m,i)=>!!state.parts[m.id]?.includes(i);
 const partsLeft=m=>Array.from({length:PARTS[m.id]||0},(_,i)=>i).filter(i=>!partOk(m,i));
 const canLight=m=>!partsLeft(m).length;
+const canClaimFromBook=m=>!!PARTS[m.id]&&!isDone(m.id)&&canLight(m);
 function moduleProgressTag(m){
   const total=PARTS[m.id]||0;
   const passed=total-partsLeft(m).length;
@@ -2760,14 +2764,16 @@ function renderBook(body){
     bookGroups(bookView).map(g=>`
     <div class="book-group"><h4 class="slant-sm">${g.title}</h4>
       <div class="module-list">
-      ${g.items.map(m=>`
-        <button class="module-row ${isDone(m.id)?"done-row":""}" data-module="${m.id}">
+      ${g.items.map(m=>{
+        const claimable=canClaimFromBook(m), completed=isDone(m.id);
+        return `
+        <div class="module-row ${completed?"done-row":""}" data-module="${m.id}">
           <div class="m-main"><span class="m-title"><b>${m.name}</b><span class="grade-badge slant-sm">${m.grade.replace(" ","")}</span>${nxt&&nxt.id===m.id?'<span class="lm-tag rec slant-sm">推薦</span>':""}</span>
           <span class="m-meta">${m.where}・${m.how||(m.mode==="speak"?"按住說話":"點選作答")}</span></div>
           ${bookView==="stage"?"":`<span class="m-tag">${moduleStageLabel(m)}</span>`}
-          ${moduleProgressTag(m)}
-          <span class="m-go slant-sm">${isDone(m.id)?"再練一次":"開始練習"}</span>
-        </button>`).join("")}
+          ${claimable?`<button type="button" class="lm-tag m-claim slant-sm" data-book-claim="${m.id}" aria-label="點亮燈籠：${m.name}">點亮燈籠</button>`:moduleProgressTag(m)}
+          <button type="button" class="m-go slant-sm" aria-label="${completed||claimable?"再練一次":"開始練習"}：${m.name}">${completed||claimable?"再練一次":"開始練習"}</button>
+        </div>`}).join("")}
       </div>
     </div>`).join("");
   body.querySelectorAll("[data-bookview]").forEach(b=>b.addEventListener("click",()=>{
@@ -2775,8 +2781,12 @@ function renderBook(body){
     bookView=b.dataset.bookview;sClick();renderBook(body);
     body.scrollTop=0;
   }));
-  body.querySelectorAll("[data-module]").forEach(b=>b.addEventListener("click",()=>{
-    const from=backFrom("book");sClick();closePanel();enterModule(b.dataset.module,from);
+  body.querySelectorAll("[data-book-claim]").forEach(b=>b.addEventListener("click",event=>{
+    event.stopPropagation();
+    claimBookLantern(DEF(b.dataset.bookClaim));
+  }));
+  body.querySelectorAll("[data-module]").forEach(row=>row.addEventListener("click",()=>{
+    const from=backFrom("book");sClick();closePanel();enterModule(row.dataset.module,from);
   }));
 }
 const ABOUT_HTML=`
@@ -3445,7 +3455,17 @@ function leaveModule(){
   sClick();
   exitToStreet(false,"還沒講完喔，想繼續的時候再進來吧。");
 }
-function finishQuiz(){
+function claimBookLantern(m){
+  if(!m||state.inModule||activeTransition||!canClaimFromBook(m))return;
+  const back=backFrom("book");
+  holdBack();sClick();closePanel();
+  state.inModule=true;$("#game").classList.add("in-module");
+  Object.assign(quiz,{back,def:m,settled:false,total:1,scores:[]});
+  $("#module-root").innerHTML='<div id="settle"></div>';
+  settleQuiz(true);
+}
+function finishQuiz(){settleQuiz()}
+function settleQuiz(fromBook=false){
   /* 進一次關卡只結算一次：結算畫面後面的按鈕還留著焦點，連按 Enter 會重複領燈籠 */
   if(quiz.settled)return;
   quiz.settled=true;setPlaying("");document.activeElement?.blur();
@@ -3477,7 +3497,7 @@ function finishQuiz(){
   }
   refreshHUD(true);
   sFanfare();
-  stopVoice();GAMES[m.game]?.stop();
+  stopVoice();if(!fromBook)GAMES[m.game]?.stop();
   closeEmbed();
   /* 結算只看燈亮起來：暗背景、一盞燈，下面一行寫拿到什麼 */
   const settle=$("#settle"),lamp="assets/template-preview/deco-groundlamp",sparks=Array.from({length:12},(_,i)=>`<i style="--a:${i*30}deg;--r:${i%2?205:165}px"></i>`).join("");
