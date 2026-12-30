@@ -62,6 +62,16 @@ function codeBox(btn,label,html){
   d.addEventListener("close",()=>{d.remove();if(btn.isConnected)btn.focus({preventScroll:true})});
   return d;
 }
+/* 警語：設定頁和街道上的 i 共用 */
+const SAVE_NOTE=`<p><b>自動儲存</b>進度只存在這台裝置的這個瀏覽器，換電腦、換瀏覽器或清掉瀏覽資料就會不見喔。</p>
+        <p><b>用 iPhone 或 iPad 玩</b>太久沒回來玩，Safari 可能會自動清掉進度。玩完記得按「複製進度碼」，貼到備忘錄存起來；進度不見了，貼回來就能接著玩。每次玩完都要重新複製，舊的不會自動更新。</p>`;
+bindInfo($(".keys-hint"));
+/* 手機點街道不會有 click，所以按下去的時候就收起說明格子 */
+$("#stage").addEventListener("pointerdown",()=>{$("#info-tip")?.classList.remove("show");infoTipBtn=null},true);
+document.addEventListener("click",e=>{
+  const b=e.target.closest("#info-tip [data-code]");if(!b)return;
+  hideInfoTip();(b.dataset.code==="copy"?openCodeCopy:openCodePaste)($("#save-info"));
+});
 function openCodeCopy(btn){
   sClick();
   const code=makeProgressCode(),d=codeBox(btn,"複製進度碼",`<p>複製後傳給自己，到另一台的「設定」按「貼上進度碼」，就能接著玩。</p>

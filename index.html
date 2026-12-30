@@ -103,9 +103,16 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
   background:var(--red);color:#fff;border:2px solid var(--ink);font-size:12px;font-weight:900;display:grid;place-items:center;padding:0 4px}
 .keys-hint{position:absolute;left:36px;bottom:calc(36px + var(--safe-b));display:grid;gap:6px;text-align:left;line-height:1.4;z-index:48;color:#fff;font-weight:900;
   font-size:15px;letter-spacing:.06em;pointer-events:none;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;stroke-linejoin:round}
-@media(pointer:coarse){.keys-hint{display:none}}
+/* 進度說明的 i：電腦在操作說明旁邊；手機沒有操作說明，單獨放左下角 */
+#save-info{position:absolute;left:calc(100% + 10px);top:-4px;color:var(--ink);letter-spacing:0;-webkit-text-stroke:0;pointer-events:auto}
+#save-info::after{content:"";position:absolute;inset:-9px} /* 圈圈和燈籠說明一樣大，可以按的範圍大一點 */
+#info-tip p{margin:0}#info-tip p+p{margin-top:8px}
+.tip-btns{display:flex;gap:9px;margin-top:11px}
+.tip-btns button{flex:1;min-height:44px;border:3px solid var(--ink);background:#fff;color:var(--ink);font:900 15.5px/1.2 var(--font);cursor:pointer}
+.tip-btns button:first-child{background:var(--yellow)}.tip-btns button:hover{background:var(--ink);color:var(--yellow)}
+@media(pointer:coarse){.keys-hint>span{display:none}.keys-hint #save-info{position:relative;left:0;top:0}}
 /* 視窗太窄會碰到工具列；對話和選單開著時會跟角色疊在一起 */
-@media(max-width:860px){.keys-hint{display:none}}
+@media(max-width:860px){.keys-hint>span{display:none}.keys-hint{left:18px;bottom:calc(104px + var(--safe-b))}.keys-hint #save-info{position:relative;left:0;top:0}}
 #game:has(#dialogue.show,#loc-menu.show) .keys-hint{visibility:hidden}
 
 #interact-prompt{position:absolute;left:50%;bottom:calc(100px + var(--safe-b));transform:translateX(-50%);
@@ -435,6 +442,14 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;pad
   background:#fff;border:2.5px solid var(--ink);transition:left .16s}
 .switch[aria-checked="true"]{background:var(--yellow)}
 .switch[aria-checked="true"] i{left:32px;background:var(--ink)}
+/* 進度說明：警語旁邊就能按複製進度碼 */
+.save-card{display:flex;align-items:center;gap:20px;background:#fff3b8;border:3px solid var(--ink);padding:15px 18px;box-shadow:4px 4px 0 var(--ink)}
+.sv-text{flex:1;min-width:0;display:grid;gap:9px}
+.sv-text p{margin:0;font-weight:700;line-height:1.6}
+.sv-text b{display:block;font-size:17.5px;line-height:1.35}
+.sv-btns{display:flex;flex-direction:column;gap:10px;flex:none}
+.sv-btns .gbtn{min-height:48px;padding:8px 24px;white-space:nowrap}
+@media(max-width:640px){.save-card{flex-direction:column;align-items:stretch;gap:13px}.sv-btns{flex-direction:row}.sv-btns .gbtn{flex:1;padding:8px 6px}}
 .controls-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px}
 .controls-grid div{background:#fff;border:2.5px dashed #cbbd97;padding:11px 15px;font-weight:700}
 .controls-grid b{display:block;margin-bottom:3px}
@@ -695,7 +710,7 @@ button.set-row:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--in
     </div>
   </div>
 
-  <div class="keys-hint"><span>WASD／方向鍵移動</span><span>F 互動</span><span>點地面也可以走</span></div>
+  <div class="keys-hint"><span>WASD／方向鍵移動</span><span>F 互動</span><span>點地面也可以走</span><button class="info-btn" id="save-info" data-info="save" aria-label="進度說明和進度碼">i</button></div>
   <div id="interact-prompt"><span class="key-cap">F</span><span id="prompt-text">進家吃早餐</span></div>
   <div id="joystick"><div id="joy-knob"></div></div>
   <button id="touch-act">互動</button>
@@ -2569,6 +2584,7 @@ const INFO={
   bank:()=>`<b>怎麼拿？</b>第一次完成一關 +10，再練一次 +2。<br>找到一件走失物 +${LOST_REWARD}。<br>第一次許願 +${FIRST_GIFT.wish}，第一次票選 +${FIRST_GIFT.vote}；之後每天給一次意見，再送 +${DAILY_GIFT}（許願或票選都可以）。<b>怎麼用？</b>拿去雜貨店找阿明伯換裝飾，換了就會扣掉。`,
   wear:()=>`<b>怎麼拿？</b>有的跟阿明伯換；「？？？」的要先在街道上找到，再回來這裡領。<b>怎麼用？</b>按按鈕就能戴上或脫下，不用再花燈籠。換上的樣子會出現在上面的角色卡。`,
   word:()=>`<b>怎麼拿？</b>每完成一關，就拿到那一關的詞卡，一共 ${MODULE_DEFS.length} 張。<br>還沒拿到的也可以先點來聽發音；完成那一關，就會出現華語和釋義。`,
+  save:()=>SAVE_NOTE+`<div class="tip-btns"><button data-code="copy">複製進度碼</button><button data-code="paste">貼上進度碼</button></div>`,
   level:()=>`<b>經驗怎麼來？</b>第一次完成一關 +30，再練一次 +5。<br>口說關卡平均 ${SPOKEN_PASS} 分以上，第一次達標再 +${SPOKEN_XP}。經驗夠了就會升級，換新的稱號。`
 };
 const infoBtn=(k,name)=>`<button class="info-btn" data-info="${k}" aria-label="${name}說明">i</button>`;
@@ -2581,9 +2597,11 @@ function toggleInfoTip(btn){
   tip.innerHTML=INFO[btn.dataset.info]();
   tip.classList.add("show");
   /* 不出面板左右邊，也不蓋住自己那一格的數字 */
-  const b=btn.getBoundingClientRect(),r=(btn.closest(".lstat")||btn).getBoundingClientRect(),box=$("#panel-body").getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;
+  const b=btn.getBoundingClientRect(),r=(btn.closest(".lstat")||btn).getBoundingClientRect(),box=btn.closest("#panel-body")?.getBoundingClientRect()||{left:0,right:innerWidth},tw=tip.offsetWidth,th=tip.offsetHeight;
   tip.style.left=Math.max(12,box.left+8,Math.min(innerWidth-tw-12,box.right-tw-14,b.left+b.width/2-tw/2))+"px";
   tip.style.top=(r.top-th-10>=12?r.top-th-10:Math.min(innerHeight-th-12,r.bottom+10))+"px";
+  /* 手機橫放上下都不夠高：街道上的格子往右讓，不蓋住 i */
+  if(btn.id==="save-info"&&r.top-th-10<12)tip.style.left=b.right+16+"px";
 }
 document.addEventListener("click",e=>{
   const tip=$("#info-tip");
@@ -2870,6 +2888,10 @@ function renderDoc(body,html){
 }
 function renderSettings(body){
   body.innerHTML=`
+    <h3 class="sec">進度說明</h3>
+    <div class="save-card"><div class="sv-text">${SAVE_NOTE}</div>
+      <div class="sv-btns"><button class="gbtn gbtn-red slant-sm" id="code-copy">複製進度碼</button><button class="gbtn slant-sm" id="code-paste">貼上進度碼</button></div></div>
+    <h3 class="sec">遊戲設定</h3>
     <div class="set-row set-dialect"><div><b>腔調</b><span>現在可以練四縣腔，其他腔調還在準備喔</span></div>
       <div class="dialect-grid" role="radiogroup" aria-label="腔調">${DIALECTS.map(d=>
         `<button class="slant-sm" role="radio" data-dialect="${d.id}" aria-checked="${d===dialect}"${d.on?"":" disabled"}>${d.name}</button>`).join("")}</div></div>
@@ -2882,12 +2904,9 @@ function renderSettings(body){
         <button class="switch" id="set-night" aria-checked="${state.night}"><i></i></button></div>
       <div class="set-row"><div><b>換人練習</b><span>進度全部重來，換一個新名字</span></div><div class="spacer"></div>
         <button class="gbtn slant-sm" id="set-reset" style="min-height:48px;padding:8px 24px">清除紀錄</button></div>
-      <div class="set-row code-row"><div><b>進度碼</b><span>把進度帶到另一台電腦或手機</span></div><div class="spacer"></div>
-        <button class="gbtn slant-sm" id="code-copy">複製進度碼</button><button class="gbtn slant-sm" id="code-paste">貼上進度碼</button></div>
     </div>
-    <h3 class="sec">進度說明</h3>
+    <h3 class="sec">換裝置、換人玩</h3>
     <div class="controls-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
-      <div><b>自動儲存</b>進度只存在這台裝置的這個瀏覽器，換電腦、換瀏覽器或清掉瀏覽資料就會不見喔。</div>
       <div><b>換裝置繼續玩</b>在這台按「複製進度碼」傳給自己，再到另一台按「貼上進度碼」。之後又玩了新的進度，要重新複製一次。</div>
       <div><b>共用電腦換人玩</b>先按上面的「清除紀錄」，進度會重來，這台裝置上送出過的願望和投票也會刪掉，再換一個新的角色名字。清除後就救不回來了喔。</div>
     </div>
