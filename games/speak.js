@@ -82,6 +82,41 @@ const HakkaSpeak=(()=>{
     const [a,b]=await Promise.all([syllables(word),syllables(got)]);
     if(!a||!b)return null;return (" "+b.join(" ")+" ").includes(" "+a.join(" ")+" ");
   }
+  /* ===== 長問連不上時的備援：同一段聲音改用客委會辨識＋轉拼音比對。畫面回饋和長問一樣，但聲調比不出來 ===== */
+  const WAIT=10000,REST=300000;
+  let downUntil=0; /* 長問剛剛連不上：這段時間先直接用備援，不用每題都等 */
+  const sleep=(ms,v=null)=>new Promise(ok=>setTimeout(()=>ok(v),ms));
+  const isDown=R=>R.some(x=>x.down);
+  /* 送長問。回 {now：10 秒內的結果，沒有就是 null；all：最後的結果} */
+  async function ask(jobs){
+    const all=Promise.all(jobs()).then(R=>{downUntil=isDown(R)?Date.now()+REST:0;return R});
+    const R=await Promise.race([all,sleep(WAIT)]);
+    if(!R)downUntil=Date.now()+REST;
+    return {now:R&&!isDown(R)?R:null,all};
+  }
+  /* 辨識文字 → 拼音，和題目的拼音比對；同音字也算對 */
+  const good=got=>({pass:true,score:100,got,backup:true});
+  async function byText(t,got){
+    if(got===null)return {down:true};
+    const g=chars(got).join(""),w=chars(t.text).join("");
+    if(!g)return {silent:true};
+    if(w&&g.includes(w))return good(got);
+    if(t.accept){const a=await t.accept(got);if(a===true||a?.pass)return good(got)}
+    const b=await syllables(got),a=tones(t.pinyin).replace(/\d+/g,"");
+    if(!b||!a)return {down:true};
+    if((" "+b.join(" ")+" ").includes(" "+a+" "))return good(got);
+    const hit=match(a.split(" "),b);
+    return {pass:false,score:Math.round(hit.filter(Boolean).length/hit.length*100),got,backup:true};
+  }
+  const heardOf=s=>Promise.race([s.heard,sleep(8000).then(()=>s.part||null)]);
+  async function scoreOne(s){
+    const job=()=>[score(s.wav,s.t.pinyin,s.t.text)],rest=Date.now()<downUntil;
+    let r=null;
+    if(!rest){r=await ask(job);if(r.now)return r.now[0]}
+    const b=await byText(s.t,await heardOf(s));
+    if(!b.down)return b;
+    return (await (r||await ask(job)).all)[0]; /* 備援也不行：等長問最後的結果 */
+  }
   /* 收音 → 16k 單聲道 WAV */
   function recorder(stream){
     const C=window.AudioContext||window.webkitAudioContext,ac=new C(),src=ac.createMediaStreamSource(stream),node=ac.createScriptProcessor(4096,1,1),parts=[];
@@ -105,6 +140,7 @@ const HakkaSpeak=(()=>{
      target() → {text, pinyin, accept?(文字)→布林或 Promise, live?:true 聽到對的就先收}
      target 回 {parts:[{text,pinyin}]} 時照 v2 早餐：每樣都要發音及格，而且辨識文字裡有唸到，才算對。
      結果都附上 wav，可以給學生重聽自己的聲音。
+     長問連不上時自動換成客委會辨識，結果帶 backup:true；score 是唸對的音節比例，不是發音分數。
      onState("rec"|"judging"|"denied"|"live"|"slow"（等比較久時的說明）, 內容)；onResult({pass,score,hit,ok,n,got}|{silent}|{down}) */
   function mic(btn,{target,sec=12,count=false,idle="開始唸",stop="送出",onState=()=>{},onResult}){
     let ses=null,tok=0,timer=0,holdT=0,held=false,opening=false,letGo=false,calm=()=>{};
@@ -128,6 +164,7 @@ const HakkaSpeak=(()=>{
         onState("live",got);
         if(t.live&&t.accept&&got&&t.accept(got)===true)heard(my,got);
       });
+      else{const s=ses;s.heard=new Promise(ok=>{s.eng=HakkaASR.listen(stream,ok,got=>{s.part=got})})} /* 備援用，長問正常時不看 */
       let left=sec;btn.classList.add("on");
       const show=()=>label(count?`${stop}（${left}）`:stop);show();
       timer=setInterval(()=>{left--;show();if(left<=0)end()},1000);
@@ -141,16 +178,24 @@ const HakkaSpeak=(()=>{
       s.wav=s.rec.stop();s.rec=null;
       if(!s.t.parts&&!tones(s.t.pinyin)){s.eng.stop();return} /* 結果由 heard 收 */
       s.eng?.stop();
-      const r=s.t.parts?await scoreParts(s):await score(s.wav,s.t.pinyin,s.t.text);
+      const r=s.t.parts?await scoreParts(s):await scoreOne(s);
       if(s.my!==tok)return;
       s.eng?.abort();s.stream.getTracks().forEach(t=>t.stop());
       ses=null;off();onResult({...r,wav:s.wav});
     }
     async function scoreParts(s){
       const P=s.t.parts,late=new Promise(ok=>setTimeout(()=>ok(s.part||null),4000));
-      const [R,got]=await Promise.all([Promise.all(P.map(p=>score(s.wav,p.pinyin,p.text))),Promise.race([s.heard,late])]);
+      const rest=Date.now()<downUntil,[r,got]=await Promise.all([rest?null:ask(()=>P.map(p=>score(s.wav,p.pinyin,p.text))),Promise.race([s.heard,late])]);
+      if(!r?.now){ /* 長問連不上：每一樣都看辨識文字有沒有唸到 */
+        const B=await Promise.all(P.map(p=>byText(p,got)));
+        if(isDown(B))return {down:true};
+        if(B.some(x=>x.silent))return {silent:true};
+        const ok=B.map(x=>x.pass),n=ok.filter(Boolean).length;
+        return {pass:n===P.length,partial:n>0&&n<P.length,got,okParts:ok,backup:true};
+      }
+      const R=r.now;
       if(R.some(x=>x.silent))return {silent:true};
-      if(R.some(x=>x.down)||got===null)return {down:true};
+      if(got===null)return {down:true};
       const ok=await Promise.all(P.map(async(p,i)=>R[i].pass&&await contains(p.text,got))),n=ok.filter(Boolean).length;
       if(P.some((p,i)=>R[i].pass&&ok[i]===null))return {down:true};
       return {pass:n===P.length,partial:n>0&&n<P.length,unheard:!chars(got).length,got,okParts:ok,score:Math.min(...R.map(x=>x.score))};

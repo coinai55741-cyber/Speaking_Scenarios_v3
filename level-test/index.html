@@ -1444,7 +1444,7 @@ ${q.target ? `參考指標/標準示範：${q.target}` : ''}
      *   { status:'down' }      辨識服務連不上（朗讀／複誦＝長問評分；開放題＝客委會辨識）
      *   { status:'ai_down' }   開放題的 AI 考官（Gemini）連不上
      *   { status:'silent' }    服務有連上，但沒聽到聲音或沒辨識到字
-     * 朗讀、複誦題只要長問能評分就算數，不再改走客委會；長問連不上就是服務暫停。 */
+     * 朗讀、複誦題長問能評分就算數；長問連不上時改用客委會辨識，只看唸到幾成的字，顯示方式和長問一樣。 */
     async function evaluateQuestion(q, rawBlob, recordDuration) {
       const accentId = (q.accent === '海陸') ? '2' : '1';
       let wavBlob = null;
@@ -1454,7 +1454,7 @@ ${q.target ? `參考指標/標準示範：${q.target}` : ''}
       if (q.pinyin) {
         const result = await callScoringApi(audio, q.pinyin, accentId, q.question);
         if (result && result.silent) return { status: 'silent' };
-        if (!result) return { status: 'down' };
+        if (!result) return backupByText(q, audio);
         const score = Math.round(result.score);
         return {
           status: 'ok', score, scoreType: 'acoustic', transcript: '',
@@ -1478,6 +1478,53 @@ ${q.target ? `參考指標/標準示範：${q.target}` : ''}
       const judgeResult = await callJudgeApi(q, transcript, recordDuration);
       if (!judgeResult) return { status: 'ai_down' };
       return { status: 'ok', score: judgeResult.score, scoreType: 'llm_judge', transcript, aiFeedback: judgeResult };
+    }
+
+    // 長問的備援：客委會辨識 → 轉拼音 → 和題目拼音照順序比，不看聲調
+    async function backupByText(q, audio) {
+      const transcript = await callSpeechRecognizeApi(audio, q.accent);
+      if (transcript === null) return { status: 'down' };
+      if (!transcript) return { status: 'silent' };
+      const got = await toSyllables(transcript, q.accent);
+      if (!got) return { status: 'down' };
+      const want = q.pinyin.toLowerCase().split(/[^a-z]+/).filter(Boolean);
+      const hit = matchCount(want, got), score = Math.round(hit / want.length * 100);
+      return {
+        status: 'ok', score, scoreType: 'acoustic', transcript: '',
+        aiFeedback: { score, critique: `發音評測得分：${score} 分。` }
+      };
+    }
+    // 客語漢字 → 音節（不含聲調）；查不到回 null
+    async function toSyllables(text, accent) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
+      try {
+        const res = await fetch(getBackendApiUrl('/api/translate'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: text.slice(0, 200), mode: accent === '海陸' ? 'hakka_hailu_hk_py' : 'hakka_hk_py' }),
+          signal: controller.signal
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        const list = String(data.output || '').toLowerCase().split(/[^a-z]+/).filter(Boolean);
+        return list.length ? list : null;
+      } catch (e) {
+        console.warn('漢字轉拼音失敗：', e);
+        return null;
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
+    // 照順序對得上的音節數（最長共同子序列）
+    function matchCount(a, b) {
+      let row = new Array(b.length + 1).fill(0);
+      for (const x of a) {
+        const next = [0];
+        for (let j = 1; j <= b.length; j++) next[j] = x === b[j - 1] ? row[j - 1] + 1 : Math.max(row[j], next[j - 1]);
+        row = next;
+      }
+      return row[b.length];
     }
 
     // 結算頁「重新評分」：服務掛掉的題目用保留的錄音再送一次
